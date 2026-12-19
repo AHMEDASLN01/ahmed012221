@@ -173,3 +173,18 @@ body{overflow-x:hidden!important}
   .shell{width:100%!important;max-width:960px!important;padding-left:20px!important;padding-right:20px!important}
   .bottom-nav{left:20px!important;right:20px!important;width:auto!important}
 }
+
+
+/* Compact prayer heading and next-prayer details to match the reference */
+@media(max-width:650px){
+ .hero-title{top:18px!important;right:16px!important;width:126px!important}
+ .hero-title h1{font-size:27px!important;line-height:1.12!important;letter-spacing:-.8px!important}
+ .hero-title p{font-size:16px!important;margin:7px 0 0!important;white-space:nowrap!important}
+ .next-prayer{top:38px!important;left:43%!important;width:190px!important;height:190px!important}
+ .ring{inset:0!important;border-width:3px!important}
+ .ring:before{width:13px!important;height:13px!important;top:-7px!important;right:38px!important}
+ .ring span{top:39px!important;font-size:14px!important;white-space:nowrap!important}
+ .ring strong{top:67px!important;font-size:25px!important;white-space:nowrap!important}
+ .ring b{top:102px!important;width:122px!important;padding:5px 0!important;font-size:23px!important;white-space:nowrap!important}
+ .ring small{top:143px!important;font-size:13px!important;white-space:nowrap!important}
+}
