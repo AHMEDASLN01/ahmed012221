@@ -66,7 +66,7 @@ render();
 
 // Cinematic branded welcome screen shown once when the app opens.
 const welcome = document.createElement('section');
-welcome.className = 'welcome-screen';
+welcome.className = 'welcome-screen welcome-pending';
 welcome.innerHTML = `
   <div class="welcome-stars"></div>
   <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
@@ -75,8 +75,18 @@ welcome.innerHTML = `
   <div class="welcome-rule"><i></i></div>
   <p class="welcome-tagline">نورٌ يرافق يومك</p>
 `;
+// First show the standalone H mark, then reveal the existing full welcome screen.
+const introMark = document.createElement('section');
+introMark.className = 'intro-h-screen';
+introMark.innerHTML = '<div class="intro-h-mark">H</div>';
+document.body.appendChild(introMark);
 document.body.appendChild(welcome);
-window.setTimeout(()=>welcome.classList.add('welcome-exit'),2550);
+window.setTimeout(()=>{
+  introMark.classList.add('intro-h-exit');
+  welcome.classList.remove('welcome-pending');
+},1100);
+window.setTimeout(()=>introMark.remove(),1650);
+window.setTimeout(()=>welcome.classList.add('welcome-exit'),3650);
 window.setTimeout(()=>{
   welcome.remove();
   document.documentElement.classList.remove('intro-active');
