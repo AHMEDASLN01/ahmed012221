@@ -20,3 +20,37 @@ body{overflow-x:hidden}.shell{width:960px;max-width:none;zoom:clamp(.333333,calc
 .bottom-nav{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;top:auto!important;width:auto!important;max-width:none!important;transform:none!important;z-index:9999!important}
 .shell{padding-bottom:210px!important}
 @media(max-width:650px){.bottom-nav{height:77px!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;padding:6px 8px!important}.nav-item{padding:5px 2px!important;gap:3px!important}.nav-item .nav-icon{height:30px!important}.nav-item .nav-icon svg{width:28px!important;height:28px!important}.nav-item b{font-size:14px!important}}
+
+
+/* Keep the primary navigation outside the zoomed reference canvas so it
+   stays fixed to the actual mobile viewport and never gets clipped. */
+.bottom-nav{
+  position:fixed!important;
+  z-index:99999!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:12px!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(calc(100vw - 24px),910px)!important;
+  max-width:910px!important;
+  box-sizing:border-box!important;
+}
+.shell{padding-bottom:190px!important}
+.toast{z-index:100000!important}
+@media(max-width:650px){
+  .bottom-nav{
+    height:112px!important;
+    padding:8px 10px!important;
+    border-radius:42px!important;
+    left:50%!important;
+    width:calc(100vw - 24px)!important;
+    bottom:10px!important;
+    transform:translateX(-50%)!important;
+  }
+  .nav-item{gap:5px!important;padding:6px 2px!important}
+  .nav-item .nav-icon{height:39px!important}
+  .nav-item .nav-icon svg{width:36px!important;height:36px!important}
+  .nav-item b{font-size:18px!important}
+  .shell{padding-bottom:145px!important}
+}
