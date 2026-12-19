@@ -460,3 +460,7 @@ body{overflow-x:hidden!important}
  visibility:hidden!important;
  pointer-events:none!important;
 }
+
+
+/* Force-hide the navigation immediately; this rule wins over all earlier layout rules. */
+.bottom-nav.nav-hidden{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
