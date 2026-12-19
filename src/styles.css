@@ -18,7 +18,3 @@ body{overflow-x:hidden}.shell{width:960px;max-width:none;zoom:clamp(.333333,calc
 .shell{padding-bottom:190px}
 .bottom-nav{position:absolute;left:12px;right:12px;bottom:18px;width:auto;max-width:none;transform:none;z-index:20}
 @media(max-width:650px){.bottom-nav{left:12px;right:12px;width:auto;bottom:12px}}
-
-/* Restore the floating phone-app bar appearance while avoiding scaled fixed-position drift. */
-.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;width:auto;max-width:none;transform:none;z-index:20;height:140px;padding:13px 16px;border-radius:62px}
-@media(max-width:650px){.bottom-nav{left:12px;right:12px;bottom:9px;width:auto;height:77px;padding:6px 8px;border-radius:38px;transform:none}}
