@@ -1064,3 +1064,65 @@ body.intro-active #app{
   .mushaf-page-verses{line-height:1.78}
   .mushaf-reader-settings{top:78px;right:7px;gap:7px;padding:9px}
 }
+
+
+/* Fine-match the supplied Mushaf toolbar: exact control order, outlines and proportions */
+.mushaf-reader-toolbar{
+  direction:ltr!important;
+  min-height:142px!important;
+  grid-template-columns:58px 58px 48px minmax(0,1fr) 48px 58px!important;
+  gap:5px!important;
+  padding:12px 22px!important;
+  background:
+    radial-gradient(ellipse at 8% 18%,rgba(220,204,215,.26),transparent 26%),
+    radial-gradient(ellipse at 28% 0%,rgba(224,209,219,.18),transparent 24%),
+    radial-gradient(ellipse at 74% 0%,rgba(224,209,219,.17),transparent 25%),
+    radial-gradient(ellipse at 94% 22%,rgba(220,204,215,.23),transparent 27%),
+    repeating-radial-gradient(ellipse at 50% 0%,transparent 0 13px,rgba(255,255,255,.018) 14px 15px,transparent 16px 26px),
+    linear-gradient(110deg,#55516a,#49465f 54%,#55516a)!important;
+}
+.mushaf-toolbar-button{
+  direction:ltr!important;
+  width:48px!important;height:52px!important;
+  color:#fff!important;
+  background:transparent!important;
+}
+.mushaf-toolbar-button svg{
+  width:34px;height:34px;
+  fill:none;stroke:currentColor;stroke-width:2.7;
+  stroke-linecap:round;stroke-linejoin:round;
+  overflow:visible;
+}
+.mushaf-toolbar-button:nth-child(1) svg{width:36px;height:36px;stroke-width:2.5}
+.mushaf-toolbar-button:nth-child(2) svg{width:34px;height:38px;stroke-width:2.5}
+.mushaf-toolbar-button:nth-child(3) svg,
+.mushaf-toolbar-button:nth-child(5) svg{width:27px;height:32px;stroke-width:3}
+.mushaf-toolbar-title{
+  direction:rtl!important;
+  text-align:center!important;
+  justify-self:stretch;
+}
+.mushaf-toolbar-back{transform:none!important}
+.mushaf-toolbar-back svg{width:40px;height:32px;stroke-width:2.8}
+.mushaf-side-handle{
+  position:fixed;z-index:3;left:0;top:20.5%;
+  width:11px;height:120px;
+  border-radius:0 13px 13px 0;
+  background:rgba(207,202,218,.32);
+  box-shadow:inset -1px 0 rgba(255,255,255,.10);
+}
+@media(max-width:600px){
+  .mushaf-reader-toolbar{
+    min-height:72px!important;
+    grid-template-columns:36px 36px 28px minmax(0,1fr) 28px 36px!important;
+    gap:2px!important;padding:6px 7px!important;
+  }
+  .mushaf-toolbar-button{width:32px!important;height:38px!important}
+  .mushaf-toolbar-button svg{width:28px;height:29px}
+  .mushaf-toolbar-button:nth-child(1) svg{width:30px;height:30px}
+  .mushaf-toolbar-button:nth-child(2) svg{width:28px;height:32px}
+  .mushaf-toolbar-button:nth-child(3) svg,
+  .mushaf-toolbar-button:nth-child(5) svg{width:22px;height:26px}
+  .mushaf-toolbar-back svg{width:32px;height:27px}
+  .mushaf-side-handle{width:8px;height:120px;top:20.5%}
+}
