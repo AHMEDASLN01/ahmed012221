@@ -1720,12 +1720,12 @@ body.intro-active #app{
 }
 
 
-/* Keep a small, balanced gap below the Mushaf toolbar without pushing verses too high. */
+/* Fine-balanced breathing room below the fixed Mushaf toolbar. */
 .mushaf-page-content{
-  padding-top:26px!important;
+  padding-top:52px!important;
 }
 @media(max-width:600px){
   .mushaf-page-content{
-    padding-top:22px!important;
+    padding-top:44px!important;
   }
 }
