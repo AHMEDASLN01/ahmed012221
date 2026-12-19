@@ -73,7 +73,7 @@ async function loadCompleteQuran(){
   quranLoading=true;
   const target=document.getElementById('quran-content');
   try{
-    const cached=localStorage.getItem('hilal-quran-uthmani-v1');
+    const cached=localStorage.getItem('hilal-quran-tanzil-uthmani-v1');
     if(cached){
       const parsed=JSON.parse(cached);
       if(parsed?.surahs?.length===114) quranData=parsed;
@@ -84,7 +84,27 @@ async function loadCompleteQuran(){
       const payload=await response.json();
       if(payload.code!==200 || payload.data?.surahs?.length!==114)throw new Error('بيانات المصحف غير مكتملة');
       quranData=payload.data;
-      try{localStorage.setItem('hilal-quran-uthmani-v1',JSON.stringify(quranData))}catch(e){}
+      // Replace display text with the untouched Tanzil Uthmani source (Version 1.1).
+      const tanzilResponse=await fetch('/data/tanzil-quran-uthmani.xml');
+      if(!tanzilResponse.ok)throw new Error('تعذر تحميل نص Tanzil');
+      const tanzilXml=await tanzilResponse.text();
+      const tanzilDoc=new DOMParser().parseFromString(tanzilXml,'application/xml');
+      if(tanzilDoc.querySelector('parsererror'))throw new Error('ملف نص Tanzil غير صالح');
+      const sourceSuras=Array.from(tanzilDoc.getElementsByTagName('sura'));
+      let importedAyahs=0;
+      for(const surah of quranData.surahs){
+        const sourceSurah=sourceSuras.find(node=>node.getAttribute('index')===String(surah.number));
+        if(!sourceSurah)throw new Error('بيانات سورة ناقصة في مصدر Tanzil');
+        const sourceAyahs=new Map(Array.from(sourceSurah.getElementsByTagName('aya')).map(node=>[node.getAttribute('index'),node.getAttribute('text')]));
+        for(const ayah of surah.ayahs||[]){
+          const exactText=sourceAyahs.get(String(ayah.numberInSurah));
+          if(!exactText)throw new Error('آية ناقصة في مصدر Tanzil');
+          ayah.text=exactText;
+          importedAyahs++;
+        }
+      }
+      if(importedAyahs!==6236)throw new Error('عدد آيات مصدر Tanzil غير مكتمل');
+      try{localStorage.setItem('hilal-quran-tanzil-uthmani-v1',JSON.stringify(quranData))}catch(e){}
     }
     drawSurahIndex();
   }catch(error){
@@ -160,6 +180,7 @@ function renderMushafPage(page){
         <div class="mushaf-page-verses">${verses}</div>
       </section>
       <div class="mushaf-side-handle" aria-hidden="true"></div><div class="mushaf-page-number">${selectedPage.toLocaleString('ar-EG')} / ٦٠٤</div>
+      <a class="tanzil-credit" href="https://tanzil.net/" target="_blank" rel="noopener">النص القرآني من مشروع Tanzil</a>
       <div class="mushaf-reader-settings" id="readerSettingsPanel" hidden>
         <span>حجم الخط</span><button id="readerFontDown">−</button><b>${readerFontSize}</b><button id="readerFontUp">+</button><button id="readerFontReset">إعادة</button>
       </div>
