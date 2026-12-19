@@ -858,3 +858,58 @@ body.intro-active #app{
  .mushaf-ayahs{font-size:25px;line-height:2.25}
  .mushaf-basmalah{font-size:24px}
 }
+
+/* Match the Quran section to Hilal Al-Deen's emerald, midnight and antique-gold identity */
+.quran-screen{
+  color:#f4ead8!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(39,91,72,.28),transparent 42%),
+    linear-gradient(180deg,#111b28 0%,#101823 72%,#0d151f 100%)!important;
+}
+.quran-top h1,.quran-section-head h2{color:#f4ead8!important}
+.quran-kicker,.quran-total,.quran-seal,.quran-section-head p{color:#d6b77f!important}
+.quran-back,.quran-bookmark{background:linear-gradient(145deg,#314354,#1b2a38)!important;color:#f0cf98!important;border:1px solid #b58b5066;box-shadow:0 8px 20px #050b13aa,inset 0 1px #ffffff18!important}
+.quran-intro{
+  border:1px solid #b58b5077!important;
+  background:linear-gradient(145deg,#174b39,#102c27)!important;
+  box-shadow:0 14px 30px #050b1388,inset 0 1px #ffffff18!important;
+}
+.quran-intro>span,.quran-intro strong{color:#f4e5c8!important}
+.quran-intro small{color:#d8b77b!important}
+.quran-total{border-color:#b58b5077!important;background:#26374788}
+.quran-search{background:#1b2938!important;border-color:#64748788!important;color:#e5c58f!important;box-shadow:inset 0 1px #ffffff12}
+.quran-search input{color:#f5ead8!important}
+.quran-search input::placeholder{color:#aeb8c2!important}
+.quran-search kbd{color:#d6b77f!important}
+.surah-tile{
+  color:#f1e6d3!important;
+  background:linear-gradient(145deg,#293847dd,#1b2938ee)!important;
+  border:1px solid #75829466!important;
+  box-shadow:0 8px 18px #050b1366,inset 0 1px #ffffff13!important;
+}
+.surah-tile:active{border-color:#d0a96d!important}
+.surah-number{color:#e4c18a!important;border-color:#b58b50!important}
+.surah-details small{color:#b9c1c8!important}
+.surah-ornament{color:#d7b477!important}
+.quran-loading,.quran-error,.quran-empty{color:#eee1ca!important}
+.quran-loading small,.quran-error p{color:#aeb8c2!important}
+.quran-spinner{border-color:#536171;border-top-color:#d4ad70}
+.quran-reader-top{border-bottom-color:#62718477!important}
+.surah-meta,.surah-pagination span{color:#d2b57f!important}
+.surah-meta i{background:#c8a36c!important}
+.mushaf-paper{
+  color:#f3e7d1!important;
+  border:1px solid #b58b50!important;
+  background:
+    linear-gradient(145deg,rgba(38,58,67,.96),rgba(23,39,49,.98))!important;
+  box-shadow:inset 0 0 0 5px rgba(198,158,98,.07),0 14px 32px #050b1388!important;
+}
+.mushaf-surah-title{color:#e3c28d!important;border-bottom-color:#9f805455!important}
+.mushaf-basmalah{color:#e7c58f!important}
+.mushaf-ayahs{color:#f4ead8!important}
+.ayah-end{color:#e4c18a!important;border-color:#b58b50!important;background:#101b25}
+.surah-pagination button{
+  color:#f4e5c8!important;
+  background:linear-gradient(145deg,#245b45,#153c30)!important;
+  border:1px solid #b58b5077!important;
+}
