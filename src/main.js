@@ -105,14 +105,35 @@ function drawSurahIndex(){
 }
 function openSurah(number){
   selectedSurah=Math.max(1,Math.min(114,number));
-  activeTab='quran';
+  const surah=quranData.surahs.find(s=>s.number===selectedSurah);
+  if(!surah)return;
   try{localStorage.setItem('hilal-last-surah',String(selectedSurah))}catch(e){}
+  const ayahs=surah.ayahs||[];
   app.innerHTML=`
-    <main class="quran-reference-reader" dir="rtl">
-      <img src="/assets/quran-reader-reference.jpg" alt="سورة البقرة، الجزء الأول، الآيات الأولى">
-      <button class="quran-reference-back" id="quranReferenceBack" aria-label="العودة إلى فهرس السور"></button>
-    </main>`;
-  document.getElementById('quranReferenceBack').onclick=renderQuran;
+    <main class="quran-screen quran-reader" dir="rtl">
+      <header class="quran-top quran-reader-top">
+        <button class="quran-back" id="quranIndexBack" aria-label="فهرس السور">→</button>
+        <div><span class="quran-kicker">المصحف الشريف</span><h1>سورة ${escapeQuranText(surah.name.replace(/^سُورَةُ\\s*/,''))}</h1></div>
+        <button class="quran-bookmark" id="quranBookmark" aria-label="حفظ موضع القراءة">♧</button>
+      </header>
+      <div class="surah-meta"><span>${surah.revelationType==='Meccan'?'مكية':'مدنية'}</span><i></i><span>${surah.numberOfAyahs} آية</span><i></i><span>السورة ${surah.number}</span></div>
+      <div class="mushaf-paper">
+        <div class="mushaf-surah-title"><span>۞</span><b>${escapeQuranText(surah.name)}</b><span>۞</span></div>
+        ${selectedSurah!==1&&selectedSurah!==9?'<div class="mushaf-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':''}
+        <div class="mushaf-ayahs">${ayahs.map(a=>`<span class="mushaf-ayah">${escapeQuranText(a.text)} <span class="ayah-end">${a.numberInSurah.toLocaleString('ar-EG')}</span></span>`).join(' ')}</div>
+      </div>
+      <div class="surah-pagination">
+        <button id="prevSurah" ${selectedSurah===1?'disabled':''}>السورة السابقة</button>
+        <span>${selectedSurah} / 114</span>
+        <button id="nextSurah" ${selectedSurah===114?'disabled':''}>السورة التالية</button>
+      </div>
+    </main>
+    ${quranNav()}<div class="toast" aria-live="polite"></div>`;
+  document.getElementById('quranIndexBack').onclick=renderQuran;
+  document.getElementById('prevSurah').onclick=()=>openSurah(selectedSurah-1);
+  document.getElementById('nextSurah').onclick=()=>openSurah(selectedSurah+1);
+  document.getElementById('quranBookmark').onclick=()=>{try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-surah-name',surah.name)}catch(e){}toast('تم حفظ موضع القراءة')};
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
   window.scrollTo({top:0,behavior:'instant'});
 }
 
