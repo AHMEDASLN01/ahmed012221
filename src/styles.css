@@ -1718,3 +1718,11 @@ body.intro-active #app{
   .mushaf-page-surah-title{margin-bottom:14px!important}
   .mushaf-page-verses{line-height:1.55!important}
 }
+
+
+/* Remove the oversized blank band below the fixed Mushaf toolbar on phones. */
+@media(max-width:600px){
+  .mushaf-page-content{
+    padding-top:0!important;
+  }
+}
