@@ -1720,12 +1720,12 @@ body.intro-active #app{
 }
 
 
-/* Leave a subtle white breathing gap below the Mushaf toolbar. */
+/* Add a little breathing room immediately below the Mushaf toolbar. */
 .mushaf-page-content{
-  padding-top:16px!important;
+  padding-top:22px!important;
 }
 @media(max-width:600px){
   .mushaf-page-content{
-    padding-top:12px!important;
+    padding-top:18px!important;
   }
 }
