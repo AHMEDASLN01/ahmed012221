@@ -1635,3 +1635,29 @@ body.intro-active #app{
   }
   .mushaf-page-verses{line-height:1.78!important}
 }
+
+
+/* Refined Mushaf reading size and compact basmalah-to-ayah spacing */
+.mushaf-page-content{
+  font-size:var(--mushaf-reader-size,30px)!important;
+  line-height:1.9!important;
+}
+.mushaf-page-verses{
+  font-size:1em!important;
+  line-height:1.9!important;
+}
+.mushaf-page-basmalah{
+  margin-top:0!important;
+  margin-bottom:2px!important;
+  line-height:1.65!important;
+  padding:0!important;
+}
+.mushaf-page-ayah{line-height:inherit!important}
+@media(max-width:600px){
+  .mushaf-page-content{
+    font-size:var(--mushaf-reader-size,30px)!important;
+    line-height:1.85!important;
+  }
+  .mushaf-page-verses{line-height:1.85!important}
+  .mushaf-page-basmalah{margin-bottom:1px!important;line-height:1.6!important}
+}
