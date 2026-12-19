@@ -919,15 +919,13 @@ body.intro-active #app{
 .quran-intro{
   position:relative!important;
   overflow:hidden!important;
-  background-image:
-    linear-gradient(90deg,rgba(8,35,29,.10),rgba(7,43,34,.08) 48%,rgba(7,35,29,.13)),
-    url("https://islamic-alkhaled.com/assets/hero-quran-B29expS4.png")!important;
+  background-image:url("https://islamic-alkhaled.com/assets/hero-quran-B29expS4.png")!important;
   background-size:cover!important;
   background-position:center 54%!important;
   border:1px solid rgba(211,174,105,.78)!important;
   box-shadow:0 14px 32px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.16)!important;
 }
-.quran-intro-pattern{opacity:.07!important;color:#e4c18a!important}
+.quran-intro-pattern{opacity:0!important;color:#e4c18a!important}
 .quran-intro>span,.quran-intro strong,.quran-intro small{
   position:relative!important;
   z-index:1!important;
