@@ -140,6 +140,14 @@ function renderMushafPage(page){
   app.innerHTML=`
     <main class="mushaf-reader" dir="rtl">
       <header class="mushaf-reader-toolbar">
+        <div class="mushaf-leaf-decor" aria-hidden="true">
+          <span class="mushaf-branch mushaf-branch-left"></span>
+          <span class="mushaf-branch mushaf-branch-right"></span>
+          <i class="falling-leaf leaf-a">❧</i><i class="falling-leaf leaf-b">❧</i>
+          <i class="falling-leaf leaf-c">❧</i><i class="falling-leaf leaf-d">❧</i>
+          <i class="falling-leaf leaf-e">❧</i><i class="falling-leaf leaf-f">❧</i>
+          <i class="falling-leaf leaf-g">❧</i><i class="falling-leaf leaf-h">❧</i>
+        </div>
         <button class="mushaf-toolbar-button" id="readerSettings" aria-label="إعدادات القراءة" title="إعدادات القراءة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h24M4 16h24M4 24h24M11 5v6M21 13v6M14 21v6" /></svg></button>
         <button class="mushaf-toolbar-button" id="quranBookmark" aria-label="حفظ موضع القراءة" title="حفظ الموضع"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4.5h16v24L16 23l-8 5.5z"/></svg></button>
         <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg></button>
