@@ -29,7 +29,7 @@ const navItems = [
 let quranData = null;
 let selectedSurah = 1;
 let selectedPage = 2;
-let readerFontSize = 34;
+let readerFontSize = 30;
 let quranSearch = '';
 let quranLoading = false;
 
@@ -177,7 +177,7 @@ function renderMushafPage(page){
   };
   document.getElementById('readerFontDown').onclick=()=>{readerFontSize=Math.max(24,readerFontSize-2);renderMushafPage(selectedPage)};
   document.getElementById('readerFontUp').onclick=()=>{readerFontSize=Math.min(52,readerFontSize+2);renderMushafPage(selectedPage)};
-  document.getElementById('readerFontReset').onclick=()=>{readerFontSize=34;renderMushafPage(selectedPage)};
+  document.getElementById('readerFontReset').onclick=()=>{readerFontSize=30;renderMushafPage(selectedPage)};
   window.scrollTo({top:0,behavior:'instant'});
 }
 
