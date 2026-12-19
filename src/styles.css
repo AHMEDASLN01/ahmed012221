@@ -1531,3 +1531,15 @@ body.intro-active #app{
 .mushaf-reader-toolbar::after{
   background:transparent!important;
 }
+
+
+/* Hard override: remove every purple tint from the Quran toolbar */
+.mushaf-reader-toolbar{
+  background-color:#102b2b!important;
+  background-image:linear-gradient(110deg,#102b2b 0%,#174638 52%,#102b2b 100%)!important;
+  background-blend-mode:normal!important;
+  border-color:rgba(216,189,120,.48)!important;
+}
+.mushaf-reader-toolbar .mushaf-leaf-decor{
+  background:transparent!important;
+}
