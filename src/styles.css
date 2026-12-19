@@ -294,3 +294,33 @@ body{overflow-x:hidden!important}
  .prayer-symbol{height:13px!important;font-size:12px!important}
  .prayer-item strong,.prayer-item b{font-size:9px!important}
 }
+
+
+/* Slightly enlarge the five prayer tiles and give them a translucent glass finish */
+@media(max-width:650px){
+ .prayer-list{height:70px!important;gap:4px!important}
+ .prayer-item{
+   background:rgba(255,255,255,.13)!important;
+   border:1px solid rgba(220,232,245,.38)!important;
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+   backdrop-filter:blur(12px)!important;
+   -webkit-backdrop-filter:blur(12px)!important;
+   border-radius:15px!important;padding:4px 1px!important;
+ }
+ .prayer-item.current{
+   background:rgba(226,183,117,.30)!important;
+   border-color:rgba(255,222,174,.58)!important;
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 10px rgba(0,0,0,.16)!important;
+ }
+ .prayer-symbol{height:16px!important;font-size:14px!important}
+ .prayer-item strong,.prayer-item b{font-size:11px!important;line-height:1.2!important}
+}
+@media(min-width:651px) and (max-width:1024px){
+ .prayer-item{
+   background:rgba(255,255,255,.13)!important;
+   border:1px solid rgba(220,232,245,.38)!important;
+   backdrop-filter:blur(12px)!important;
+   -webkit-backdrop-filter:blur(12px)!important;
+ }
+ .prayer-item.current{background:rgba(226,183,117,.30)!important}
+}
