@@ -62,29 +62,18 @@ function bind(){
 render();
 
 
-// Hide the bottom bar while scrolling down; ignore tiny scroll jitter and mobile rubber-band at the page edges.
-const scrollRoot = document.scrollingElement || document.documentElement;
-let lastNavScrollY = Math.max(0, scrollRoot.scrollTop || window.pageYOffset || 0);
+// Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
+let lastScrollY = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
 const updateBottomNavOnScroll = () => {
-  const root = document.scrollingElement || document.documentElement;
-  const maxY = Math.max(0, root.scrollHeight - window.innerHeight);
-  // Clamp overscroll so the browser's bounce at the bottom cannot flip the nav state.
-  const rawY = root.scrollTop || window.pageYOffset || 0;
-  const currentY = Math.min(maxY, Math.max(0, rawY));
-  const delta = currentY - lastNavScrollY;
+  const scroller = document.scrollingElement || document.documentElement;
+  const currentY = scroller.scrollTop || window.pageYOffset || 0;
+  const delta = currentY - lastScrollY;
   const nav = document.querySelector('.bottom-nav');
   if (nav) {
-    if (currentY <= 2 || (maxY > 0 && currentY >= maxY - 2)) {
-      nav.classList.add('nav-hidden');
-    } else if (delta >= 10) {
-      nav.classList.add('nav-hidden');
-    } else if (delta <= -10) {
-      nav.classList.remove('nav-hidden');
-    }
+    if (currentY <= 0 || delta < 0) nav.classList.remove('nav-hidden');
+    else if (delta > 0) nav.classList.add('nav-hidden');
   }
-  if (Math.abs(delta) >= 10 || currentY <= 2 || (maxY > 0 && currentY >= maxY - 2)) {
-    lastNavScrollY = currentY;
-  }
+  lastScrollY = currentY;
 };
 document.addEventListener('scroll', updateBottomNavOnScroll, { passive: true, capture: true });
 window.addEventListener('scroll', updateBottomNavOnScroll, { passive: true });
