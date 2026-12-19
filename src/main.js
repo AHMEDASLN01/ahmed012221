@@ -59,6 +59,9 @@ function bind(){
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>toast(btn.dataset.action==='reading'?'سنكمل من الآية 1':btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز'));
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>toast(`فتح قسم ${btn.dataset.explore}`));
 }
+// Keep the complete app (including its bottom navigation) hidden until the intro finishes.
+document.documentElement.classList.add('intro-active');
+document.body.classList.add('intro-active');
 render();
 
 // Cinematic branded welcome screen shown once when the app opens.
@@ -73,8 +76,12 @@ welcome.innerHTML = `
   <p class="welcome-tagline">نورٌ يرافق يومك</p>
 `;
 document.body.appendChild(welcome);
-window.setTimeout(()=>welcome.classList.add('welcome-exit'),2600);
-window.setTimeout(()=>welcome.remove(),3500);
+window.setTimeout(()=>welcome.classList.add('welcome-exit'),2550);
+window.setTimeout(()=>{
+  welcome.remove();
+  document.documentElement.classList.remove('intro-active');
+  document.body.classList.remove('intro-active');
+},3350);
 
 // Live digital clock and countdown to the next scheduled prayer.
 function updatePrayerClock(){
