@@ -931,3 +931,115 @@ body.intro-active #app{
   z-index:1!important;
   text-shadow:0 1px 2px rgba(0,0,0,1),0 3px 6px rgba(0,0,0,.98),0 6px 14px rgba(0,0,0,.92),0 0 3px rgba(0,0,0,.95)!important;
 }
+
+
+/* Full-screen Mushaf reader inspired by the supplied reference */
+.quran-reader-page{
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100svh!important;
+  margin:0!important;
+  padding:0 0 34px!important;
+  overflow-x:hidden!important;
+  color:#f8f5f3!important;
+  background:#39374f!important;
+  font-family:'Amiri','Noto Naskh Arabic',serif!important;
+}
+.reader-toolbar{
+  min-height:142px;
+  display:grid;
+  grid-template-columns:54px 54px 42px minmax(0,1fr) 42px 54px;
+  align-items:center;
+  gap:8px;
+  padding:18px 22px 12px;
+  background:
+    radial-gradient(ellipse at 12% 5%,rgba(219,199,202,.20),transparent 32%),
+    radial-gradient(ellipse at 86% 0%,rgba(214,194,207,.16),transparent 35%),
+    linear-gradient(110deg,#55516a,#49465f 55%,#55516a);
+  border-bottom:2px solid rgba(255,255,255,.10);
+}
+.reader-tool{
+  width:48px;height:48px;
+  display:grid;place-items:center;
+  padding:0;border:0;border-radius:10px;
+  color:#fff!important;background:transparent!important;
+  font-family:Arial,sans-serif;font-size:35px;line-height:1;
+  cursor:pointer;
+}
+.reader-tool:disabled{opacity:.25}
+.reader-tool:active{background:rgba(255,255,255,.12)!important}
+.reader-heading{text-align:center;min-width:0;color:#fff}
+.reader-heading h1{margin:0;font-size:clamp(25px,4vw,42px);font-weight:800;line-height:1.35;color:#fff!important}
+.reader-heading p{margin:8px 0 0;font-size:clamp(19px,2.5vw,29px);font-weight:700;color:#f0edf5}
+.reader-exit{font-size:40px;transform:scaleX(-1)}
+.reader-page-content{
+  width:min(100%,1000px);
+  margin:0 auto;
+  padding:clamp(90px,15vh,180px) 5.5% 100px;
+  color:#faf8f6;
+  text-align:center;
+  font-family:'Amiri','Noto Naskh Arabic',serif;
+  font-size:var(--reader-font-size,36px);
+  line-height:2.25;
+  font-weight:500;
+  direction:rtl;
+}
+.reader-surah-title{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:0 auto 175px;
+  color:#fff;font-size:1.38em;line-height:1.5;
+}
+.reader-surah-title span{font-size:.7em;color:#eee8f3}
+.reader-surah-title b{font-weight:500}
+.reader-basmalah{
+  margin:0 auto 18px;
+  color:#fff;font-size:1.22em;line-height:1.8;
+  white-space:normal;
+}
+.reader-ayah{display:inline;color:#faf8f6}
+.reader-ayah-end{
+  display:inline-block;
+  margin:0 .10em;
+  color:#f5f0f7;
+  font-size:.72em;
+  vertical-align:middle;
+}
+.reader-page-indicator{
+  text-align:center;color:rgba(255,255,255,.45);
+  font:12px 'IBM Plex Sans Arabic',sans-serif;
+  padding:0 0 16px;
+}
+.reader-settings-panel{
+  position:fixed;z-index:50;top:105px;right:16px;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;background:#29283beF;color:#fff;
+  box-shadow:0 12px 34px #17162688;
+  font:14px 'IBM Plex Sans Arabic',sans-serif;
+}
+.reader-settings-panel[hidden]{display:none}
+.reader-settings-panel button{
+  min-width:34px;height:34px;border:1px solid #77738d;border-radius:9px;
+  background:#49465f;color:#fff;font-size:19px;
+}
+.reader-settings-panel b{min-width:22px;text-align:center}
+@media(max-width:600px){
+  .reader-toolbar{
+    min-height:112px;
+    grid-template-columns:34px 34px 28px minmax(0,1fr) 28px 34px;
+    gap:3px;padding:12px 8px 10px;
+  }
+  .reader-tool{width:32px;height:38px;font-size:27px}
+  .reader-heading h1{font-size:25px}
+  .reader-heading p{font-size:20px;margin-top:5px}
+  .reader-exit{font-size:31px}
+  .reader-page-content{
+    padding:clamp(105px,17vh,165px) 5% 70px;
+    font-size:min(var(--reader-font-size,36px),30px);
+    line-height:2.15;
+  }
+  .reader-surah-title{margin-bottom:150px}
+  .reader-basmalah{font-size:1.05em;margin-bottom:12px}
+  .reader-settings-panel{top:84px;right:8px;gap:8px;padding:10px}
+}
