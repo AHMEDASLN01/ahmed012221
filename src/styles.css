@@ -1496,3 +1496,25 @@ body.intro-active #app{
   content:none!important;
   display:none!important;
 }
+
+
+/* Match the transparent Quran toolbar controls to Hilal Al-Deen emerald and gold palette */
+.mushaf-toolbar-button,
+.mushaf-toolbar-button svg,
+.mushaf-toolbar-back,
+.mushaf-toolbar-back svg{
+  color:#d8bd78!important;
+  stroke:#d8bd78!important;
+}
+.mushaf-toolbar-title h1{
+  color:#e1c982!important;
+  text-shadow:0 1px 2px rgba(7,31,28,.48)!important;
+}
+.mushaf-toolbar-title p{
+  color:#e8e1cf!important;
+  text-shadow:0 1px 2px rgba(7,31,28,.48)!important;
+}
+.mushaf-toolbar-button:active,
+.mushaf-toolbar-back:active{
+  color:#f0dca0!important;
+}
