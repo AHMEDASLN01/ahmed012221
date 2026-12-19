@@ -1284,3 +1284,30 @@ body.intro-active #app{
   .mushaf-page-basmalah{font-size:1.02em!important}
   .mushaf-page-verses{line-height:1.55!important}
 }
+
+
+/* Transparent, fixed leafy Mushaf header */
+.mushaf-reader-toolbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:40!important;
+  isolation:isolate;
+  overflow:hidden!important;
+  background-color:rgba(72,68,91,.66)!important;
+  background-image:
+    linear-gradient(90deg,rgba(67,64,87,.48),rgba(80,76,99,.38) 50%,rgba(67,64,87,.48)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='116' viewBox='0 0 260 116'%3E%3Cg fill='%23d7c9d5' fill-opacity='.34'%3E%3Cellipse cx='22' cy='24' rx='10' ry='22' transform='rotate(-38 22 24)'/%3E%3Cellipse cx='49' cy='13' rx='9' ry='19' transform='rotate(32 49 13)'/%3E%3Cellipse cx='77' cy='40' rx='10' ry='23' transform='rotate(-42 77 40)'/%3E%3Cellipse cx='108' cy='18' rx='9' ry='20' transform='rotate(35 108 18)'/%3E%3Cellipse cx='139' cy='39' rx='11' ry='24' transform='rotate(-35 139 39)'/%3E%3Cellipse cx='170' cy='15' rx='9' ry='19' transform='rotate(38 170 15)'/%3E%3Cellipse cx='204' cy='39' rx='11' ry='23' transform='rotate(-40 204 39)'/%3E%3Cellipse cx='237' cy='17' rx='9' ry='20' transform='rotate(36 237 17)'/%3E%3Cellipse cx='18' cy='91' rx='9' ry='20' transform='rotate(35 18 91)'/%3E%3Cellipse cx='57' cy='82' rx='10' ry='22' transform='rotate(-42 57 82)'/%3E%3Cellipse cx='98' cy='96' rx='9' ry='19' transform='rotate(38 98 96)'/%3E%3Cellipse cx='146' cy='87' rx='10' ry='22' transform='rotate(-35 146 87)'/%3E%3Cellipse cx='190' cy='96' rx='9' ry='19' transform='rotate(38 190 96)'/%3E%3Cellipse cx='239' cy='84' rx='10' ry='22' transform='rotate(-38 239 84)'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e9dce5' stroke-opacity='.22' stroke-width='1.4'%3E%3Cpath d='M0 58Q38 0 75 58T150 58T225 58T300 58M0 109Q38 51 75 109T150 109T225 109'/%3E%3C/g%3E%3C/svg%3E")!important;
+  background-size:cover,260px 116px!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,repeat!important;
+  backdrop-filter:blur(7px) saturate(1.12)!important;
+  -webkit-backdrop-filter:blur(7px) saturate(1.12)!important;
+  border-bottom:1px solid rgba(240,228,239,.27)!important;
+  box-shadow:0 5px 20px rgba(18,16,30,.10)!important;
+}
+.mushaf-reader-toolbar::before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+  pointer-events:none;
+}
