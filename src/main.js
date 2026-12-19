@@ -136,7 +136,8 @@ function renderMushafPage(page){
   if(!quranData)return;
   selectedPage=Math.max(1,Math.min(604,Number(page)||1));
   const allAyahs=quranData.surahs.flatMap(s=>(s.ayahs||[]).map(a=>({...a,surahNumber:s.number,surahName:s.name,revelationType:s.revelationType})));
-  const pageAyahs=allAyahs.filter(a=>Number(a.page)===selectedPage);
+  // Tanzil-style continuous reading: keep the surah flowing instead of a short page slice with a large blank area.
+  const pageAyahs=allAyahs.filter(a=>a.surahNumber===selectedSurah);
   if(!pageAyahs.length)return;
   selectedSurah=pageAyahs[0].surahNumber;
   const currentSurah=pageAyahs[0];
