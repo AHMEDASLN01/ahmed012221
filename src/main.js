@@ -187,6 +187,28 @@ function renderMushafPage(page){
   document.getElementById('quranIndexBack').onclick=renderQuran;
   document.getElementById('readerPrev').onclick=()=>renderMushafPage(selectedPage-1);
   document.getElementById('readerNext').onclick=()=>renderMushafPage(selectedPage+1);
+  // Turn Mushaf pages with a horizontal finger swipe; keep vertical scrolling natural.
+  const swipeSurface=document.querySelector('.mushaf-page-content');
+  if(swipeSurface){
+    swipeSurface.style.touchAction='pan-y';
+    let swipeStart=null;
+    swipeSurface.addEventListener('touchstart',event=>{
+      if(event.touches.length!==1)return;
+      const touch=event.touches[0];
+      swipeStart={x:touch.clientX,y:touch.clientY};
+    },{passive:true});
+    swipeSurface.addEventListener('touchend',event=>{
+      if(!swipeStart||!event.changedTouches.length)return;
+      const touch=event.changedTouches[0];
+      const dx=touch.clientX-swipeStart.x;
+      const dy=touch.clientY-swipeStart.y;
+      swipeStart=null;
+      if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
+      if(dx<0&&selectedPage<604)renderMushafPage(selectedPage+1);
+      else if(dx>0&&selectedPage>1)renderMushafPage(selectedPage-1);
+    },{passive:true});
+    swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
+  }
   document.getElementById('quranBookmark').onclick=()=>{
     try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
     toast('تم حفظ موضع القراءة');
