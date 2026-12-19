@@ -450,9 +450,9 @@ body{overflow-x:hidden!important}
 }
 
 
-/* Auto-hide the bottom navigation while scrolling down */
+/* Hide navigation immediately on downward scroll, without animation delay */
 .bottom-nav{
- transition:transform .28s ease,opacity .24s ease,visibility .24s ease!important;
+ transition:none!important;
 }
 .bottom-nav.nav-hidden{
  transform:translateY(calc(100% + 28px))!important;
