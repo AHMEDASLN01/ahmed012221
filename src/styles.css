@@ -1335,3 +1335,63 @@ body.intro-active #app{
     padding-top:calc(clamp(135px,34vw,190px) + clamp(72px,16.45vw,142px))!important;
   }
 }
+
+
+/* Elegant leafy branches and gentle falling leaves around the fixed Quran toolbar */
+.mushaf-reader-toolbar{
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background-image:
+    linear-gradient(90deg,rgba(67,64,87,.28),rgba(80,76,99,.20) 50%,rgba(67,64,87,.28)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='116' viewBox='0 0 260 116'%3E%3Cg fill='%23d7c9d5' fill-opacity='.22'%3E%3Cellipse cx='22' cy='24' rx='10' ry='22' transform='rotate(-38 22 24)'/%3E%3Cellipse cx='49' cy='13' rx='9' ry='19' transform='rotate(32 49 13)'/%3E%3Cellipse cx='77' cy='40' rx='10' ry='23' transform='rotate(-42 77 40)'/%3E%3Cellipse cx='108' cy='18' rx='9' ry='20' transform='rotate(35 108 18)'/%3E%3Cellipse cx='139' cy='39' rx='11' ry='24' transform='rotate(-35 139 39)'/%3E%3Cellipse cx='170' cy='15' rx='9' ry='19' transform='rotate(38 170 15)'/%3E%3Cellipse cx='204' cy='39' rx='11' ry='23' transform='rotate(-40 204 39)'/%3E%3Cellipse cx='237' cy='17' rx='9' ry='20' transform='rotate(36 237 17)'/%3E%3C/g%3E%3C/svg%3E")!important;
+  background-size:cover,220px 100px!important;
+}
+.mushaf-leaf-decor{
+  position:absolute;inset:0;z-index:0;
+  overflow:hidden;pointer-events:none;
+}
+.mushaf-reader-toolbar>*:not(.mushaf-leaf-decor){position:relative;z-index:2}
+.mushaf-branch{
+  position:absolute;top:-22px;width:150px;height:180px;
+  opacity:.62;
+  background-repeat:no-repeat;background-size:contain;
+  filter:drop-shadow(0 2px 3px rgba(20,18,32,.16));
+}
+.mushaf-branch-left{
+  left:-8px;transform:rotate(-8deg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='180' viewBox='0 0 150 180'%3E%3Cpath d='M-8 160Q35 118 55 75T126 -8' fill='none' stroke='%23b6c7a8' stroke-opacity='.7' stroke-width='3'/%3E%3Cg fill='%239fb99a' fill-opacity='.78'%3E%3Cellipse cx='22' cy='126' rx='9' ry='22' transform='rotate(-55 22 126)'/%3E%3Cellipse cx='43' cy='111' rx='8' ry='20' transform='rotate(35 43 111)'/%3E%3Cellipse cx='48' cy='82' rx='9' ry='22' transform='rotate(-50 48 82)'/%3E%3Cellipse cx='72' cy='65' rx='8' ry='20' transform='rotate(35 72 65)'/%3E%3Cellipse cx='82' cy='38' rx='9' ry='22' transform='rotate(-48 82 38)'/%3E%3Cellipse cx='108' cy='20' rx='8' ry='19' transform='rotate(35 108 20)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.mushaf-branch-right{
+  right:-8px;transform:scaleX(-1) rotate(-8deg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='180' viewBox='0 0 150 180'%3E%3Cpath d='M-8 160Q35 118 55 75T126 -8' fill='none' stroke='%23b6c7a8' stroke-opacity='.7' stroke-width='3'/%3E%3Cg fill='%239fb99a' fill-opacity='.78'%3E%3Cellipse cx='22' cy='126' rx='9' ry='22' transform='rotate(-55 22 126)'/%3E%3Cellipse cx='43' cy='111' rx='8' ry='20' transform='rotate(35 43 111)'/%3E%3Cellipse cx='48' cy='82' rx='9' ry='22' transform='rotate(-50 48 82)'/%3E%3Cellipse cx='72' cy='65' rx='8' ry='20' transform='rotate(35 72 65)'/%3E%3Cellipse cx='82' cy='38' rx='9' ry='22' transform='rotate(-48 82 38)'/%3E%3Cellipse cx='108' cy='20' rx='8' ry='19' transform='rotate(35 108 20)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.falling-leaf{
+  position:absolute;top:-28px;
+  color:#d5c6a0;font-style:normal;
+  font-size:22px;line-height:1;
+  opacity:0;
+  text-shadow:0 1px 5px rgba(10,10,20,.24);
+  animation: mushaf-leaf-fall 7s linear infinite;
+}
+.leaf-a{left:19%;animation-delay:-1s;font-size:18px}
+.leaf-b{left:32%;animation-delay:-4.2s;color:#b8c9a7}
+.leaf-c{left:47%;animation-delay:-2.8s;font-size:15px}
+.leaf-d{left:61%;animation-delay:-5.4s;color:#e0c9a2}
+.leaf-e{left:73%;animation-delay:-.4s;font-size:19px}
+.leaf-f{left:84%;animation-delay:-3.6s;color:#b8c9a7}
+.leaf-g{left:11%;animation-delay:-6s;font-size:14px}
+.leaf-h{left:92%;animation-delay:-2s;font-size:16px}
+@keyframes mushaf-leaf-fall{
+  0%{transform:translate3d(0,-18px,0) rotate(-25deg);opacity:0}
+  12%{opacity:.8}
+  45%{transform:translate3d(15px,65px,0) rotate(95deg);opacity:.72}
+  82%{opacity:.45}
+  100%{transform:translate3d(-12px,160px,0) rotate(245deg);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .falling-leaf{animation:none!important;display:none!important}
+}
+@media(max-width:600px){
+  .mushaf-branch{width:100px;height:125px;top:-16px;opacity:.58}
+  .falling-leaf{font-size:16px}
+}
