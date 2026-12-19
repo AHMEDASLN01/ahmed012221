@@ -464,3 +464,51 @@ body{overflow-x:hidden!important}
 
 /* Force-hide the navigation immediately; this rule wins over all earlier layout rules. */
 .bottom-nav.nav-hidden{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+
+
+/* Square digital clock with a live prayer countdown (replaces the circular ring). */
+.next-prayer{
+  top:28px!important;left:43%!important;transform:none!important;
+  width:220px!important;height:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:12px!important;
+}
+.digital-clock{
+  width:174px;height:174px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;
+  border:2px solid rgba(255,226,187,.78);border-radius:26px;
+  background:linear-gradient(145deg,rgba(20,35,52,.72),rgba(12,22,34,.58));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 24px rgba(0,0,0,.28),0 0 22px rgba(231,177,106,.12);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.digital-clock span{font-size:18px;font-weight:700;color:#f6dfbd}
+.digital-clock strong{font-size:43px;line-height:1;direction:ltr;color:#fff7e9;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.countdown-card{
+  min-width:190px;padding:8px 13px;box-sizing:border-box;text-align:center;
+  border:1px solid rgba(255,224,183,.58);border-radius:15px;
+  background:rgba(11,22,34,.66);box-shadow:0 5px 14px rgba(0,0,0,.2);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.countdown-card span{display:block;font-size:15px;font-weight:700;color:#fff2dd;margin-bottom:3px}
+.countdown-card span b{color:#ffd08e}
+.countdown-card>strong{display:block;direction:ltr;font-size:22px;letter-spacing:1px;color:#ffcf91;font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+  .next-prayer{
+    top:18px!important;left:41%!important;width:150px!important;
+    gap:7px!important;
+  }
+  .digital-clock{
+    width:112px;height:112px;border-radius:19px;gap:8px;border-width:1.5px;
+  }
+  .digital-clock span{font-size:12px}
+  .digital-clock strong{font-size:29px}
+  .countdown-card{min-width:142px;padding:5px 7px;border-radius:11px}
+  .countdown-card span{font-size:11px;margin-bottom:1px}
+  .countdown-card>strong{font-size:17px;letter-spacing:.5px}
+}
+@media(min-width:651px) and (max-width:1024px){
+  .next-prayer{top:30px!important;left:42%!important;width:200px!important}
+  .digital-clock{width:150px;height:150px}
+  .digital-clock strong{font-size:37px}
+  .countdown-card{min-width:180px}
+}
