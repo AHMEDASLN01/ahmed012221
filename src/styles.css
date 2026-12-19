@@ -613,3 +613,20 @@ body{overflow-x:hidden!important}
 @media(max-width:650px){
   .digital-clock .clock-next-label{font-size:9px!important;margin-top:-3px}
 }
+
+
+/* Remove the browser's blue tap/selection flash across the app. */
+*{
+  -webkit-tap-highlight-color:transparent!important;
+}
+button, a, [role="button"], input, select, textarea{
+  -webkit-tap-highlight-color:transparent!important;
+}
+button:active, a:active, [role="button"]:active{
+  outline:none!important;
+  box-shadow:inherit;
+}
+::selection{
+  background:rgba(222,177,112,.28);
+  color:inherit;
+}
