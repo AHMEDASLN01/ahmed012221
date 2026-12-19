@@ -929,5 +929,5 @@ body.intro-active #app{
 .quran-intro>span,.quran-intro strong,.quran-intro small{
   position:relative!important;
   z-index:1!important;
-  text-shadow:0 2px 8px rgba(0,0,0,.72)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 3px 6px rgba(0,0,0,.98),0 6px 14px rgba(0,0,0,.92),0 0 3px rgba(0,0,0,.95)!important;
 }
