@@ -1,11 +1,11 @@
 import './styles.css';
 
 const prayers = [
-  { name: 'الفجر', time: '05:40', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22h22M8 22a8 8 0 0 1 16 0M16 5v4M6.5 11l2.8 2.8M25.5 11l-2.8 2.8" /></svg>' },
-  { name: 'الظهر', time: '12:05', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"/></svg>' },
-  { name: 'العصر', time: '02:36', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23h24M8 23a8 8 0 0 1 16 0"/><path d="M16 4v4M6 10l3 3M26 10l-3 3M11 7l1.5 3M21 7l-1.5 3"/></svg>' },
-  { name: 'المغرب', time: '04:54', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22h24M8 22a8 8 0 0 1 16 0M16 5v5M6 12l3 2M26 12l-3 2M4 27h24"/></svg>' },
-  { name: 'العشاء', time: '06:21', icon: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 5a11 11 0 1 0 6 19A10 10 0 0 1 21 5Z"/><path d="m8 7 .8 2.2L11 10l-2.2.8L8 13l-.8-2.2L5 10l2.2-.8L8 7ZM25 13l.7 1.8 1.8.7-1.8.7L25 18l-.7-1.8-1.8-.7 1.8-.7L25 13Z"/></svg>' },
+  { name: 'الفجر', time: '05:40', icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="icon-soft" d="M8 27a12 12 0 0 1 24 0"/><path d="M5 29h30M20 5v5M9 11l3 3M31 11l-3 3"/><path class="icon-accent" d="M14 27a6 6 0 0 1 12 0"/></svg>' },
+  { name: 'الظهر', time: '12:05', icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="icon-soft" cx="20" cy="20" r="8"/><circle class="icon-accent" cx="20" cy="20" r="4"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l4 4M28 28l4 4M32 8l-4 4M12 28l-4 4"/></svg>' },
+  { name: 'العصر', time: '02:36', icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 29h30M10 29a10 10 0 0 1 20 0"/><path class="icon-soft" d="M20 7v5M9 13l4 4M31 13l-4 4"/><path class="icon-accent" d="M14 29a6 6 0 0 1 12 0"/></svg>' },
+  { name: 'المغرب', time: '04:54', icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 27h30M10 27a10 10 0 0 1 20 0"/><path class="icon-soft" d="M20 5v6M8 13l4 4M32 13l-4 4"/><path class="icon-accent" d="M5 33h30M14 27a6 6 0 0 1 12 0"/></svg>' },
+  { name: 'العشاء', time: '06:21', icon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="icon-soft" d="M25 6a14 14 0 1 0 9 24A13 13 0 0 1 25 6Z"/><path d="m9 8 1.2 3.2L13 12.5l-2.8 1.2L9 17l-1.2-3.3L5 12.5l2.8-1.3L9 8ZM30 8l.9 2.1L33 11l-2.1.9L30 14l-.9-2.1L27 11l2.1-.9L30 8Z"/><path class="icon-accent" d="m18 17 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg>' },
 ];
 const explore = [
   ['المصاحف', 'quran-open.jpeg', '▣', 'mushaf'],
