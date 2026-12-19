@@ -70,16 +70,18 @@ welcome.className = 'welcome-screen';
 welcome.innerHTML = `
   <div class="welcome-stars"></div>
   <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
-  <div class="welcome-emblem"><span>H</span></div>
-  <div class="welcome-brand"><strong>هلال الدين</strong><i>|</i><span>Hilal Aldeen</span></div>
+  <div class="welcome-emblem"><span>H</span><i>✦</i></div>
+  <div class="welcome-brand"><strong>هلال الدين</strong><span>HILAL ALDEEN</span></div>
+  <div class="welcome-rule"><i></i></div>
+  <p class="welcome-tagline">نورٌ يرافق يومك</p>
 `;
 document.body.appendChild(welcome);
-window.setTimeout(()=>welcome.classList.add('welcome-exit'),3400);
+window.setTimeout(()=>welcome.classList.add('welcome-exit'),2550);
 window.setTimeout(()=>{
   welcome.remove();
   document.documentElement.classList.remove('intro-active');
   document.body.classList.remove('intro-active');
-},4150);
+},3350);
 
 // Live digital clock and countdown to the next scheduled prayer.
 function updatePrayerClock(){
