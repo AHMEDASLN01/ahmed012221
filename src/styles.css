@@ -54,3 +54,28 @@ body{overflow-x:hidden}.shell{width:960px;max-width:none;zoom:clamp(.333333,calc
   .nav-item b{font-size:18px!important}
   .shell{padding-bottom:145px!important}
 }
+
+
+/* Final viewport normalization: desktop-site mode and mobile mode must
+   share the same full-width fixed navigation coordinate system. */
+html,body,#app{width:100%!important;min-width:0!important;margin:0!important}
+html{overflow-x:hidden!important}
+body{overflow-x:hidden!important}
+#app{position:relative!important;min-height:100vh;min-height:100dvh}
+.bottom-nav{
+  position:fixed!important;
+  left:12px!important;
+  right:12px!important;
+  width:auto!important;
+  max-width:none!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+  bottom:max(10px,env(safe-area-inset-bottom,0px))!important;
+  z-index:2147483000!important;
+}
+@media(max-width:650px){
+  .bottom-nav{height:88px!important;padding:7px 8px!important}
+  .nav-item .nav-icon{height:34px!important}
+  .nav-item .nav-icon svg{width:32px!important;height:32px!important}
+  .nav-item b{font-size:16px!important}
+}
