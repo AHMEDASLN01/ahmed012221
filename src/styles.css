@@ -1720,9 +1720,12 @@ body.intro-active #app{
 }
 
 
-/* Remove the oversized blank band below the fixed Mushaf toolbar on phones. */
+/* Keep a small, balanced gap below the Mushaf toolbar without pushing verses too high. */
+.mushaf-page-content{
+  padding-top:26px!important;
+}
 @media(max-width:600px){
   .mushaf-page-content{
-    padding-top:0!important;
+    padding-top:22px!important;
   }
 }
