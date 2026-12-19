@@ -132,6 +132,40 @@ function openSurah(number){
   try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
   renderMushafPage(selectedPage);
 }
+// Soft paper-rustle sound for each Mushaf page turn (starts after a user gesture).
+let mushafAudioContext=null;
+function playMushafPageTurnSound(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    mushafAudioContext=mushafAudioContext||new AudioCtx();
+    const ctx=mushafAudioContext;
+    if(ctx.state==='suspended')ctx.resume();
+    const duration=.24;
+    const length=Math.floor(ctx.sampleRate*duration);
+    const buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){
+      const t=i/length;
+      const envelope=Math.pow(1-t,2.2)*(0.45+0.55*Math.sin(Math.PI*t));
+      data[i]=(Math.random()*2-1)*envelope;
+    }
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;
+    const filter=ctx.createBiquadFilter();
+    filter.type='bandpass';
+    filter.frequency.setValueAtTime(1250,ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(430,ctx.currentTime+duration);
+    filter.Q.value=.65;
+    const gain=ctx.createGain();
+    gain.gain.setValueAtTime(.0001,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.16,ctx.currentTime+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);
+    source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+    source.start();source.stop(ctx.currentTime+duration);
+  }catch(e){}
+}
+
 function renderMushafPage(page){
   if(!quranData)return;
   selectedPage=Math.max(1,Math.min(604,Number(page)||1));
@@ -185,8 +219,8 @@ function renderMushafPage(page){
     </main>
     <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=renderQuran;
-  document.getElementById('readerPrev').onclick=()=>renderMushafPage(selectedPage-1);
-  document.getElementById('readerNext').onclick=()=>renderMushafPage(selectedPage+1);
+  document.getElementById('readerPrev').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage-1)};
+  document.getElementById('readerNext').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage+1)};
   // Turn Mushaf pages with a horizontal finger swipe; keep vertical scrolling natural.
   const swipeSurface=document.querySelector('.mushaf-page-content');
   if(swipeSurface){
@@ -204,8 +238,8 @@ function renderMushafPage(page){
       const dy=touch.clientY-swipeStart.y;
       swipeStart=null;
       if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-      if(dx<0&&selectedPage<604)renderMushafPage(selectedPage+1);
-      else if(dx>0&&selectedPage>1)renderMushafPage(selectedPage-1);
+      if(dx<0&&selectedPage<604){playMushafPageTurnSound();renderMushafPage(selectedPage+1)}
+      else if(dx>0&&selectedPage>1){playMushafPageTurnSound();renderMushafPage(selectedPage-1)}
     },{passive:true});
     swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
   }
