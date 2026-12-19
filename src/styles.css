@@ -1661,3 +1661,34 @@ body.intro-active #app{
   .mushaf-page-verses{line-height:1.85!important}
   .mushaf-page-basmalah{margin-bottom:1px!important;line-height:1.6!important}
 }
+
+
+/* Tanzil reader typography: King Fahd Complex Hafs Uthmanic script */
+@font-face{
+  font-family:'Tanzil Hafs';
+  src:url('https://raw.githubusercontent.com/mustafa0x/qpc-fonts/f93bf5f3/various-woff2/UthmanicHafs1%20Ver09.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+.mushaf-page-content,
+.mushaf-page-verses,
+.mushaf-page-ayah,
+.mushaf-page-basmalah,
+.mushaf-page-surah-title{
+  font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif!important;
+  font-weight:400!important;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1!important;
+}
+.tanzil-credit{
+  position:fixed;
+  z-index:3;
+  bottom:5px;
+  left:50%;
+  transform:translateX(-50%);
+  color:rgba(62,77,63,.55);
+  font:12px/1.4 'IBM Plex Sans Arabic',sans-serif;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.tanzil-credit:focus-visible{outline:1px solid #92733e;outline-offset:3px}
