@@ -768,3 +768,27 @@ body.intro-active #app{
   .intro-h-mark{animation:none!important}
   .intro-h-exit{animation:none!important;opacity:0!important}
 }
+
+
+/* Minimal standalone H: bare gold letter only, no icon frame or ornament. */
+.intro-h-mark{
+  width:auto!important;height:auto!important;
+  padding:0!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#f1d4a4!important;
+  font:400 clamp(104px,22vw,148px)/1 Georgia,serif!important;
+  text-shadow:0 0 18px rgba(241,212,164,.22),0 0 48px rgba(209,166,98,.2)!important;
+  animation:bare-h-appear 1.05s ease both!important;
+}
+@keyframes bare-h-appear{
+  0%{opacity:0;transform:scale(.94);filter:blur(13px)}
+  38%{opacity:1;transform:scale(1);filter:blur(0)}
+  72%{opacity:1;filter:blur(0)}
+  100%{opacity:1;filter:blur(0)}
+}
+.intro-h-exit{animation:bare-h-cinematic-exit .55s ease forwards!important}
+@keyframes bare-h-cinematic-exit{
+  to{opacity:0;transform:scale(1.07);filter:blur(18px)}
+}
