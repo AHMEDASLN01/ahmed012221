@@ -1583,3 +1583,55 @@ body.intro-active #app{
 .mushaf-page-number{
   color:rgba(62,77,63,.55)!important;
 }
+
+
+/* Authentic clean Mushaf paper and balanced Uthmani reading size */
+.mushaf-reader{
+  background-color:#fffdf6!important;
+  background-image:
+    radial-gradient(ellipse at 18% 12%,rgba(220,205,166,.10),transparent 38%),
+    radial-gradient(ellipse at 82% 88%,rgba(220,205,166,.08),transparent 42%),
+    linear-gradient(180deg,#fffef9 0%,#fbf8ed 48%,#fffdf6 100%)!important;
+  color:#242b25!important;
+}
+.mushaf-page-content{
+  color:#252a25!important;
+  font-family:'Amiri Quran','Amiri','Noto Naskh Arabic',serif!important;
+  font-size:34px!important;
+  line-height:1.82!important;
+  padding-left:clamp(18px,5vw,46px)!important;
+  padding-right:clamp(18px,5vw,46px)!important;
+}
+.mushaf-page-verses{
+  color:#242824!important;
+  font-size:1em!important;
+  line-height:1.82!important;
+  text-align:justify!important;
+  text-align-last:center!important;
+}
+.mushaf-page-ayah{
+  font-family:'Amiri Quran','Amiri','Noto Naskh Arabic',serif!important;
+  font-size:1em!important;
+  line-height:inherit!important;
+}
+.mushaf-page-surah-title{
+  color:#315b43!important;
+  font-size:1.08em!important;
+  margin-bottom:clamp(95px,19vw,165px)!important;
+}
+.mushaf-page-basmalah{
+  color:#242824!important;
+  font-size:1em!important;
+  line-height:1.8!important;
+  text-align:center!important;
+}
+.mushaf-page-verse-number{color:#a17d3f!important}
+@media(max-width:600px){
+  .mushaf-page-content{
+    font-size:clamp(29px,7.6vw,34px)!important;
+    line-height:1.78!important;
+    padding-left:15px!important;
+    padding-right:15px!important;
+  }
+  .mushaf-page-verses{line-height:1.78!important}
+}
