@@ -1720,12 +1720,12 @@ body.intro-active #app{
 }
 
 
-/* Add a small clear gap between the Mushaf toolbar and the first ayah. */
-.mushaf-page-content{
-  padding-top:34px!important;
+/* Keep a visible breathing gap below the fixed Mushaf toolbar. */
+.mushaf-reader .mushaf-page-content{
+  padding-top:52px!important;
 }
 @media(max-width:600px){
-  .mushaf-page-content{
-    padding-top:30px!important;
+  .mushaf-reader .mushaf-page-content{
+    padding-top:48px!important;
   }
 }
