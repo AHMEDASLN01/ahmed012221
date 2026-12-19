@@ -1126,3 +1126,98 @@ body.intro-active #app{
   .mushaf-toolbar-back svg{width:32px;height:27px}
   .mushaf-side-handle{width:8px;height:120px;top:20.5%}
 }
+
+
+/* Responsive Mushaf proportions — scaled to the reference 864 × 1728 portrait layout */
+.mushaf-reader{
+  min-height:100svh!important;
+  width:100vw!important;
+  max-width:none!important;
+  padding:0!important;
+  overflow-x:hidden!important;
+}
+.mushaf-reader-toolbar{
+  height:clamp(72px,16.45vw,142px)!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:clamp(32px,6.7vw,58px) clamp(32px,6.7vw,58px) clamp(26px,5.55vw,48px) minmax(0,1fr) clamp(26px,5.55vw,48px) clamp(32px,6.7vw,58px)!important;
+  gap:clamp(1px,.58vw,5px)!important;
+  padding:0 clamp(7px,2.55vw,22px)!important;
+}
+.mushaf-toolbar-button{
+  width:clamp(30px,5.55vw,48px)!important;
+  height:clamp(34px,6vw,52px)!important;
+}
+.mushaf-toolbar-button svg{
+  width:clamp(22px,3.95vw,34px)!important;
+  height:clamp(22px,3.95vw,34px)!important;
+}
+.mushaf-toolbar-button:nth-child(1) svg{
+  width:clamp(25px,4.17vw,36px)!important;
+  height:clamp(25px,4.17vw,36px)!important;
+}
+.mushaf-toolbar-button:nth-child(2) svg{
+  width:clamp(24px,3.94vw,34px)!important;
+  height:clamp(27px,4.4vw,38px)!important;
+}
+.mushaf-toolbar-button:nth-child(3) svg,
+.mushaf-toolbar-button:nth-child(5) svg{
+  width:clamp(19px,3.13vw,27px)!important;
+  height:clamp(22px,3.7vw,32px)!important;
+}
+.mushaf-toolbar-back svg{
+  width:clamp(27px,4.63vw,40px)!important;
+  height:clamp(22px,3.7vw,32px)!important;
+}
+.mushaf-toolbar-title h1{
+  font-size:clamp(24px,4.98vw,43px)!important;
+  line-height:1.2!important;
+}
+.mushaf-toolbar-title p{
+  margin-top:clamp(2px,.8vw,7px)!important;
+  font-size:clamp(17px,3.36vw,29px)!important;
+  line-height:1.15!important;
+}
+.mushaf-page-content{
+  width:100%!important;
+  max-width:1040px!important;
+  box-sizing:border-box!important;
+  padding:
+    clamp(135px,32.4vw,280px)
+    clamp(18px,5.55vw,48px)
+    clamp(20px,5.8vw,50px)!important;
+  font-size:clamp(27px,6.95vw,60px)!important;
+  line-height:1.56!important;
+}
+.mushaf-page-surah-title{
+  gap:clamp(5px,1.16vw,10px)!important;
+  margin-bottom:clamp(140px,26vw,225px)!important;
+  font-size:1.12em!important;
+  line-height:1.25!important;
+}
+.mushaf-page-basmalah{
+  margin-bottom:clamp(4px,1.4vw,12px)!important;
+  font-size:1.02em!important;
+  line-height:1.4!important;
+}
+.mushaf-page-verses{
+  font-size:1em!important;
+  line-height:1.56!important;
+}
+.mushaf-page-verse-number{font-size:.68em!important}
+.mushaf-side-handle{
+  top:20.5%!important;
+  width:clamp(8px,1.27vw,11px)!important;
+  height:clamp(70px,13.9vw,120px)!important;
+}
+@media(max-width:600px){
+  .mushaf-reader-toolbar{padding:0 7px!important}
+  .mushaf-page-content{
+    padding-top:clamp(135px,34vw,190px)!important;
+    font-size:clamp(27px,7.1vw,34px)!important;
+    line-height:1.58!important;
+  }
+  .mushaf-page-surah-title{margin-bottom:clamp(135px,36vw,165px)!important}
+  .mushaf-page-basmalah{font-size:1em!important}
+  .mushaf-page-verses{line-height:1.58!important}
+}
