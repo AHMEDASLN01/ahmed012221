@@ -132,24 +132,21 @@ function openSurah(number){
   try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
   renderMushafPage(selectedPage);
 }
-// Soft paper-rustle sound for each Mushaf page turn (starts after a user gesture).
-let mushafAudioContext=null;
+// Real recorded paper page-turn sound for the Mushaf reader.
+let mushafPageTurnAudio=null;
 function playMushafPageTurnSound(){
   try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(!AudioCtx)return;
-    mushafAudioContext=mushafAudioContext||new AudioCtx();
-    const ctx=mushafAudioContext;
-    if(ctx.state==='suspended')ctx.resume();
-    const duration=.24;
-    const length=Math.floor(ctx.sampleRate*duration);
-    const buffer=ctx.createBuffer(1,length,ctx.sampleRate);
-    const data=buffer.getChannelData(0);
-    for(let i=0;i<length;i++){
-      const t=i/length;
-      const envelope=Math.pow(1-t,2.2)*(0.45+0.55*Math.sin(Math.PI*t));
-      data[i]=(Math.random()*2-1)*envelope;
+    if(!mushafPageTurnAudio){
+      mushafPageTurnAudio=new Audio('/assets/quran/page-turn.mp3');
+      mushafPageTurnAudio.preload='auto';
+      mushafPageTurnAudio.volume=.7;
     }
+    mushafPageTurnAudio.pause();
+    mushafPageTurnAudio.currentTime=0;
+    const playback=mushafPageTurnAudio.play();
+    if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+  }catch(e){}
+}
     const source=ctx.createBufferSource();
     source.buffer=buffer;
     const filter=ctx.createBiquadFilter();
