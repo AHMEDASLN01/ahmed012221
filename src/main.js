@@ -179,7 +179,6 @@ function renderMushafPage(page){
         <div class="mushaf-page-verses">${verses}</div>
       </section>
       <div class="mushaf-side-handle" aria-hidden="true"></div><div class="mushaf-page-number">${selectedPage.toLocaleString('ar-EG')} / ٦٠٤</div>
-      <a class="tanzil-credit" href="https://tanzil.net/" target="_blank" rel="noopener">النص القرآني من مشروع Tanzil</a>
       <div class="mushaf-reader-settings" id="readerSettingsPanel" hidden>
         <span>حجم الخط</span><button id="readerFontDown">−</button><b>${readerFontSize}</b><button id="readerFontUp">+</button><button id="readerFontReset">إعادة</button>
       </div>
