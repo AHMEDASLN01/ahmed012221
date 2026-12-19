@@ -28,6 +28,8 @@ const navItems = [
 
 let quranData = null;
 let selectedSurah = 1;
+let selectedPage = 2;
+let readerFontSize = 34;
 let quranSearch = '';
 let quranLoading = false;
 
@@ -107,33 +109,67 @@ function openSurah(number){
   selectedSurah=Math.max(1,Math.min(114,number));
   const surah=quranData.surahs.find(s=>s.number===selectedSurah);
   if(!surah)return;
-  try{localStorage.setItem('hilal-last-surah',String(selectedSurah))}catch(e){}
-  const ayahs=surah.ayahs||[];
+  selectedPage=Number(surah.ayahs?.[0]?.page)||1;
+  try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
+  renderMushafPage(selectedPage);
+}
+function renderMushafPage(page){
+  if(!quranData)return;
+  selectedPage=Math.max(1,Math.min(604,Number(page)||1));
+  const allAyahs=quranData.surahs.flatMap(s=>(s.ayahs||[]).map(a=>({...a,surahNumber:s.number,surahName:s.name,revelationType:s.revelationType})));
+  const pageAyahs=allAyahs.filter(a=>Number(a.page)===selectedPage);
+  if(!pageAyahs.length)return;
+  selectedSurah=pageAyahs[0].surahNumber;
+  const currentSurah=pageAyahs[0];
+  const juz=Number(currentSurah.juz)||1;
+  let lastSurah=0;
+  let hasSurahHeading=false;
+  const verses=pageAyahs.map(a=>{
+    let intro='';
+    if(a.surahNumber!==lastSurah){
+      lastSurah=a.surahNumber;
+      if(a.numberInSurah===1){
+        const name=a.surahName.replace(/^سُورَةُ\\s*/,'');
+        intro=`<div class="mushaf-page-surah-title"><span>۞</span><b>سُورَةُ ${escapeQuranText(name)}</b><span>۞</span></div>`;
+        hasSurahHeading=true;
+        if(a.surahNumber!==1&&a.surahNumber!==9)intro+='<div class="mushaf-page-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
+      }
+    }
+    return intro+`<span class="mushaf-page-ayah">${escapeQuranText(a.text)} <span class="mushaf-page-verse-number">۞</span></span>`;
+  }).join(' ');
   app.innerHTML=`
-    <main class="quran-screen quran-reader" dir="rtl">
-      <header class="quran-top quran-reader-top">
-        <button class="quran-back" id="quranIndexBack" aria-label="فهرس السور">→</button>
-        <div><span class="quran-kicker">المصحف الشريف</span><h1>سورة ${escapeQuranText(surah.name.replace(/^سُورَةُ\\s*/,''))}</h1></div>
-        <button class="quran-bookmark" id="quranBookmark" aria-label="حفظ موضع القراءة">♧</button>
+    <main class="mushaf-reader" dir="rtl">
+      <header class="mushaf-reader-toolbar">
+        <button class="mushaf-toolbar-button" id="readerSettings" aria-label="إعدادات القراءة" title="إعدادات القراءة">☷</button>
+        <button class="mushaf-toolbar-button" id="quranBookmark" aria-label="حفظ موضع القراءة" title="حفظ الموضع">♧</button>
+        <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة">‹</button>
+        <div class="mushaf-toolbar-title"><h1>سورة ${escapeQuranText(currentSurah.surahName.replace(/^سُورَةُ\\s*/,''))}</h1><p>ج ${juz.toLocaleString('ar-EG')} • ص ${selectedPage.toLocaleString('ar-EG')}</p></div>
+        <button class="mushaf-toolbar-button" id="readerNext" ${selectedPage===604?'disabled':''} aria-label="الصفحة التالية">›</button>
+        <button class="mushaf-toolbar-button mushaf-toolbar-back" id="quranIndexBack" aria-label="العودة إلى فهرس السور">➜</button>
       </header>
-      <div class="surah-meta"><span>${surah.revelationType==='Meccan'?'مكية':'مدنية'}</span><i></i><span>${surah.numberOfAyahs} آية</span><i></i><span>السورة ${surah.number}</span></div>
-      <div class="mushaf-paper">
-        <div class="mushaf-surah-title"><span>۞</span><b>${escapeQuranText(surah.name)}</b><span>۞</span></div>
-        ${selectedSurah!==1&&selectedSurah!==9?'<div class="mushaf-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':''}
-        <div class="mushaf-ayahs">${ayahs.map(a=>`<span class="mushaf-ayah">${escapeQuranText(a.text)} <span class="ayah-end">${a.numberInSurah.toLocaleString('ar-EG')}</span></span>`).join(' ')}</div>
-      </div>
-      <div class="surah-pagination">
-        <button id="prevSurah" ${selectedSurah===1?'disabled':''}>السورة السابقة</button>
-        <span>${selectedSurah} / 114</span>
-        <button id="nextSurah" ${selectedSurah===114?'disabled':''}>السورة التالية</button>
+      <section class="mushaf-page-content" style="--mushaf-reader-size:${readerFontSize}px">
+        ${hasSurahHeading?'':'<div class="mushaf-page-no-heading"></div>'}
+        <div class="mushaf-page-verses">${verses}</div>
+      </section>
+      <div class="mushaf-page-number">${selectedPage.toLocaleString('ar-EG')} / ٦٠٤</div>
+      <div class="mushaf-reader-settings" id="readerSettingsPanel" hidden>
+        <span>حجم الخط</span><button id="readerFontDown">−</button><b>${readerFontSize}</b><button id="readerFontUp">+</button><button id="readerFontReset">إعادة</button>
       </div>
     </main>
-    ${quranNav()}<div class="toast" aria-live="polite"></div>`;
+    <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=renderQuran;
-  document.getElementById('prevSurah').onclick=()=>openSurah(selectedSurah-1);
-  document.getElementById('nextSurah').onclick=()=>openSurah(selectedSurah+1);
-  document.getElementById('quranBookmark').onclick=()=>{try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-surah-name',surah.name)}catch(e){}toast('تم حفظ موضع القراءة')};
-  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
+  document.getElementById('readerPrev').onclick=()=>renderMushafPage(selectedPage-1);
+  document.getElementById('readerNext').onclick=()=>renderMushafPage(selectedPage+1);
+  document.getElementById('quranBookmark').onclick=()=>{
+    try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
+    toast('تم حفظ موضع القراءة');
+  };
+  document.getElementById('readerSettings').onclick=()=>{
+    const panel=document.getElementById('readerSettingsPanel');panel.hidden=!panel.hidden;
+  };
+  document.getElementById('readerFontDown').onclick=()=>{readerFontSize=Math.max(24,readerFontSize-2);renderMushafPage(selectedPage)};
+  document.getElementById('readerFontUp').onclick=()=>{readerFontSize=Math.min(52,readerFontSize+2);renderMushafPage(selectedPage)};
+  document.getElementById('readerFontReset').onclick=()=>{readerFontSize=34;renderMushafPage(selectedPage)};
   window.scrollTo({top:0,behavior:'instant'});
 }
 
