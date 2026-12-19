@@ -36,7 +36,7 @@ function render() {
       <section class="prayer-hero">
         <div class="hero-image"></div><div class="hero-shade"></div>
         <div class="hero-title"><h1>مواقيت<br>الصلاة</h1><p>الموصل <span>●</span></p></div>
-        <div class="next-prayer"><div class="ring"><span>الصلاة القادمة</span><strong>العشاء</strong><b>06:21 م</b><small>بعد ٥٣ دقيقة</small></div></div>
+        <div class="next-prayer"><div class="digital-clock"><span>الساعة الآن</span><strong id="liveClock">--:--</strong></div><div class="countdown-card"><span>الصلاة القادمة: <b id="nextPrayerName">العشاء</b></span><strong id="prayerCountdown">--:--:--</strong></div></div>
         <div class="prayer-list">${prayers.map((p,i)=>`<button class="prayer-item ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-symbol">${p.icon}</span><strong>${p.name}</strong><b>${p.time}</b></button>`).join('')}</div>
       </section>
 
@@ -60,6 +60,36 @@ function bind(){
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>toast(`فتح قسم ${btn.dataset.explore}`));
 }
 render();
+
+// Live digital clock and countdown to the next scheduled prayer.
+function updatePrayerClock(){
+  const now = new Date();
+  const clock = document.getElementById('liveClock');
+  const name = document.getElementById('nextPrayerName');
+  const countdown = document.getElementById('prayerCountdown');
+  if(!clock || !name || !countdown) return;
+  clock.textContent = new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
+  const schedule = [
+    {name:'الفجر',h:5,m:40},
+    {name:'الظهر',h:12,m:5},
+    {name:'العصر',h:14,m:36},
+    {name:'المغرب',h:16,m:54},
+    {name:'العشاء',h:18,m:21}
+  ];
+  const current = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+  let next = schedule.find(p => p.h*3600+p.m*60 > current);
+  const target = new Date(now);
+  if(!next){ next=schedule[0]; target.setDate(target.getDate()+1); }
+  target.setHours(next.h,next.m,0,0);
+  name.textContent=next.name;
+  const remaining=Math.max(0,Math.floor((target-now)/1000));
+  const hh=String(Math.floor(remaining/3600)).padStart(2,'0');
+  const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
+  const ss=String(remaining%60).padStart(2,'0');
+  countdown.textContent=hh+':'+mm+':'+ss;
+}
+updatePrayerClock();
+setInterval(updatePrayerClock,1000);
 
 
 // Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
