@@ -62,20 +62,15 @@ function bind(){
 render();
 
 
-// Keep the bottom navigation out of the way while the page scrolls down.
+// Hide the bottom navigation immediately when downward scrolling begins.
 let lastScrollY = window.scrollY;
-let navScrollTick = false;
 window.addEventListener('scroll', () => {
-  if (navScrollTick) return;
-  navScrollTick = true;
-  window.requestAnimationFrame(() => {
-    const currentY = window.scrollY;
-    const nav = document.querySelector('.bottom-nav');
-    if (nav) {
-      if (currentY < 40 || currentY < lastScrollY - 6) nav.classList.remove('nav-hidden');
-      else if (currentY > lastScrollY + 6 && currentY > 80) nav.classList.add('nav-hidden');
-    }
-    lastScrollY = currentY;
-    navScrollTick = false;
-  });
+  const currentY = window.scrollY;
+  const delta = currentY - lastScrollY;
+  const nav = document.querySelector('.bottom-nav');
+  if (nav) {
+    if (currentY < 40 || delta < -1) nav.classList.remove('nav-hidden');
+    else if (delta > 1 && currentY > 80) nav.classList.add('nav-hidden');
+  }
+  lastScrollY = currentY;
 }, { passive: true });
