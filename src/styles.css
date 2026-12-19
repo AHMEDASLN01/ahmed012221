@@ -208,3 +208,50 @@ body{overflow-x:hidden!important}
  .prayer-symbol{height:18px!important;font-size:16px!important}
  .prayer-item strong,.prayer-item b{font-size:12px!important}
 }
+
+
+/* Refined compact glass prayer card */
+@media(max-width:650px){
+ .prayer-hero{
+   height:340px!important;min-height:340px!important;
+   border-radius:28px!important;border:1px solid #a9b9ca66!important;
+   box-shadow:0 12px 28px #02071188,inset 0 1px 0 #ffffff30!important;
+   margin-bottom:14px!important;
+   background:#142131!important;
+ }
+ .hero-image{background-position:center 44%!important;filter:saturate(.82)!important}
+ .hero-shade{
+   background:linear-gradient(110deg,#07111bc9 0%,#101b29a8 50%,#111b27b8 100%),
+   linear-gradient(180deg,#101a27aa 0%,#0a1420bb 100%)!important;
+ }
+ .hero-title{top:15px!important;right:15px!important;width:112px!important}
+ .hero-title h1{font-size:23px!important;line-height:1.14!important;letter-spacing:-.5px!important}
+ .hero-title p{font-size:14px!important;margin:5px 0 0!important}
+ .hero-title p span{font-size:11px!important}
+ .next-prayer{top:35px!important;left:43%!important;width:150px!important;height:150px!important}
+ .ring{border-width:3px!important;border-color:#e5d1b5a8!important;border-bottom-color:transparent!important;border-left-color:transparent!important}
+ .ring:before{width:10px!important;height:10px!important;top:-6px!important;right:30px!important;box-shadow:0 0 12px 5px #ffcb7a66!important}
+ .ring span{top:30px!important;font-size:11px!important}
+ .ring strong{top:51px!important;font-size:20px!important}
+ .ring b{top:78px!important;width:100px!important;padding:4px 0!important;font-size:18px!important;box-shadow:0 4px 12px #0005!important}
+ .ring small{top:111px!important;font-size:10px!important}
+ .prayer-list{left:8px!important;right:8px!important;bottom:8px!important;height:76px!important;gap:5px!important}
+ .prayer-item{border-radius:17px!important;gap:1px!important;padding:3px 1px!important;background:#0d1928d9!important;border:1px solid #a5b5c477!important;box-shadow:inset 0 1px #ffffff20!important}
+ .prayer-item.current{background:linear-gradient(155deg,#ffd58f,#d18a43)!important;border-color:#ffe0aa!important;box-shadow:0 5px 12px #0005,inset 0 1px #fff8!important}
+ .prayer-symbol{height:17px!important;font-size:15px!important}
+ .prayer-item strong,.prayer-item b{font-size:11px!important}
+}
+@media(min-width:651px) and (max-width:1024px){
+ .prayer-hero{height:430px!important;border-radius:30px!important;margin-bottom:20px!important}
+ .hero-title{top:20px!important;right:22px!important}
+ .hero-title h1{font-size:34px!important}
+ .hero-title p{font-size:19px!important}
+ .next-prayer{top:36px!important;width:220px!important;height:220px!important}
+ .ring span{top:48px!important;font-size:18px!important}
+ .ring strong{top:82px!important;font-size:31px!important}
+ .ring b{top:126px!important;width:150px!important;padding:6px 0!important;font-size:27px!important}
+ .ring small{top:172px!important;font-size:15px!important}
+ .prayer-list{height:105px!important;left:14px!important;right:14px!important;bottom:12px!important;gap:7px!important}
+ .prayer-symbol{height:23px!important;font-size:20px!important}
+ .prayer-item strong,.prayer-item b{font-size:16px!important}
+}
