@@ -1698,3 +1698,23 @@ body.intro-active #app{
 .mushaf-page-content,.mushaf-page-content *{font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif}
 .mushaf-page-content{font-variant-ligatures:normal;text-rendering:optimizeLegibility}
 .tanzil-credit{display:block;text-align:center;color:#cdb38a;font-size:16px;text-decoration:none;margin:18px auto 28px;opacity:.9}
+
+/* Compact Tanzil-like page flow: no artificial blank bands between the surah header and verses. */
+.mushaf-page-content{
+  padding-top:160px!important;
+  padding-bottom:30px!important;
+}
+.mushaf-page-surah-title{
+  margin-top:0!important;
+  margin-bottom:18px!important;
+}
+.mushaf-page-verses{
+  text-align:justify!important;
+  text-align-last:center!important;
+  line-height:1.52!important;
+}
+@media(max-width:600px){
+  .mushaf-page-content{padding-top:150px!important;padding-bottom:24px!important}
+  .mushaf-page-surah-title{margin-bottom:14px!important}
+  .mushaf-page-verses{line-height:1.55!important}
+}
