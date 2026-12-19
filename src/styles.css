@@ -347,3 +347,25 @@ body{overflow-x:hidden!important}
  background:rgba(207,145,75,.48)!important;
  border-color:rgba(255,225,183,.72)!important;
 }
+
+
+/* Larger frosted-glass prayer tiles with refined line icons */
+.prayer-list{height:190px!important;gap:14px!important}
+.prayer-item{
+ background:rgba(225,237,250,.13)!important;
+ border:1px solid rgba(230,240,250,.48)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px rgba(0,0,0,.12)!important;
+ backdrop-filter:blur(15px) saturate(135%)!important;
+ -webkit-backdrop-filter:blur(15px) saturate(135%)!important;
+}
+.prayer-item.current{background:rgba(220,166,99,.34)!important;border-color:rgba(255,226,186,.72)!important}
+.prayer-symbol{height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:0!important;color:#ffe0b2!important}
+.prayer-symbol svg{width:29px!important;height:29px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))}
+.prayer-item.current .prayer-symbol{color:#fff3dc!important}
+@media(max-width:650px){
+ .prayer-list{height:78px!important;gap:5px!important}
+ .prayer-item{padding:4px 1px!important;border-radius:16px!important}
+ .prayer-symbol{height:20px!important}
+ .prayer-symbol svg{width:22px!important;height:22px!important;stroke-width:1.9!important}
+ .prayer-item strong,.prayer-item b{font-size:11px!important}
+}
