@@ -448,3 +448,15 @@ body{overflow-x:hidden!important}
  .nav-item .nav-icon svg{width:26px!important;height:26px!important}
  .nav-item b{font-size:12px!important}
 }
+
+
+/* Auto-hide the bottom navigation while scrolling down */
+.bottom-nav{
+ transition:transform .28s ease,opacity .24s ease,visibility .24s ease!important;
+}
+.bottom-nav.nav-hidden{
+ transform:translateY(calc(100% + 28px))!important;
+ opacity:0!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
