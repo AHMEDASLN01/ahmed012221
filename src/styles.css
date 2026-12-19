@@ -1395,3 +1395,66 @@ body.intro-active #app{
   .mushaf-branch{width:100px;height:125px;top:-16px;opacity:.58}
   .falling-leaf{font-size:16px}
 }
+
+
+/* Premium botanical canopy: delicate illustrated branches framing the toolbar */
+.mushaf-reader-toolbar{
+  background-color:rgba(58,57,79,.48)!important;
+  background-image:
+    linear-gradient(90deg,rgba(43,54,52,.34),rgba(69,66,88,.12) 32%,rgba(69,66,88,.12) 68%,rgba(43,54,52,.34)),
+    radial-gradient(ellipse at 0% 50%,rgba(151,181,139,.18),transparent 35%),
+    radial-gradient(ellipse at 100% 50%,rgba(151,181,139,.18),transparent 35%)!important;
+  backdrop-filter:blur(9px) saturate(1.22)!important;
+  -webkit-backdrop-filter:blur(9px) saturate(1.22)!important;
+  border-bottom:1px solid rgba(230,224,209,.24)!important;
+}
+.mushaf-branch{
+  top:-34px!important;
+  width:205px!important;height:210px!important;
+  opacity:.88!important;
+  background-size:100% 100%!important;
+  filter:drop-shadow(0 3px 5px rgba(11,20,16,.25))!important;
+}
+.mushaf-branch-left{
+  left:-15px!important;
+  transform:rotate(-4deg)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%23d2d0a6'/%3E%3Cstop offset='1' stop-color='%237d9b78'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='.8' y2='1'%3E%3Cstop stop-color='%23c6d4ad'/%3E%3Cstop offset='.55' stop-color='%239eb98c'/%3E%3Cstop offset='1' stop-color='%236f9272'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-12 211C45 164 52 118 89 78S157 30 218 -13' fill='none' stroke='url(%23b)' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M37 167Q12 133 2 120M61 135Q88 119 102 99M83 91Q56 76 47 54M117 65Q145 67 160 48M151 37Q133 15 130 0' fill='none' stroke='%23b9c9a3' stroke-width='2'/%3E%3Cg fill='url(%23l)' stroke='%23d5dfbd' stroke-opacity='.42' stroke-width='.8'%3E%3Cpath d='M4 121C-1 96 12 80 37 77C35 101 24 116 4 121Z'/%3E%3Cpath d='M10 124C30 102 49 103 63 118C44 135 25 137 10 124Z'/%3E%3Cpath d='M47 55C28 36 31 17 49 2C64 23 63 42 47 55Z'/%3E%3Cpath d='M49 57C69 36 88 40 98 58C78 73 61 72 49 57Z'/%3E%3Cpath d='M101 99C93 73 106 57 130 54C129 79 119 94 101 99Z'/%3E%3Cpath d='M104 102C126 83 145 88 153 107C133 120 116 117 104 102Z'/%3E%3Cpath d='M159 48C150 25 161 9 183 5C185 27 176 42 159 48Z'/%3E%3Cpath d='M162 49C184 33 201 40 205 59C184 68 170 63 162 49Z'/%3E%3Cpath d='M131 1C122 -17 132 -31 150 -36C154 -17 146 -4 131 1Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23edf0d6' stroke-opacity='.55' stroke-width='1'%3E%3Cpath d='M4 121L31 84M10 124L54 119M47 55L48 9M49 57L91 58M101 99L124 59M104 102L146 105M159 48L179 10M162 49L199 55'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+.mushaf-branch-right{
+  right:-15px!important;
+  transform:scaleX(-1) rotate(-4deg)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Cdefs%3E%3ClinearGradient id='b' x2='1' y2='1'%3E%3Cstop stop-color='%23d2d0a6'/%3E%3Cstop offset='1' stop-color='%237d9b78'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='.8' y2='1'%3E%3Cstop stop-color='%23c6d4ad'/%3E%3Cstop offset='.55' stop-color='%239eb98c'/%3E%3Cstop offset='1' stop-color='%236f9272'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-12 211C45 164 52 118 89 78S157 30 218 -13' fill='none' stroke='url(%23b)' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M37 167Q12 133 2 120M61 135Q88 119 102 99M83 91Q56 76 47 54M117 65Q145 67 160 48M151 37Q133 15 130 0' fill='none' stroke='%23b9c9a3' stroke-width='2'/%3E%3Cg fill='url(%23l)' stroke='%23d5dfbd' stroke-opacity='.42' stroke-width='.8'%3E%3Cpath d='M4 121C-1 96 12 80 37 77C35 101 24 116 4 121Z'/%3E%3Cpath d='M10 124C30 102 49 103 63 118C44 135 25 137 10 124Z'/%3E%3Cpath d='M47 55C28 36 31 17 49 2C64 23 63 42 47 55Z'/%3E%3Cpath d='M49 57C69 36 88 40 98 58C78 73 61 72 49 57Z'/%3E%3Cpath d='M101 99C93 73 106 57 130 54C129 79 119 94 101 99Z'/%3E%3Cpath d='M104 102C126 83 145 88 153 107C133 120 116 117 104 102Z'/%3E%3Cpath d='M159 48C150 25 161 9 183 5C185 27 176 42 159 48Z'/%3E%3Cpath d='M162 49C184 33 201 40 205 59C184 68 170 63 162 49Z'/%3E%3Cpath d='M131 1C122 -17 132 -31 150 -36C154 -17 146 -4 131 1Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23edf0d6' stroke-opacity='.55' stroke-width='1'%3E%3Cpath d='M4 121L31 84M10 124L54 119M47 55L48 9M49 57L91 58M101 99L124 59M104 102L146 105M159 48L179 10M162 49L199 55'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+.falling-leaf{
+  width:13px!important;height:22px!important;
+  font-size:0!important;
+  border-radius:100% 0 100% 0;
+  background:linear-gradient(145deg,#e2d5a9 0%,#b4c69a 48%,#789776 100%);
+  box-shadow:inset 1px 1px 2px rgba(255,255,255,.48),0 2px 5px rgba(12,20,15,.22);
+  transform-origin:50% 80%;
+}
+.falling-leaf::after{
+  content:"";position:absolute;left:50%;top:3px;height:16px;width:1px;
+  background:rgba(247,242,213,.72);transform:rotate(-22deg);
+}
+.leaf-a{left:22%!important;animation-duration:8.2s!important}
+.leaf-b{left:36%!important;animation-duration:9.1s!important}
+.leaf-c{left:48%!important;animation-duration:7.4s!important}
+.leaf-d{left:60%!important;animation-duration:8.8s!important}
+.leaf-e{left:72%!important;animation-duration:7.8s!important}
+.leaf-f{left:82%!important;animation-duration:9.4s!important}
+.leaf-g{left:13%!important;animation-duration:8.6s!important}
+.leaf-h{left:91%!important;animation-duration:7.6s!important}
+@keyframes mushaf-leaf-fall{
+  0%{transform:translate3d(0,-24px,0) rotate(-35deg);opacity:0}
+  10%{opacity:.95}
+  35%{transform:translate3d(17px,42px,0) rotate(80deg);opacity:.88}
+  68%{transform:translate3d(-12px,88px,0) rotate(205deg);opacity:.68}
+  100%{transform:translate3d(9px,150px,0) rotate(340deg);opacity:0}
+}
+@media(max-width:600px){
+  .mushaf-branch{width:125px!important;height:145px!important;top:-26px!important;opacity:.82!important}
+  .mushaf-branch-left{left:-19px!important}
+  .mushaf-branch-right{right:-19px!important}
+  .falling-leaf{width:9px!important;height:16px!important}
+}
