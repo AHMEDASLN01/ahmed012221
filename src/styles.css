@@ -1692,3 +1692,9 @@ body.intro-active #app{
   white-space:nowrap;
 }
 .tanzil-credit:focus-visible{outline:1px solid #92733e;outline-offset:3px}
+
+/* Tanzil Hafs font and Uthmani Quran rendering */
+@font-face{font-family:'Tanzil Hafs';src:url('/assets/quran/hafs.woff2') format('woff2');font-display:swap;font-weight:400;font-style:normal}
+.mushaf-page-content,.mushaf-page-content *{font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif}
+.mushaf-page-content{font-variant-ligatures:normal;text-rendering:optimizeLegibility}
+.tanzil-credit{display:block;text-align:center;color:#cdb38a;font-size:16px;text-decoration:none;margin:18px auto 28px;opacity:.9}

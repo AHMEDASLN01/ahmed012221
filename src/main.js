@@ -85,19 +85,18 @@ async function loadCompleteQuran(){
       if(payload.code!==200 || payload.data?.surahs?.length!==114)throw new Error('بيانات المصحف غير مكتملة');
       quranData=payload.data;
       // Replace display text with the untouched Tanzil Uthmani source (Version 1.1).
-      const tanzilResponse=await fetch('/data/tanzil-quran-uthmani.xml');
+      const tanzilResponse=await fetch('/assets/quran/quran-uthmani.txt');
       if(!tanzilResponse.ok)throw new Error('تعذر تحميل نص Tanzil');
-      const tanzilXml=await tanzilResponse.text();
-      const tanzilDoc=new DOMParser().parseFromString(tanzilXml,'application/xml');
-      if(tanzilDoc.querySelector('parsererror'))throw new Error('ملف نص Tanzil غير صالح');
-      const sourceSuras=Array.from(tanzilDoc.getElementsByTagName('sura'));
+      const tanzilText=await tanzilResponse.text();
+      const sourceAyahs=new Map();
+      for(const line of tanzilText.split(/\r?\n/)){
+        const match=line.match(/^(\d+)\|(\d+)\|(.*)$/);
+        if(match) sourceAyahs.set(`${match[1]}:${match[2]}`,match[3].trim());
+      }
       let importedAyahs=0;
       for(const surah of quranData.surahs){
-        const sourceSurah=sourceSuras.find(node=>node.getAttribute('index')===String(surah.number));
-        if(!sourceSurah)throw new Error('بيانات سورة ناقصة في مصدر Tanzil');
-        const sourceAyahs=new Map(Array.from(sourceSurah.getElementsByTagName('aya')).map(node=>[node.getAttribute('index'),node.getAttribute('text')]));
         for(const ayah of surah.ayahs||[]){
-          const exactText=sourceAyahs.get(String(ayah.numberInSurah));
+          const exactText=sourceAyahs.get(`${surah.number}:${ayah.numberInSurah}`);
           if(!exactText)throw new Error('آية ناقصة في مصدر Tanzil');
           ayah.text=exactText;
           importedAyahs++;
