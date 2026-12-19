@@ -103,3 +103,73 @@ body{overflow-x:hidden!important}
   .prayer-hero{height:650px!important}
   .next-prayer{width: min(78vw,300px)!important}
 }
+
+
+/* Mobile composition tuned to the supplied Hilal Al-Deen home-screen reference */
+@media (max-width: 650px){
+  .shell{
+    width:100%!important;max-width:100%!important;min-height:100dvh!important;
+    margin:0!important;padding:14px 12px 120px!important;overflow:hidden!important;
+  }
+  .topbar{height:62px!important;margin-bottom:12px!important;align-items:center!important}
+  .top-actions,.brand-side{gap:8px!important}
+  .round-icon{width:48px!important;height:48px!important;border-radius:17px!important;font-size:24px!important}
+  .filter{font-size:27px!important}
+  .book{font-size:25px!important}
+  .brand-side{gap:8px!important}
+  .brand-side strong{font-size:27px!important;letter-spacing:-1px!important}
+  .brand-side span{font-size:12px!important;margin-top:4px!important}
+  .streak-card{height:48px!important;min-width:0!important;width:142px!important;padding:0 9px!important;gap:6px!important;border-radius:25px!important}
+  .streak-card .fire{font-size:25px!important}
+  .streak-card strong{font-size:14px!important}
+  .streak-card b{font-size:12px!important}
+  .prayer-hero{height:430px!important;border-radius:25px!important;margin-bottom:20px!important}
+  .hero-title{top:17px!important;right:16px!important}
+  .hero-title h1{font-size:30px!important;line-height:1.2!important;letter-spacing:-1px!important}
+  .hero-title p{font-size:16px!important;margin-top:7px!important}
+  .hero-title p span{font-size:12px!important}
+  .next-prayer{top:35px!important;left:42%!important;width:205px!important;height:210px!important}
+  .ring{border-width:3px!important}
+  .ring:before{width:15px!important;height:15px!important;top:-8px!important;right:43px!important}
+  .ring span{top:48px!important;font-size:15px!important}
+  .ring strong{top:76px!important;font-size:27px!important}
+  .ring b{top:116px!important;width:128px!important;padding:5px 0!important;font-size:24px!important}
+  .ring small{top:160px!important;font-size:14px!important}
+  .prayer-list{left:9px!important;right:9px!important;bottom:9px!important;height:94px!important;gap:5px!important}
+  .prayer-item{border-radius:17px!important;gap:2px!important;padding:3px 1px!important}
+  .prayer-symbol{height:21px!important;font-size:19px!important}
+  .prayer-item strong{font-size:14px!important}
+  .prayer-item b{font-size:14px!important}
+  .reading-card{height:88px!important;border-radius:24px!important;margin-bottom:22px!important}
+  .reading-copy{right:18px!important;top:16px!important}
+  .reading-copy h2{font-size:22px!important;margin-bottom:5px!important}
+  .reading-copy p{font-size:15px!important}
+  .reading-arrow{left:13px!important;top:23px!important;width:40px!important;height:40px!important;font-size:24px!important}
+  .explore-heading{gap:10px!important;margin:0 7px 12px!important}
+  .explore-heading h2{font-size:24px!important;letter-spacing:0!important}
+  .explore-heading span{width:34px!important;height:2px!important}
+  .explore-grid{grid-template-columns:1.08fr .98fr 1.08fr!important;grid-template-rows:90px 90px 66px!important;gap:7px!important;margin-bottom:14px!important}
+  .explore-card{border-radius:20px!important;border-width:1px!important}
+  .explore-card i{top:8px!important;right:10px!important;font-size:17px!important}
+  .explore-card b{right:10px!important;bottom:8px!important;font-size:17px!important}
+  .track-card{height:100px!important;border-radius:23px!important;margin-bottom:10px!important}
+  .track-copy{right:18px!important;top:15px!important}
+  .track-copy h2{font-size:23px!important;margin-bottom:4px!important}
+  .track-copy p{font-size:15px!important}
+  .bottom-space{height:10px!important}
+  .bottom-nav{
+    position:fixed!important;left:12px!important;right:12px!important;bottom:10px!important;
+    width:auto!important;height:78px!important;padding:6px 8px!important;
+    border-radius:38px!important;transform:none!important;z-index:2147483000!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+  .nav-item{gap:2px!important;padding:3px 1px!important}
+  .nav-item .nav-icon{height:30px!important}
+  .nav-item .nav-icon svg{width:27px!important;height:27px!important}
+  .nav-item b{font-size:13px!important}
+  .toast{bottom:100px!important;max-width:calc(100vw - 30px)!important;white-space:normal!important;text-align:center!important}
+}
+@media (min-width:651px) and (max-width:1024px){
+  .shell{width:100%!important;max-width:960px!important;padding-left:20px!important;padding-right:20px!important}
+  .bottom-nav{left:20px!important;right:20px!important;width:auto!important}
+}
