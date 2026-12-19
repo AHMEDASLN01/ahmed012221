@@ -1518,3 +1518,16 @@ body.intro-active #app{
 .mushaf-toolbar-back:active{
   color:#f0dca0!important;
 }
+
+
+/* Quran toolbar background in Hilal Al-Deen's deep emerald/navy app palette */
+.mushaf-reader-toolbar{
+  background:linear-gradient(110deg,#102b2b 0%,#142b32 48%,#10231f 100%)!important;
+  background-color:#102b2b!important;
+  border-bottom:1px solid rgba(216,189,120,.42)!important;
+  box-shadow:0 8px 22px rgba(3,12,15,.24)!important;
+}
+.mushaf-reader-toolbar::before,
+.mushaf-reader-toolbar::after{
+  background:transparent!important;
+}
