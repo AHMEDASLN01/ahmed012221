@@ -36,7 +36,7 @@ function render() {
       <section class="prayer-hero">
         <div class="hero-image"></div><div class="hero-shade"></div>
         <div class="hero-title"><h1>مواقيت<br>الصلاة</h1><p>الموصل <span>●</span></p></div>
-        <div class="next-prayer"><div class="ring"><span>الصلاة القادمة</span><strong>العشاء</strong><b>م 06:21</b><small>بعد ٥٣ دقيقة</small></div></div>
+        <div class="next-prayer"><div class="ring"><span>الصلاة القادمة</span><strong>العشاء</strong><b>06:21 م</b><small>بعد ٥٣ دقيقة</small></div></div>
         <div class="prayer-list">${prayers.map((p,i)=>`<button class="prayer-item ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-symbol">${p.icon}</span><strong>${p.name}</strong><b>${p.time}</b></button>`).join('')}</div>
       </section>
 
