@@ -188,3 +188,23 @@ body{overflow-x:hidden!important}
  .ring b{top:102px!important;width:122px!important;padding:5px 0!important;font-size:23px!important;white-space:nowrap!important}
  .ring small{top:143px!important;font-size:13px!important;white-space:nowrap!important}
 }
+
+
+/* Reduce the prayer-times card footprint on mobile */
+@media(max-width:650px){
+ .prayer-hero{height:390px!important;margin-bottom:16px!important;border-radius:23px!important}
+ .hero-title{top:14px!important;right:13px!important;width:112px!important}
+ .hero-title h1{font-size:24px!important;line-height:1.1!important;letter-spacing:-.6px!important}
+ .hero-title p{font-size:14px!important;margin:5px 0 0!important}
+ .hero-title p span{font-size:11px!important}
+ .next-prayer{top:29px!important;left:43%!important;width:165px!important;height:165px!important}
+ .ring:before{width:11px!important;height:11px!important;top:-6px!important;right:33px!important}
+ .ring span{top:34px!important;font-size:12px!important}
+ .ring strong{top:57px!important;font-size:22px!important}
+ .ring b{top:85px!important;width:108px!important;padding:4px 0!important;font-size:20px!important}
+ .ring small{top:120px!important;font-size:11px!important}
+ .prayer-list{left:8px!important;right:8px!important;bottom:8px!important;height:82px!important;gap:4px!important}
+ .prayer-item{border-radius:15px!important}
+ .prayer-symbol{height:18px!important;font-size:16px!important}
+ .prayer-item strong,.prayer-item b{font-size:12px!important}
+}
