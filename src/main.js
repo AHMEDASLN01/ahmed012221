@@ -62,15 +62,18 @@ function bind(){
 render();
 
 
-// Hide the bottom navigation immediately when downward scrolling begins.
-let lastScrollY = window.scrollY;
-window.addEventListener('scroll', () => {
-  const currentY = window.scrollY;
+// Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
+let lastScrollY = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
+const updateBottomNavOnScroll = () => {
+  const scroller = document.scrollingElement || document.documentElement;
+  const currentY = scroller.scrollTop || window.pageYOffset || 0;
   const delta = currentY - lastScrollY;
   const nav = document.querySelector('.bottom-nav');
   if (nav) {
-    if (currentY < 40 || delta < -1) nav.classList.remove('nav-hidden');
-    else if (delta > 1 && currentY > 80) nav.classList.add('nav-hidden');
+    if (currentY <= 0 || delta < 0) nav.classList.remove('nav-hidden');
+    else if (delta > 0) nav.classList.add('nav-hidden');
   }
   lastScrollY = currentY;
-}, { passive: true });
+};
+document.addEventListener('scroll', updateBottomNavOnScroll, { passive: true, capture: true });
+window.addEventListener('scroll', updateBottomNavOnScroll, { passive: true });
