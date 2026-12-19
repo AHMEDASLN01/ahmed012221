@@ -25,7 +25,120 @@ const navItems = [
   ['more', '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="9" height="9" rx="2.5"/><rect x="19" y="4" width="9" height="9" rx="2.5"/><rect x="4" y="19" width="9" height="9" rx="2.5"/><rect x="19" y="19" width="9" height="9" rx="2.5"/><path class="nav-accent" d="M16 13v6M13 16h6"/></svg>', 'المزيد'],
 ];
 
+
+let quranData = null;
+let selectedSurah = 1;
+let quranSearch = '';
+let quranLoading = false;
+
+function escapeQuranText(value){
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function quranNav(){
+  return `<nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>`;
+}
+function renderQuran(){
+  activeTab='quran';
+  app.innerHTML=`
+    <main class="quran-screen" dir="rtl">
+      <header class="quran-top">
+        <button class="quran-back" data-quran-back="home" aria-label="العودة">→</button>
+        <div><span class="quran-kicker">مصحف هلال الدين</span><h1>القرآن الكريم</h1></div>
+        <div class="quran-seal">۞</div>
+      </header>
+      <section class="quran-intro">
+        <div class="quran-intro-pattern">۞</div>
+        <span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+        <strong>وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ</strong>
+        <small>سورة القمر • ١٧</small>
+      </section>
+      <div class="quran-section-head"><div><h2>فهرس السور</h2><p>المصحف الشريف كاملاً • ١١٤ سورة</p></div><span class="quran-total">٦٢٣٦ آية</span></div>
+      <label class="quran-search"><span>⌕</span><input id="quranSearch" type="search" placeholder="ابحث عن سورة..." value="${escapeQuranText(quranSearch)}"><kbd>بحث</kbd></label>
+      <div id="quran-content" class="quran-content">
+        <div class="quran-loading"><span class="quran-spinner"></span><b>جارٍ تجهيز المصحف الشريف...</b><small>يتم تحميل النص بالرسم العثماني</small></div>
+      </div>
+    </main>
+    ${quranNav()}<div class="toast" aria-live="polite"></div>`;
+  document.querySelector('[data-quran-back]')?.addEventListener('click',()=>{activeTab='home';render()});
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
+  const search=document.getElementById('quranSearch');
+  search?.addEventListener('input',e=>{quranSearch=e.target.value;drawSurahIndex()});
+  if(quranData) drawSurahIndex();
+  else loadCompleteQuran();
+}
+async function loadCompleteQuran(){
+  if(quranLoading)return;
+  quranLoading=true;
+  const target=document.getElementById('quran-content');
+  try{
+    const cached=localStorage.getItem('hilal-quran-uthmani-v1');
+    if(cached){
+      const parsed=JSON.parse(cached);
+      if(parsed?.surahs?.length===114) quranData=parsed;
+    }
+    if(!quranData){
+      const response=await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
+      if(!response.ok)throw new Error('تعذر الاتصال بمصدر المصحف');
+      const payload=await response.json();
+      if(payload.code!==200 || payload.data?.surahs?.length!==114)throw new Error('بيانات المصحف غير مكتملة');
+      quranData=payload.data;
+      try{localStorage.setItem('hilal-quran-uthmani-v1',JSON.stringify(quranData))}catch(e){}
+    }
+    drawSurahIndex();
+  }catch(error){
+    if(target)target.innerHTML=`<div class="quran-error"><b>تعذّر تحميل المصحف حالياً</b><p>تحقق من اتصال الإنترنت ثم حاول مرة أخرى.</p><button id="quranRetryLoad">إعادة المحاولة</button></div>`;
+    document.getElementById('quranRetryLoad')?.addEventListener('click',()=>{quranLoading=false;loadCompleteQuran()});
+  }finally{quranLoading=false}
+}
+function drawSurahIndex(){
+  const target=document.getElementById('quran-content');
+  if(!target||!quranData)return;
+  const term=quranSearch.trim().toLocaleLowerCase('ar');
+  const surahs=quranData.surahs.filter(s=>!term||s.name.includes(term)||s.englishName.toLowerCase().includes(term)||String(s.number)===term);
+  target.innerHTML=surahs.length?'<div class="surah-grid">'+surahs.map(s=>`
+    <button class="surah-tile" data-surah="${s.number}">
+      <span class="surah-number">${s.number}</span>
+      <span class="surah-details"><b>${escapeQuranText(s.name.replace(/^سُورَةُ\\s*/,''))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${s.numberOfAyahs} آية</small></span>
+      <span class="surah-ornament">۞</span>
+    </button>`).join('')+'</div>':'<div class="quran-empty">لا توجد سورة بهذا الاسم</div>';
+  target.querySelectorAll('[data-surah]').forEach(btn=>btn.addEventListener('click',()=>openSurah(Number(btn.dataset.surah))));
+}
+function openSurah(number){
+  selectedSurah=Math.max(1,Math.min(114,number));
+  const surah=quranData.surahs.find(s=>s.number===selectedSurah);
+  if(!surah)return;
+  try{localStorage.setItem('hilal-last-surah',String(selectedSurah))}catch(e){}
+  const ayahs=surah.ayahs||[];
+  app.innerHTML=`
+    <main class="quran-screen quran-reader" dir="rtl">
+      <header class="quran-top quran-reader-top">
+        <button class="quran-back" id="quranIndexBack" aria-label="فهرس السور">→</button>
+        <div><span class="quran-kicker">المصحف الشريف</span><h1>سورة ${escapeQuranText(surah.name.replace(/^سُورَةُ\\s*/,''))}</h1></div>
+        <button class="quran-bookmark" id="quranBookmark" aria-label="حفظ موضع القراءة">♧</button>
+      </header>
+      <div class="surah-meta"><span>${surah.revelationType==='Meccan'?'مكية':'مدنية'}</span><i></i><span>${surah.numberOfAyahs} آية</span><i></i><span>السورة ${surah.number}</span></div>
+      <div class="mushaf-paper">
+        <div class="mushaf-surah-title"><span>۞</span><b>${escapeQuranText(surah.name)}</b><span>۞</span></div>
+        ${selectedSurah!==1&&selectedSurah!==9?'<div class="mushaf-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':''}
+        <div class="mushaf-ayahs">${ayahs.map(a=>`<span class="mushaf-ayah">${escapeQuranText(a.text)} <span class="ayah-end">${a.numberInSurah.toLocaleString('ar-EG')}</span></span>`).join(' ')}</div>
+      </div>
+      <div class="surah-pagination">
+        <button id="prevSurah" ${selectedSurah===1?'disabled':''}>السورة السابقة</button>
+        <span>${selectedSurah} / 114</span>
+        <button id="nextSurah" ${selectedSurah===114?'disabled':''}>السورة التالية</button>
+      </div>
+    </main>
+    ${quranNav()}<div class="toast" aria-live="polite"></div>`;
+  document.getElementById('quranIndexBack').onclick=renderQuran;
+  document.getElementById('prevSurah').onclick=()=>openSurah(selectedSurah-1);
+  document.getElementById('nextSurah').onclick=()=>openSurah(selectedSurah+1);
+  document.getElementById('quranBookmark').onclick=()=>{try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-surah-name',surah.name)}catch(e){}toast('تم حفظ موضع القراءة')};
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
 function render() {
+  if(activeTab==='quran'){renderQuran();return;}
   app.innerHTML = `
     <main class="shell">
       <header class="topbar">
@@ -54,10 +167,10 @@ function render() {
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 function bind(){
-  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;toast(btn.querySelector('b').textContent+' قريبًا');render()});
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
   document.querySelectorAll('[data-prayer]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.prayer-item').forEach(x=>x.classList.remove('current'));btn.classList.add('current');toast(`تم اختيار صلاة ${btn.dataset.prayer}`)});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>toast(btn.dataset.action==='reading'?'سنكمل من الآية 1':btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز'));
-  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>toast(`فتح قسم ${btn.dataset.explore}`));
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
 // Keep the complete app (including its bottom navigation) hidden until the intro finishes.
 document.documentElement.classList.add('intro-active');
