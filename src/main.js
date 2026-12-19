@@ -61,6 +61,21 @@ function bind(){
 }
 render();
 
+// Cinematic branded welcome screen shown once when the app opens.
+const welcome = document.createElement('section');
+welcome.className = 'welcome-screen';
+welcome.innerHTML = `
+  <div class="welcome-stars"></div>
+  <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
+  <div class="welcome-emblem"><span>H</span><i>✦</i></div>
+  <div class="welcome-brand"><strong>هلال الدين</strong><span>HILAL ALDEEN</span></div>
+  <div class="welcome-rule"><i></i></div>
+  <p class="welcome-tagline">نورٌ يرافق يومك</p>
+`;
+document.body.appendChild(welcome);
+window.setTimeout(()=>welcome.classList.add('welcome-exit'),2600);
+window.setTimeout(()=>welcome.remove(),3500);
+
 // Live digital clock and countdown to the next scheduled prayer.
 function updatePrayerClock(){
   const now = new Date();
