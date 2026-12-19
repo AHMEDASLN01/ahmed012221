@@ -596,3 +596,20 @@ body{overflow-x:hidden!important}
 @media(max-width:650px){
   .countdown-card>strong{font-size:18px!important;letter-spacing:.8px!important}
 }
+
+
+/* Small next-prayer caption directly below the digital time inside the clock. */
+.digital-clock .clock-next-label{
+  position:relative;z-index:2;
+  display:block!important;
+  margin-top:-2px;
+  font-size:11px!important;
+  line-height:1.2;
+  font-weight:700;
+  color:#f4c98f!important;
+  letter-spacing:0!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.55);
+}
+@media(max-width:650px){
+  .digital-clock .clock-next-label{font-size:9px!important;margin-top:-3px}
+}
