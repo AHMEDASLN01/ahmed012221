@@ -47,9 +47,9 @@ function render() {
 
       <section class="track-card" data-action="track"><div class="track-image"></div><div class="track-shade"></div><div class="track-copy"><h2>تتبع الصلاة</h2><p>تابع صلواتك اليومية</p></div></section>
       <div class="bottom-space"></div>
-      <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
-      <div class="toast" aria-live="polite"></div>
-    </main>`;
+    </main>
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
+    <div class="toast" aria-live="polite"></div>`;
   bind();
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
