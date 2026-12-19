@@ -255,3 +255,22 @@ body{overflow-x:hidden!important}
  .prayer-symbol{height:23px!important;font-size:20px!important}
  .prayer-item strong,.prayer-item b{font-size:16px!important}
 }
+
+
+/* Slightly smaller prayer card, preserving the refreshed visual style */
+@media(max-width:650px){
+ .prayer-hero{height:315px!important;min-height:315px!important;margin-bottom:12px!important}
+ .hero-title{top:13px!important;right:13px!important;width:104px!important}
+ .hero-title h1{font-size:21px!important}
+ .hero-title p{font-size:13px!important;margin-top:4px!important}
+ .next-prayer{top:31px!important;width:138px!important;height:138px!important}
+ .ring:before{width:9px!important;height:9px!important;right:27px!important}
+ .ring span{top:27px!important;font-size:10px!important}
+ .ring strong{top:46px!important;font-size:18px!important}
+ .ring b{top:70px!important;width:92px!important;font-size:16px!important;padding:3px 0!important}
+ .ring small{top:99px!important;font-size:9px!important}
+ .prayer-list{height:69px!important;left:7px!important;right:7px!important;bottom:7px!important;gap:4px!important}
+ .prayer-item{border-radius:15px!important}
+ .prayer-symbol{height:15px!important;font-size:13px!important}
+ .prayer-item strong,.prayer-item b{font-size:10px!important}
+}
