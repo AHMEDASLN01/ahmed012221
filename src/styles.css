@@ -1221,3 +1221,66 @@ body.intro-active #app{
   .mushaf-page-basmalah{font-size:1em!important}
   .mushaf-page-verses{line-height:1.58!important}
 }
+
+
+/* Quran typography and ornamental scale tuned to the supplied 864px-wide Mushaf reference */
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&display=swap');
+
+.mushaf-page-content,
+.mushaf-page-verses,
+.mushaf-page-ayah,
+.mushaf-page-basmalah{
+  font-family:'Amiri Quran','Amiri','Noto Naskh Arabic',serif!important;
+  font-weight:400!important;
+  font-feature-settings:"kern" 1,"liga" 1!important;
+}
+.mushaf-page-content{
+  font-size:clamp(30px,7.5vw,66px)!important;
+  line-height:1.52!important;
+}
+.mushaf-page-surah-title{
+  font-family:'Amiri Quran','Amiri',serif!important;
+  font-size:1.22em!important;
+  line-height:1.35!important;
+  font-weight:400!important;
+  margin-bottom:clamp(140px,26vw,225px)!important;
+}
+.mushaf-page-surah-title b{
+  font-weight:400!important;
+  text-shadow:0 1px 1px #ffffff22;
+}
+.mushaf-page-surah-title span{
+  font-family:'Amiri Quran','Amiri',serif!important;
+  font-size:.82em!important;
+  color:#f4edf7!important;
+  text-shadow:0 0 8px #eee5f322;
+}
+.mushaf-page-basmalah{
+  font-size:1.06em!important;
+  line-height:1.55!important;
+  margin-bottom:clamp(6px,1.5vw,13px)!important;
+}
+.mushaf-page-verses{
+  font-size:1em!important;
+  line-height:1.55!important;
+  letter-spacing:0!important;
+}
+.mushaf-page-verse-number{
+  font-family:'Amiri Quran','Amiri',serif!important;
+  font-size:.74em!important;
+  margin-inline:.08em!important;
+  color:#f5eff8!important;
+  text-shadow:0 1px 1px #ffffff24;
+}
+@media(max-width:600px){
+  .mushaf-page-content{
+    font-size:clamp(29px,7.5vw,45px)!important;
+    line-height:1.55!important;
+  }
+  .mushaf-page-surah-title{
+    font-size:1.18em!important;
+    margin-bottom:clamp(130px,34vw,180px)!important;
+  }
+  .mushaf-page-basmalah{font-size:1.02em!important}
+  .mushaf-page-verses{line-height:1.55!important}
+}
