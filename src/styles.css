@@ -1467,3 +1467,23 @@ body.intro-active #app{
   filter:none!important;
   background-color:rgba(58,57,79,.28)!important;
 }
+
+
+/* Clear the hazy glow behind the Surah name in the Quran toolbar */
+.mushaf-toolbar-title,
+.mushaf-toolbar-title h1,
+.mushaf-toolbar-title p{
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  text-shadow:none!important;
+}
+.mushaf-toolbar-title::before,
+.mushaf-toolbar-title::after,
+.mushaf-toolbar-title h1::before,
+.mushaf-toolbar-title h1::after{
+  content:none!important;
+  display:none!important;
+}
