@@ -931,3 +931,8 @@ body.intro-active #app{
   z-index:1!important;
   text-shadow:0 1px 2px rgba(0,0,0,1),0 3px 6px rgba(0,0,0,.98),0 6px 14px rgba(0,0,0,.92),0 0 3px rgba(0,0,0,.95)!important;
 }
+
+/* Full-page Quran reader reference screen */
+.quran-reference-reader{position:relative;min-height:100vh;background:#3d3a55;display:flex;justify-content:center;overflow:hidden}
+.quran-reference-reader>img{display:block;width:min(100vw,960px);height:auto;min-height:100vh;object-fit:cover;object-position:top center}
+.quran-reference-back{position:absolute;top:0;left:0;width:28%;height:150px;border:0;background:transparent;cursor:pointer}
