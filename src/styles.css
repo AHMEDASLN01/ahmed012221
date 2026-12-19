@@ -14,7 +14,9 @@ body{overflow-x:hidden}.shell{width:960px;max-width:none;zoom:clamp(.333333,calc
 .bottom-nav{left:12px;right:12px;width:auto;max-width:none;transform:none;z-index:20;}
 @media (max-width:650px){.bottom-nav{left:12px;right:12px;width:auto;transform:none;padding:6px 8px;height:77px;border-radius:38px}.nav-item{padding:5px 2px;gap:3px}.nav-item .nav-icon{height:30px}.nav-item .nav-icon svg{width:28px;height:28px}.nav-item b{font-size:14px}}
 
-/* Keep the app bar inside the scaled app canvas; this survives browser mobile/desktop modes. */
-.shell{padding-bottom:190px}
-.bottom-nav{position:absolute;left:12px;right:12px;bottom:18px;width:auto;max-width:none;transform:none;z-index:20}
-@media(max-width:650px){.bottom-nav{left:12px;right:12px;width:auto;bottom:12px}}
+
+
+/* Pin the app navigation to the visible mobile viewport, above browser chrome. */
+.bottom-nav{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;top:auto!important;width:auto!important;max-width:none!important;transform:none!important;z-index:9999!important}
+.shell{padding-bottom:210px!important}
+@media(max-width:650px){.bottom-nav{height:77px!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;padding:6px 8px!important}.nav-item{padding:5px 2px!important;gap:3px!important}.nav-item .nav-icon{height:30px!important}.nav-item .nav-icon svg{width:28px!important;height:28px!important}.nav-item b{font-size:14px!important}}
