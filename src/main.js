@@ -91,7 +91,7 @@ window.setTimeout(()=>{
   welcome.remove();
   document.documentElement.classList.remove('intro-active');
   document.body.classList.remove('intro-active');
-},3350);
+},4450);
 
 // Live digital clock and countdown to the next scheduled prayer.
 function updatePrayerClock(){
