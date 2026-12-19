@@ -1555,3 +1555,31 @@ body.intro-active #app{
 }
 .mushaf-reader-toolbar::before,
 .mushaf-reader-toolbar::after{background:transparent!important}
+
+
+/* Restore a clean Mushaf-paper background for Quran reading (toolbar stays black/emerald) */
+.mushaf-reader{
+  background:#f8f4e9!important;
+  color:#26372d!important;
+}
+.mushaf-page-content{
+  color:#26372d!important;
+  background:transparent!important;
+}
+.mushaf-page-surah-title{
+  color:#315b43!important;
+}
+.mushaf-page-surah-title span{
+  color:#92733e!important;
+}
+.mushaf-page-basmalah,
+.mushaf-page-verses{
+  color:#252b26!important;
+}
+.mushaf-page-verse-number{
+  color:#a17d3f!important;
+  text-shadow:none!important;
+}
+.mushaf-page-number{
+  color:rgba(62,77,63,.55)!important;
+}
