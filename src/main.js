@@ -19,10 +19,10 @@ const explore = [
 let activeTab = 'home';
 const app = document.querySelector('#app');
 const navItems = [
-  ['home', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>', 'الرئيسية'],
-  ['quran', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v15M8 7h8M8 10h8"/></svg>', 'القرآن'],
-  ['prayer', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6a8 8 0 0 1 16 0v6M2 20h20M8 20v-4h8v4M12 6V3M9 3h6"/></svg>', 'الصلاة'],
-  ['more', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>', 'المزيد'],
+  ['home', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 14 12-10 12 10v13a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 27z"/><path d="M11 29v-8a5 5 0 0 1 10 0v8"/><path class="nav-accent" d="M16 4v5M13 9h6"/></svg>', 'الرئيسية'],
+  ['quran', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7.5A3.5 3.5 0 0 1 7.5 4H28v23H7.5A3.5 3.5 0 0 0 4 30z"/><path d="M4 7.5V30M8 9h15M8 13h12M8 17h14"/><path class="nav-accent" d="M18 22h6M21 19v6"/></svg>', 'القرآن'],
+  ['prayer', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V17l4-4 4 4v11M20 28V17l4-4 4 4v11M2 28h28"/><path d="M9 13a7 7 0 0 1 14 0v15H9z"/><path d="M13 28v-7a3 3 0 0 1 6 0v7"/><path class="nav-accent" d="M16 3v5M13 5h6"/></svg>', 'الصلاة'],
+  ['more', '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="9" height="9" rx="2.5"/><rect x="19" y="4" width="9" height="9" rx="2.5"/><rect x="4" y="19" width="9" height="9" rx="2.5"/><rect x="19" y="19" width="9" height="9" rx="2.5"/><path class="nav-accent" d="M16 13v6M13 16h6"/></svg>', 'المزيد'],
 ];
 
 function render() {
