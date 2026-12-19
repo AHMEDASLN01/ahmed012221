@@ -9,3 +9,7 @@ body{overflow-x:hidden}.shell{width:960px;max-width:none;zoom:clamp(.333333,calc
 .nav-item .nav-icon{height:49px;display:grid;place-items:center;font-size:0}
 .nav-item .nav-icon svg{width:45px;height:45px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nav-item b{font-size:24px;white-space:nowrap}
+
+/* Keep the mobile app bar fully visible when Samsung Internet uses Desktop site. */
+.bottom-nav{left:12px;right:12px;width:auto;max-width:none;transform:none;z-index:20;}
+@media (max-width:650px){.bottom-nav{left:12px;right:12px;width:auto;transform:none;padding:6px 8px;height:77px;border-radius:38px}.nav-item{padding:5px 2px;gap:3px}.nav-item .nav-icon{height:30px}.nav-item .nav-icon svg{width:28px;height:28px}.nav-item b{font-size:14px}}
