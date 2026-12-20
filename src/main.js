@@ -191,7 +191,7 @@ function renderMushafPage(page){
         if(a.surahNumber!==1&&a.surahNumber!==9)intro+='<div class="mushaf-page-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
       }
     }
-    return intro+`<span class="mushaf-page-ayah">${escapeQuranText(a.text)} <span class="mushaf-page-verse-number">۞</span></span>`;
+    return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
   }).join(' ');
   app.innerHTML=`
     <main class="mushaf-reader" dir="rtl">
@@ -273,7 +273,32 @@ function renderMushafPage(page){
   const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('hilal-reader-options')||'{}')}catch(e){return {}}})();
   const readerOptions={font:savedOptions.font||'madina',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
   optionsPanel.querySelectorAll('[data-font]').forEach(btn=>{btn.classList.toggle('active',btn.dataset.font===readerOptions.font);btn.onclick=()=>{readerOptions.font=btn.dataset.font;optionsPanel.querySelectorAll('[data-font]').forEach(item=>item.classList.toggle('active',item===btn));};});
-  optionsPanel.querySelectorAll('[data-setting]').forEach(btn=>{const key=btn.dataset.setting;btn.classList.toggle('is-on',!!readerOptions[key]);btn.setAttribute('aria-pressed',String(!!readerOptions[key]));btn.onclick=()=>{readerOptions[key]=!readerOptions[key];btn.classList.toggle('is-on',readerOptions[key]);btn.setAttribute('aria-pressed',String(readerOptions[key]));};});
+  const reader=document.querySelector('.mushaf-reader');
+  const applyReaderOptions=()=>{
+    reader?.classList.toggle('reader-paper-light',readerOptions.lightPaper);
+    reader?.classList.toggle('reader-colored-ink',readerOptions.coloredInk);
+    reader?.classList.toggle('reader-tajweed',readerOptions.tajweed);
+    reader?.classList.toggle('reader-gradual',readerOptions.gradualMemorization);
+    reader?.style.setProperty('--reader-brightness',readerOptions.brightness/100);
+    document.querySelector('.mushaf-page-content')?.style.setProperty('font-family',readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif');
+  };
+  const saveReaderOptions=()=>{try{localStorage.setItem('hilal-reader-options',JSON.stringify(readerOptions));}catch(e){}};
+  optionsPanel.querySelectorAll('[data-setting]').forEach(btn=>{
+    const key=btn.dataset.setting;
+    btn.classList.toggle('is-on',!!readerOptions[key]);
+    btn.setAttribute('aria-pressed',String(!!readerOptions[key]));
+    btn.onclick=()=>{
+      readerOptions[key]=!readerOptions[key];
+      btn.classList.toggle('is-on',readerOptions[key]);
+      btn.setAttribute('aria-pressed',String(readerOptions[key]));
+    };
+  });
+  // In gradual memorization mode, tap an ayah to reveal or conceal its text.
+  document.querySelector('.mushaf-page-verses')?.addEventListener('click',event=>{
+    const ayah=event.target.closest('.mushaf-page-ayah');
+    if(ayah&&readerOptions.gradualMemorization)ayah.classList.toggle('is-revealed');
+  });
+  applyReaderOptions();
   const fontRange=document.getElementById('readerFontRange'),fontValue=document.getElementById('readerFontValue'),brightnessRange=document.getElementById('readerBrightnessRange');
   fontRange.value=readerFontSize;fontValue.textContent=readerFontSize;
   const readerPreview=document.getElementById('readerPreview');
@@ -296,15 +321,10 @@ function renderMushafPage(page){
   document.getElementById('readerOptionsApply').onclick=()=>{
     readerOptions.brightness=Number(brightnessRange.value);
     try{localStorage.setItem('hilal-reader-options',JSON.stringify(readerOptions));localStorage.setItem('hilal-reader-font-size',String(readerFontSize));}catch(e){}
-    const reader=document.querySelector('.mushaf-reader');
-    reader?.classList.toggle('reader-paper-light',readerOptions.lightPaper);
-    reader?.classList.toggle('reader-colored-ink',readerOptions.coloredInk);
-    reader?.classList.toggle('reader-tajweed',readerOptions.tajweed);
-    reader?.classList.toggle('reader-gradual',readerOptions.gradualMemorization);
-    reader?.style.setProperty('--reader-brightness',readerOptions.brightness/100);
-    document.querySelector('.mushaf-page-content')?.style.setProperty('font-family',readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif');
+    applyReaderOptions();
+    saveReaderOptions();
     optionsPanel.hidden=true;
-    toast('تم اعتماد خيارات القراءة');
+    toast(readerOptions.tajweed?'تم اعتماد الخيارات. ألوان التجويد التفصيلية تحتاج نسخة قرآن ملوّنة بعلامات التجويد.':'تم اعتماد خيارات القراءة');
   };
   window.scrollTo({top:0,behavior:'instant'});
 }
