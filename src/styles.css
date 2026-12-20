@@ -1777,3 +1777,29 @@ body.intro-active #app{
 .mushaf-reader.reader-tajweed .mushaf-page-ayah{font-feature-settings:"kern" 1,"liga" 1,"calt" 1}
 .mushaf-reader.reader-gradual .mushaf-page-ayah{transition:opacity .35s ease}
 @media(min-width:650px){.reader-options-backdrop{align-items:center;padding:24px}.reader-options{border-radius:28px;max-height:88vh}}
+
+
+/* Functional reading preferences */
+.mushaf-reader.reader-paper-light .mushaf-page-content{
+  background:#f5ecd9!important;
+  color:#30291f!important;
+  border-radius:12px;
+  box-shadow:inset 0 0 24px rgba(117,88,48,.10);
+}
+.mushaf-reader.reader-paper-light .mushaf-page-ayah,
+.mushaf-reader.reader-paper-light .mushaf-page-basmalah,
+.mushaf-reader.reader-paper-light .mushaf-page-surah-title{color:#30291f!important}
+.mushaf-reader.reader-paper-light .mushaf-page-verse-number{color:#a77a3c!important}
+.mushaf-reader.reader-colored-ink .mushaf-ayah-text{color:#3e7181}
+.mushaf-reader.reader-colored-ink .mushaf-page-ayah:nth-of-type(3n+2) .mushaf-ayah-text{color:#b8795d}
+.mushaf-reader.reader-colored-ink .mushaf-page-ayah:nth-of-type(3n) .mushaf-ayah-text{color:#66866c}
+.mushaf-reader.reader-gradual .mushaf-page-ayah{cursor:pointer}
+.mushaf-reader.reader-gradual .mushaf-page-ayah:not(.is-revealed) .mushaf-ayah-text{
+  filter:blur(7px);
+  opacity:.28;
+  user-select:none;
+  transition:filter .2s ease,opacity .2s ease;
+}
+.mushaf-reader.reader-gradual .mushaf-page-ayah.is-revealed .mushaf-ayah-text{
+  filter:none;opacity:1;transition:filter .2s ease,opacity .2s ease;
+}
