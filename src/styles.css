@@ -1803,3 +1803,24 @@ body.intro-active #app{
 .mushaf-reader.reader-gradual .mushaf-page-ayah.is-revealed .mushaf-ayah-text{
   filter:none;opacity:1;transition:filter .2s ease,opacity .2s ease;
 }
+
+
+/* Match reading options to Hilal Al-Deen emerald, gold and warm-cream identity */
+.reader-options-backdrop{background:rgba(5,13,15,.76)}
+.reader-options{
+  background:linear-gradient(160deg,#183b35 0%,#122b2b 58%,#101f28 100%);
+  color:#f8f3e7;
+  border:1px solid rgba(219,178,103,.28);
+  box-shadow:0 -14px 45px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06);
+}
+.reader-options h2,.reader-options-close{color:#f8f3e7}
+.reader-font-tab{color:#d8ded5;border-bottom-color:rgba(248,243,231,.18)}
+.reader-font-tab.active{color:#e8bd70;border-color:#e8bd70}
+.reader-preview{background:linear-gradient(145deg,#102a29,#172e35);color:#f8f3e7;border:1px solid rgba(220,183,112,.18);box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.reader-preview span{color:#e8bd70}
+.reader-switch{background:#17242a;border-color:#718078}
+.reader-switch:after{background:#a6ada3}
+.reader-switch.is-on{background:#d5ad65;border-color:#e5c27e}
+.reader-switch.is-on:after{background:#183b35}
+.reader-range-row input[type=range]{accent-color:#e3b96e}
+.reader-options-apply{background:linear-gradient(180deg,#f1d69a,#d8ad61);color:#17251f;box-shadow:inset 0 1px rgba(255,255,255,.6),0 6px 16px rgba(0,0,0,.18)}
