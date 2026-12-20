@@ -226,14 +226,7 @@ function renderMushafPage(page){
             <button type="button" class="reader-font-tab" data-reader-tab="reciter">صوت القارئ</button>
           </div>
           <div class="reader-preview" id="readerPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br><span>الرَّحْمَٰنِ</span></div>
-          <div class="reader-reciter-picker" id="readerReciterPicker" hidden>
-            <p>اختر صوت القارئ</p>
-            <div class="reader-reciter-list">
-              <button type="button" class="reader-reciter-choice" data-reciter="mishary">مشاري العفاسي</button>
-              <button type="button" class="reader-reciter-choice" data-reciter="maher">ماهر المعيقلي</button>
-              <button type="button" class="reader-reciter-choice" data-reciter="sudais">عبدالرحمن السديس</button>
-            </div>
-          </div>
+          <div class="reader-reciter-picker" id="readerReciterPicker" hidden aria-label="قائمة أصوات القراء"></div>
           <div class="reader-option-row"><span>تجويد</span><button class="reader-switch is-on" data-setting="tajweed" aria-pressed="true"></button></div>
           <div class="reader-option-row"><span>ورق فاتح</span><button class="reader-switch" data-setting="lightPaper" aria-pressed="false"></button></div>
           <div class="reader-option-row"><span>حبر ملوّن</span><button class="reader-switch" data-setting="coloredInk" aria-pressed="false"></button></div>
@@ -294,13 +287,6 @@ function renderMushafPage(page){
   };
   fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
   reciterTab.onclick=()=>setReaderTab('reciter');
-  optionsPanel.querySelectorAll('[data-reciter]').forEach(btn=>{
-    btn.classList.toggle('selected',btn.dataset.reciter===readerOptions.reciter);
-    btn.onclick=()=>{
-      readerOptions.reciter=btn.dataset.reciter;
-      optionsPanel.querySelectorAll('[data-reciter]').forEach(item=>item.classList.toggle('selected',item===btn));
-    };
-  });
   setReaderTab('font');
   const reader=document.querySelector('.mushaf-reader');
   const applyReaderOptions=()=>{
