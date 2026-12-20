@@ -226,7 +226,10 @@ function renderMushafPage(page){
             <button type="button" class="reader-font-tab" data-reader-tab="reciter">صوت القارئ</button>
           </div>
           <div class="reader-preview" id="readerPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br><span>الرَّحْمَٰنِ</span></div>
-          <div class="reader-reciter-picker" id="readerReciterPicker" hidden aria-label="قائمة أصوات القراء"></div>
+          <div class="reader-reciter-picker" id="readerReciterPicker" hidden aria-label="مكتبة القراء">
+            <iframe class="reader-reciter-frame" src="https://way2quran.com/ar/reciters" title="مكتبة قراء القرآن الكريم" loading="lazy" allow="autoplay" referrerpolicy="strict-origin-https"></iframe>
+            <a class="reader-reciter-fallback" href="https://way2quran.com/ar/reciters" target="_blank" rel="noopener noreferrer">فتح مكتبة القراء على موقع الطريق إلى القرآن</a>
+          </div>
           <div id="readerFontControls">
           <div class="reader-option-row"><span>تجويد</span><button class="reader-switch is-on" data-setting="tajweed" aria-pressed="true"></button></div>
           <div class="reader-option-row"><span>ورق فاتح</span><button class="reader-switch" data-setting="lightPaper" aria-pressed="false"></button></div>
@@ -285,7 +288,7 @@ function renderMushafPage(page){
     fontTabs.forEach(item=>item.classList.toggle('active',!isReciter&&item.dataset.font===readerOptions.font));
     reciterTab.classList.toggle('active',isReciter);
     readerPreview.hidden=isReciter;
-    reciterPicker.hidden=true;
+    reciterPicker.hidden=!isReciter;
     document.getElementById('readerFontControls').hidden=isReciter;
     document.getElementById('readerOptionsApply').hidden=isReciter;
   };
