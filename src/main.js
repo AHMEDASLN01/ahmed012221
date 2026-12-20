@@ -141,7 +141,7 @@ function getMushafPageTurnAudio(){
   mushafPageTurnAudio.preload='auto';
   mushafPageTurnAudio.volume=1;
   mushafPageTurnAudio.setAttribute('playsinline','');
-  mushafPageTurnAudio.src=window.location.origin+'/assets/quran/page-turn.mp3?v=2';
+  mushafPageTurnAudio.src=window.location.origin+'/assets/quran/page-turn.wav?v=1';
   mushafPageTurnAudio.addEventListener('error',()=>console.error('Mushaf page-turn audio failed to load:',mushafPageTurnAudio.error));
   document.body.appendChild(mushafPageTurnAudio);
   return mushafPageTurnAudio;
