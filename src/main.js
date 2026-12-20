@@ -285,7 +285,7 @@ function renderMushafPage(page){
     fontTabs.forEach(item=>item.classList.toggle('active',!isReciter&&item.dataset.font===readerOptions.font));
     reciterTab.classList.toggle('active',isReciter);
     readerPreview.hidden=isReciter;
-    reciterPicker.hidden=!isReciter;
+    reciterPicker.hidden=true;
     document.getElementById('readerFontControls').hidden=isReciter;
     document.getElementById('readerOptionsApply').hidden=isReciter;
   };
