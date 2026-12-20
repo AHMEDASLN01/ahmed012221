@@ -144,22 +144,33 @@ function getMushafPageTurnAudio(){
   mushafPageTurnAudio.src=window.location.origin+'/assets/quran/page-turn.wav?v=1';
   mushafPageTurnAudio.addEventListener('error',()=>console.error('Mushaf page-turn audio failed to load:',mushafPageTurnAudio.error));
   document.body.appendChild(mushafPageTurnAudio);
+  mushafPageTurnAudio.load();
   return mushafPageTurnAudio;
 }
 function playMushafPageTurnSound(){
   const audio=getMushafPageTurnAudio();
-  try{
-    audio.pause();
-    if(audio.readyState>0){try{audio.currentTime=0}catch(e){}}
-    const playback=audio.play();
-    if(playback&&typeof playback.catch==='function'){
-      playback.catch(error=>console.error('Mushaf page-turn audio playback was blocked:',error));
-    }
-  }catch(error){console.error('Mushaf page-turn audio error:',error)}
+  const start=()=>{
+    try{
+      audio.muted=false;
+      audio.volume=1;
+      audio.pause();
+      try{audio.currentTime=0}catch(e){}
+      const playback=audio.play();
+      if(playback&&typeof playback.catch==='function'){
+        playback.catch(error=>console.error('Mushaf page-turn audio playback was blocked:',error));
+      }
+    }catch(error){console.error('Mushaf page-turn audio error:',error)}
+  };
+  if(audio.readyState<2){
+    audio.addEventListener('canplay',start,{once:true});
+    audio.load();
+  }else start();
 }
 
 function renderMushafPage(page){
   if(!quranData)return;
+  // Start loading the user-provided page-turn sound as soon as the reader opens.
+  getMushafPageTurnAudio();
   selectedPage=Math.max(1,Math.min(604,Number(page)||1));
   const allAyahs=quranData.surahs.flatMap(s=>(s.ayahs||[]).map(a=>({...a,surahNumber:s.number,surahName:s.name,revelationType:s.revelationType})));
   const pageAyahs=allAyahs.filter(a=>Number(a.page)===selectedPage);
