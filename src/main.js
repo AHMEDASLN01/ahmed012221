@@ -132,34 +132,30 @@ function openSurah(number){
   try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
   renderMushafPage(selectedPage);
 }
-// Play the user's uploaded page-turn recording for both button taps and swipes.
+// Keep one audio element alive outside #app so page re-renders never interrupt it.
 let mushafPageTurnAudio=null;
+function getMushafPageTurnAudio(){
+  if(mushafPageTurnAudio)return mushafPageTurnAudio;
+  mushafPageTurnAudio=document.createElement('audio');
+  mushafPageTurnAudio.id='mushafPageTurnAudio';
+  mushafPageTurnAudio.preload='auto';
+  mushafPageTurnAudio.volume=1;
+  mushafPageTurnAudio.setAttribute('playsinline','');
+  mushafPageTurnAudio.src=window.location.origin+'/assets/quran/page-turn.mp3?v=2';
+  mushafPageTurnAudio.addEventListener('error',()=>console.error('Mushaf page-turn audio failed to load:',mushafPageTurnAudio.error));
+  document.body.appendChild(mushafPageTurnAudio);
+  return mushafPageTurnAudio;
+}
 function playMushafPageTurnSound(){
+  const audio=getMushafPageTurnAudio();
   try{
-    if(!mushafPageTurnAudio){
-      mushafPageTurnAudio=new Audio('/assets/quran/page-turn.mp3');
-      mushafPageTurnAudio.preload='auto';
-      mushafPageTurnAudio.volume=1;
-      mushafPageTurnAudio.load();
-    }
-    // Do not seek before metadata is available; that can abort the first play.
-    if(mushafPageTurnAudio.readyState>=1){
-      try{mushafPageTurnAudio.currentTime=0}catch(e){}
-    }
-    const playback=mushafPageTurnAudio.play();
+    audio.pause();
+    if(audio.readyState>0){try{audio.currentTime=0}catch(e){}}
+    const playback=audio.play();
     if(playback&&typeof playback.catch==='function'){
-      playback.catch(()=>{
-        // Retry with a fresh audio element if the first element was interrupted.
-        try{
-          const retry=new Audio('/assets/quran/page-turn.mp3');
-          retry.volume=1;
-          mushafPageTurnAudio=retry;
-          const retryPlayback=retry.play();
-          if(retryPlayback&&typeof retryPlayback.catch==='function')retryPlayback.catch(()=>{});
-        }catch(e){}
-      });
+      playback.catch(error=>console.error('Mushaf page-turn audio playback was blocked:',error));
     }
-  }catch(e){}
+  }catch(error){console.error('Mushaf page-turn audio error:',error)}
 }
 
 function renderMushafPage(page){
