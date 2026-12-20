@@ -232,7 +232,7 @@ function renderMushafPage(page){
           <label class="reader-range-row"><span>الخط</span><input id="readerFontRange" type="range" min="24" max="48" value="${readerFontSize}"><b id="readerFontValue">${readerFontSize}</b></label>
           <label class="reader-range-row"><span>السطوع</span><input id="readerBrightnessRange" type="range" min="35" max="100" value="100"></label>
           <button class="reader-options-apply" id="readerOptionsApply">اعتماد الاختيار</button>
-          <a class="reader-options-credit" href="https://tanzil.net/" target="_blank" rel="noopener">نص النسخ والمشاركة من تنزيل · Tanzil.net</a>
+
         </section>
       </div>
     </main>
