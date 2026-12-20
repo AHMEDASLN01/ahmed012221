@@ -132,7 +132,7 @@ function openSurah(number){
   try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
   renderMushafPage(selectedPage);
 }
-// Play the exact uploaded recording on every Mushaf page turn.
+// Play the user's uploaded page-turn recording for both button taps and swipes.
 let mushafPageTurnAudio=null;
 function playMushafPageTurnSound(){
   try{
@@ -140,11 +140,25 @@ function playMushafPageTurnSound(){
       mushafPageTurnAudio=new Audio('/assets/quran/page-turn.mp3');
       mushafPageTurnAudio.preload='auto';
       mushafPageTurnAudio.volume=1;
+      mushafPageTurnAudio.load();
     }
-    mushafPageTurnAudio.pause();
-    mushafPageTurnAudio.currentTime=0;
+    // Do not seek before metadata is available; that can abort the first play.
+    if(mushafPageTurnAudio.readyState>=1){
+      try{mushafPageTurnAudio.currentTime=0}catch(e){}
+    }
     const playback=mushafPageTurnAudio.play();
-    if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+    if(playback&&typeof playback.catch==='function'){
+      playback.catch(()=>{
+        // Retry with a fresh audio element if the first element was interrupted.
+        try{
+          const retry=new Audio('/assets/quran/page-turn.mp3');
+          retry.volume=1;
+          mushafPageTurnAudio=retry;
+          const retryPlayback=retry.play();
+          if(retryPlayback&&typeof retryPlayback.catch==='function')retryPlayback.catch(()=>{});
+        }catch(e){}
+      });
+    }
   }catch(e){}
 }
 
