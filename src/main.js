@@ -316,26 +316,40 @@ function renderMushafPage(page){
     if(body.status!=='success')throw new Error(body.message||'تعذّر تحميل البيانات');
     return body;
   };
+  reciterCards.addEventListener('click',event=>{
+    const card=event.target.closest('[data-reciter-slug]');
+    if(card)openReciter(card.dataset.reciterSlug);
+  });
   const loadReciterPage=async(page=1)=>{
     reciterPage=page;reciterStatus.textContent='جاري تحميل القراء...';reciterCards.innerHTML='';
     try{
       const query=reciterQuery?('&q='+encodeURIComponent(reciterQuery)):'';
-      const body=await apiGet('/reciters?page='+page+'&pageSize=30'+query);
+      const body=await apiGet('/reciters?page='+page+'&pageSize=20'+query);
+      if(!Array.isArray(body.data))throw new Error('وصل رد غير متوقع من مكتبة القراء');
       reciterTotalPages=body.pagination?.totalPages||1;
-      reciterStatus.textContent=(body.pagination?.totalItems||body.data.length)+' قارئ';
-      reciterCards.innerHTML=body.data.map(person=>`
-        <button type="button" class="reciter-card" data-reciter-slug="${safeReciterText(person.slug)}">
-          <img src="${safeReciterText(person.photoUrl||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-          <span>${safeReciterText(person.nameAr)}</span>
-          <small>${safeReciterText(person.nameEn||'')}</small>
-        </button>`).join('');
-      reciterCards.querySelectorAll('[data-reciter-slug]').forEach(btn=>btn.onclick=()=>openReciter(btn.dataset.reciterSlug));
+      reciterStatus.textContent=(body.pagination?.totalItems??body.data.length)+' قارئ';
+      reciterCards.innerHTML=body.data.map(person=>{
+        const name=safeReciterText(person.nameAr||person.nameEn||'قارئ');
+        const initials=safeReciterText((person.nameAr||person.nameEn||'قارئ').trim().slice(0,2));
+        const photo=person.photoUrl?'<img src="'+safeReciterText(person.photoUrl)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">':'';
+        return `
+          <button type="button" class="reciter-card" data-reciter-slug="${safeReciterText(person.slug)}" aria-label="اختيار ${name}">
+            <span class="reciter-avatar-fallback" ${photo?'hidden':''}>${initials}</span>
+            ${photo}
+            <span class="reciter-card-name">${name}</span>
+            <small>${safeReciterText(person.nameEn||'')}</small>
+          </button>`;
+      }).join('');
       reciterPagination.innerHTML=`
         <button type="button" data-page="${Math.max(1,page-1)}" ${page<=1?'disabled':''}>السابق</button>
         <span>صفحة ${page} من ${reciterTotalPages}</span>
         <button type="button" data-page="${Math.min(reciterTotalPages,page+1)}" ${page>=reciterTotalPages?'disabled':''}>التالي</button>`;
       reciterPagination.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>loadReciterPage(Number(btn.dataset.page)));
-    }catch(error){reciterStatus.textContent=error.message;reciterCards.innerHTML='<p class="reciter-empty">تعذّر تحميل القائمة. تحقق من الاتصال بالإنترنت وحاول مجدداً.</p>';}
+    }catch(error){
+      reciterStatus.textContent='تعذّر تحميل القراء';
+      reciterCards.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message||'تحقق من الاتصال ثم أعد المحاولة')+'</p><button type="button" class="reciter-retry" id="reciterRetry">إعادة المحاولة</button>';
+      document.getElementById('reciterRetry').onclick=()=>loadReciterPage(reciterPage);
+    }
   };
   const loadSurahNames=async()=>{
     if(currentSurahs.length)return currentSurahs;
