@@ -132,34 +132,19 @@ function openSurah(number){
   try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
   renderMushafPage(selectedPage);
 }
-// Real recorded paper page-turn sound for the Mushaf reader.
+// Play the exact uploaded recording on every Mushaf page turn.
 let mushafPageTurnAudio=null;
 function playMushafPageTurnSound(){
   try{
     if(!mushafPageTurnAudio){
       mushafPageTurnAudio=new Audio('/assets/quran/page-turn.mp3');
       mushafPageTurnAudio.preload='auto';
-      mushafPageTurnAudio.volume=.7;
+      mushafPageTurnAudio.volume=1;
     }
     mushafPageTurnAudio.pause();
     mushafPageTurnAudio.currentTime=0;
     const playback=mushafPageTurnAudio.play();
     if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
-  }catch(e){}
-}
-    const source=ctx.createBufferSource();
-    source.buffer=buffer;
-    const filter=ctx.createBiquadFilter();
-    filter.type='bandpass';
-    filter.frequency.setValueAtTime(1250,ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(430,ctx.currentTime+duration);
-    filter.Q.value=.65;
-    const gain=ctx.createGain();
-    gain.gain.setValueAtTime(.0001,ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.16,ctx.currentTime+.025);
-    gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);
-    source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
-    source.start();source.stop(ctx.currentTime+duration);
   }catch(e){}
 }
 
