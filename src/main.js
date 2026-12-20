@@ -227,12 +227,14 @@ function renderMushafPage(page){
           </div>
           <div class="reader-preview" id="readerPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br><span>الرَّحْمَٰنِ</span></div>
           <div class="reader-reciter-picker" id="readerReciterPicker" hidden aria-label="قائمة أصوات القراء"></div>
+          <div id="readerFontControls">
           <div class="reader-option-row"><span>تجويد</span><button class="reader-switch is-on" data-setting="tajweed" aria-pressed="true"></button></div>
           <div class="reader-option-row"><span>ورق فاتح</span><button class="reader-switch" data-setting="lightPaper" aria-pressed="false"></button></div>
           <div class="reader-option-row"><span>حبر ملوّن</span><button class="reader-switch" data-setting="coloredInk" aria-pressed="false"></button></div>
           <div class="reader-option-row"><span>الحفظ بالتدرّج</span><button class="reader-switch" data-setting="gradualMemorization" aria-pressed="false"></button></div>
           <label class="reader-range-row"><span>الخط</span><input id="readerFontRange" type="range" min="24" max="48" value="${readerFontSize}"><b id="readerFontValue">${readerFontSize}</b></label>
           <label class="reader-range-row"><span>السطوع</span><input id="readerBrightnessRange" type="range" min="35" max="100" value="100"></label>
+          </div>
           <button class="reader-options-apply" id="readerOptionsApply">اعتماد الاختيار</button>
 
         </section>
@@ -284,6 +286,8 @@ function renderMushafPage(page){
     reciterTab.classList.toggle('active',isReciter);
     readerPreview.hidden=isReciter;
     reciterPicker.hidden=!isReciter;
+    document.getElementById('readerFontControls').hidden=isReciter;
+    document.getElementById('readerOptionsApply').hidden=isReciter;
   };
   fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
   reciterTab.onclick=()=>setReaderTab('reciter');
