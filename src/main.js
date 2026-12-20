@@ -227,8 +227,14 @@ function renderMushafPage(page){
           </div>
           <div class="reader-preview" id="readerPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br><span>الرَّحْمَٰنِ</span></div>
           <div class="reader-reciter-picker" id="readerReciterPicker" hidden aria-label="مكتبة القراء">
-            <iframe class="reader-reciter-frame" src="https://way2quran.com/ar/reciters" title="مكتبة قراء القرآن الكريم" loading="lazy" allow="autoplay" referrerpolicy="strict-origin-https"></iframe>
-            <a class="reader-reciter-fallback" href="https://way2quran.com/ar/reciters" target="_blank" rel="noopener noreferrer">فتح مكتبة القراء على موقع الطريق إلى القرآن</a>
+            <div class="reciter-library" id="reciterLibrary">
+              <div class="reciter-library-heading"><strong>قراء القرآن الكريم</strong><span>جاري تحميل القراء...</span></div>
+              <input class="reciter-search" id="reciterSearch" type="search" placeholder="ابحث عن اسم القارئ..." aria-label="ابحث عن قارئ">
+              <div class="reciter-cards" id="reciterCards"></div>
+              <div class="reciter-pagination" id="reciterPagination"></div>
+              <div class="reciter-profile" id="reciterProfile" hidden></div>
+              <div class="reciter-player" id="reciterPlayer" hidden></div>
+            </div>
           </div>
           <div id="readerFontControls">
           <div class="reader-option-row"><span>تجويد</span><button class="reader-switch is-on" data-setting="tajweed" aria-pressed="true"></button></div>
@@ -294,6 +300,89 @@ function renderMushafPage(page){
   };
   fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
   reciterTab.onclick=()=>setReaderTab('reciter');
+  let reciterPage=1, reciterQuery='', reciterTotalPages=1, reciterSearchTimer=null;
+  let currentReciter=null, currentRecitations=[], currentSurahs=[];
+  const reciterApi='https://way2quran.com/api/public/v1';
+  const reciterCards=document.getElementById('reciterCards');
+  const reciterPagination=document.getElementById('reciterPagination');
+  const reciterProfile=document.getElementById('reciterProfile');
+  const reciterPlayer=document.getElementById('reciterPlayer');
+  const reciterStatus=reciterPicker.querySelector('.reciter-library-heading span');
+  const safeReciterText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const apiGet=async path=>{
+    const response=await fetch(reciterApi+path);
+    if(!response.ok)throw new Error('تعذّر الاتصال بمكتبة القراء');
+    const body=await response.json();
+    if(body.status!=='success')throw new Error(body.message||'تعذّر تحميل البيانات');
+    return body;
+  };
+  const loadReciterPage=async(page=1)=>{
+    reciterPage=page;reciterStatus.textContent='جاري تحميل القراء...';reciterCards.innerHTML='';
+    try{
+      const query=reciterQuery?('&q='+encodeURIComponent(reciterQuery)):'';
+      const body=await apiGet('/reciters?page='+page+'&pageSize=30'+query);
+      reciterTotalPages=body.pagination?.totalPages||1;
+      reciterStatus.textContent=(body.pagination?.totalItems||body.data.length)+' قارئ';
+      reciterCards.innerHTML=body.data.map(person=>`
+        <button type="button" class="reciter-card" data-reciter-slug="${safeReciterText(person.slug)}">
+          <img src="${safeReciterText(person.photoUrl||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <span>${safeReciterText(person.nameAr)}</span>
+          <small>${safeReciterText(person.nameEn||'')}</small>
+        </button>`).join('');
+      reciterCards.querySelectorAll('[data-reciter-slug]').forEach(btn=>btn.onclick=()=>openReciter(btn.dataset.reciterSlug));
+      reciterPagination.innerHTML=`
+        <button type="button" data-page="${Math.max(1,page-1)}" ${page<=1?'disabled':''}>السابق</button>
+        <span>صفحة ${page} من ${reciterTotalPages}</span>
+        <button type="button" data-page="${Math.min(reciterTotalPages,page+1)}" ${page>=reciterTotalPages?'disabled':''}>التالي</button>`;
+      reciterPagination.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>loadReciterPage(Number(btn.dataset.page)));
+    }catch(error){reciterStatus.textContent=error.message;reciterCards.innerHTML='<p class="reciter-empty">تعذّر تحميل القائمة. تحقق من الاتصال بالإنترنت وحاول مجدداً.</p>';}
+  };
+  const loadSurahNames=async()=>{
+    if(currentSurahs.length)return currentSurahs;
+    const body=await apiGet('/surahs');currentSurahs=body.data||[];return currentSurahs;
+  };
+  const openReciter=async slug=>{
+    reciterProfile.hidden=false;reciterProfile.innerHTML='<p class="reciter-loading">جاري تحميل صفحة القارئ...</p>';
+    reciterPlayer.hidden=true;currentReciter=null;
+    try{
+      const [body,surahs]=await Promise.all([apiGet('/reciters/'+encodeURIComponent(slug)),loadSurahNames()]);
+      currentReciter=body.data;currentRecitations=currentReciter.recitations||[];
+      const photo=currentReciter.photoUrl?'<img class="reciter-profile-photo" src="'+safeReciterText(currentReciter.photoUrl)+'" alt="">':'';
+      reciterProfile.innerHTML=`
+        <button type="button" class="reciter-back" id="reciterBack">→ رجوع إلى القراء</button>
+        <div class="reciter-profile-head">${photo}<div><h3>${safeReciterText(currentReciter.nameAr)}</h3><p>${safeReciterText(currentReciter.nameEn||'')}</p></div></div>
+        <label>نوع التلاوة
+          <select id="reciterStyle">${currentRecitations.map((rec,index)=>'<option value="'+index+'">'+safeReciterText(rec.nameAr)+(rec.style?' — '+(rec.style==='murattal'?'مرتّل':rec.style==='mujawwad'?'مجوّد':safeReciterText(rec.style)):'')+'</option>').join('')}</select>
+        </label>
+        <label>السورة
+          <select id="reciterSurah">${surahs.map(surah=>'<option value="'+surah.number+'">'+safeReciterText(surah.nameAr)+'</option>').join('')}</select>
+        </label>
+        <button type="button" class="reciter-play-button" id="reciterPlay">▶ تشغيل التلاوة</button>
+        <p class="reciter-source-note">التلاوة تُبث من مكتبة الطريق إلى القرآن مع حفظ حقوق القارئ والمصدر.</p>`;
+      document.getElementById('reciterBack').onclick=()=>{reciterProfile.hidden=true;reciterPlayer.hidden=true;};
+      document.getElementById('reciterPlay').onclick=playSelectedRecitation;
+    }catch(error){reciterProfile.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message)+'</p>';}
+  };
+  const playSelectedRecitation=async()=>{
+    if(!currentReciter)return;
+    const recitation=currentRecitations[Number(document.getElementById('reciterStyle').value)];
+    const surah=Number(document.getElementById('reciterSurah').value);
+    const style=recitation.style||'none';
+    reciterPlayer.hidden=false;reciterPlayer.innerHTML='<p>جاري تجهيز التلاوة...</p>';
+    try{
+      const body=await apiGet('/audio/'+encodeURIComponent(currentReciter.slug)+'/'+encodeURIComponent(recitation.slug)+'/'+surah+'?style='+encodeURIComponent(style));
+      const audio=body.data;
+      reciterPlayer.innerHTML=`
+        <audio controls autoplay preload="none" src="${safeReciterText(audio.url)}"></audio>
+        <a href="${safeReciterText(audio.credit.url)}" target="_blank" rel="noopener noreferrer">${safeReciterText(audio.credit.text)}</a>`;
+    }catch(error){reciterPlayer.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message)+'</p>';}
+  };
+  const reciterSearch=document.getElementById('reciterSearch');
+  reciterSearch.oninput=()=>{
+    clearTimeout(reciterSearchTimer);
+    reciterSearchTimer=setTimeout(()=>{reciterQuery=reciterSearch.value.trim();loadReciterPage(1);},350);
+  };
+  loadReciterPage(1);
   setReaderTab('font');
   const reader=document.querySelector('.mushaf-reader');
   const applyReaderOptions=()=>{
