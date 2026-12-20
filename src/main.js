@@ -363,19 +363,76 @@ function renderMushafPage(page){
       document.getElementById('reciterPlay').onclick=playSelectedRecitation;
     }catch(error){reciterProfile.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message)+'</p>';}
   };
+  const ensureMusicPlayer=()=>{
+    let panel=document.getElementById('hilalMusicPlayer');
+    if(panel)return panel;
+    panel=document.createElement('section');
+    panel.id='hilalMusicPlayer';panel.className='hilal-music-player';panel.dir='rtl';
+    panel.innerHTML=`
+      <div class="hilal-player-top">
+        <img class="hilal-player-art" id="hilalPlayerArt" alt="">
+        <div class="hilal-player-meta"><strong id="hilalPlayerReciter">القارئ</strong><span id="hilalPlayerSurah">السورة</span></div>
+        <button type="button" class="hilal-player-expand" id="hilalPlayerClose" aria-label="إخفاء المشغل">⌄</button>
+      </div>
+      <input class="hilal-player-progress" id="hilalPlayerProgress" type="range" min="0" max="1000" value="0" aria-label="تقدم التلاوة">
+      <div class="hilal-player-times"><span id="hilalPlayerCurrent">00:00</span><span id="hilalPlayerDuration">00:00</span></div>
+      <div class="hilal-player-controls">
+        <button type="button" id="hilalPlayerPrev" aria-label="السورة السابقة">⏮</button>
+        <button type="button" id="hilalPlayerToggle" class="hilal-player-main" aria-label="تشغيل أو إيقاف">▶</button>
+        <button type="button" id="hilalPlayerNext" aria-label="السورة التالية">⏭</button>
+        <button type="button" id="hilalPlayerMute" aria-label="كتم الصوت">🔊</button>
+      </div>
+      <div class="hilal-player-volume"><span>مستوى الصوت</span><input id="hilalPlayerVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="مستوى الصوت"></div>
+      <a class="hilal-player-credit" id="hilalPlayerCredit" target="_blank" rel="noopener noreferrer">مصدر التلاوة</a>`;
+    document.body.appendChild(panel);
+    const audio=window.hilalRecitationAudio||(window.hilalRecitationAudio=new Audio());
+    audio.preload='none';
+    const byId=id=>document.getElementById(id);
+    const time=value=>{if(!Number.isFinite(value))return '00:00';const m=Math.floor(value/60),sec=Math.floor(value%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')};
+    const sync=()=>{
+      byId('hilalPlayerToggle').textContent=audio.paused?'▶':'Ⅱ';
+      byId('hilalPlayerCurrent').textContent=time(audio.currentTime);
+      byId('hilalPlayerDuration').textContent=time(audio.duration);
+      if(document.activeElement!==byId('hilalPlayerProgress'))byId('hilalPlayerProgress').value=audio.duration?Math.round(audio.currentTime/audio.duration*1000):0;
+      byId('hilalPlayerMute').textContent=audio.muted||audio.volume===0?'🔇':'🔊';
+    };
+    ['timeupdate','durationchange','play','pause','volumechange','ended'].forEach(event=>audio.addEventListener(event,sync));
+    byId('hilalPlayerToggle').onclick=()=>audio.paused?audio.play().catch(()=>{}):audio.pause();
+    byId('hilalPlayerProgress').oninput=e=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number(e.target.value)/1000;};
+    byId('hilalPlayerVolume').oninput=e=>{audio.volume=Number(e.target.value);audio.muted=false;};
+    byId('hilalPlayerMute').onclick=()=>{audio.muted=!audio.muted;sync();};
+    byId('hilalPlayerClose').onclick=()=>{audio.pause();panel.remove();};
+    byId('hilalPlayerPrev').onclick=()=>playSurahTrack(-1);
+    byId('hilalPlayerNext').onclick=()=>playSurahTrack(1);
+    return panel;
+  };
+  const playSurahTrack=async direction=>{
+    const select=document.getElementById('reciterSurah');
+    if(!currentReciter||!select)return;
+    const next=Math.max(1,Math.min(114,Number(select.value)+direction));
+    select.value=String(next);await playSelectedRecitation();
+  };
   const playSelectedRecitation=async()=>{
     if(!currentReciter)return;
     const recitation=currentRecitations[Number(document.getElementById('reciterStyle').value)];
     const surah=Number(document.getElementById('reciterSurah').value);
     const style=recitation.style||'none';
-    reciterPlayer.hidden=false;reciterPlayer.innerHTML='<p>جاري تجهيز التلاوة...</p>';
+    reciterPlayer.hidden=false;reciterPlayer.innerHTML='<p class="reciter-loading">جاري تجهيز التلاوة...</p>';
     try{
       const body=await apiGet('/audio/'+encodeURIComponent(currentReciter.slug)+'/'+encodeURIComponent(recitation.slug)+'/'+surah+'?style='+encodeURIComponent(style));
-      const audio=body.data;
-      reciterPlayer.innerHTML=`
-        <audio controls autoplay preload="none" src="${safeReciterText(audio.url)}"></audio>
-        <a href="${safeReciterText(audio.credit.url)}" target="_blank" rel="noopener noreferrer">${safeReciterText(audio.credit.text)}</a>`;
-    }catch(error){reciterPlayer.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message)+'</p>';}
+      const track=body.data;
+      const panel=ensureMusicPlayer(),audio=window.hilalRecitationAudio;
+      document.getElementById('hilalPlayerReciter').textContent=currentReciter.nameAr;
+      document.getElementById('hilalPlayerSurah').textContent=document.getElementById('reciterSurah').selectedOptions[0]?.textContent||'السورة';
+      const art=document.getElementById('hilalPlayerArt');
+      if(currentReciter.photoUrl){art.src=currentReciter.photoUrl;art.hidden=false;}else{art.removeAttribute('src');art.hidden=true;}
+      const credit=document.getElementById('hilalPlayerCredit');
+      credit.href=track.credit?.url||'https://way2quran.com/ar/reciters';
+      credit.textContent=track.credit?.text||'مصدر التلاوة';
+      audio.pause();audio.src=track.url;audio.currentTime=0;audio.volume=Number(document.getElementById('hilalPlayerVolume')?.value??1);
+      await audio.play();
+      reciterPlayer.innerHTML='<p class="reciter-source-note">التلاوة تعمل في مشغّل هلال الدين أسفل الشاشة.</p>';
+    }catch(error){reciterPlayer.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message||'تعذّر تشغيل الصوت')+'</p>';}
   };
   const reciterSearch=document.getElementById('reciterSearch');
   reciterSearch.oninput=()=>{
