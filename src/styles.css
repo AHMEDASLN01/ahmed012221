@@ -1841,3 +1841,10 @@ body.intro-active #app{
 .reader-options [hidden]{display:none!important}
 .reader-options #readerReciterPicker[hidden],
 .reader-options #readerPreview[hidden]{display:none!important}
+
+
+/* Way2Quran reciter library embedded in the reciter tab */
+.reader-reciter-picker{padding:0!important;overflow:hidden;min-height:68vh;height:68vh;background:#102a29;border:1px solid rgba(220,183,112,.28);border-radius:18px}
+.reader-reciter-picker[hidden]{display:none!important}
+.reader-reciter-frame{display:block;width:100%;height:100%;min-height:68vh;border:0;background:#fff;border-radius:17px}
+.reader-reciter-fallback{display:block;padding:12px 10px;text-align:center;color:#e8bd70;font-weight:800;text-decoration:underline}
