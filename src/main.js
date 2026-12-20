@@ -220,11 +220,20 @@ function renderMushafPage(page){
         <section class="reader-options" role="dialog" aria-modal="true" aria-labelledby="readerOptionsTitle" dir="rtl">
           <button class="reader-options-close" id="readerSettingsClose" aria-label="إغلاق">×</button>
           <h2 id="readerOptionsTitle">خيارات القراءة</h2>
-          <div class="reader-font-tabs">
+          <div class="reader-font-tabs reader-three-tabs">
             <button type="button" class="reader-font-tab active" data-font="madina">مصحف المدينة</button>
             <button type="button" class="reader-font-tab" data-font="dynamic">الخط الديناميكي</button>
+            <button type="button" class="reader-font-tab" data-reader-tab="reciter">صوت القارئ</button>
           </div>
           <div class="reader-preview" id="readerPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br><span>الرَّحْمَٰنِ</span></div>
+          <div class="reader-reciter-picker" id="readerReciterPicker" hidden>
+            <p>اختر صوت القارئ</p>
+            <div class="reader-reciter-list">
+              <button type="button" class="reader-reciter-choice" data-reciter="mishary">مشاري العفاسي</button>
+              <button type="button" class="reader-reciter-choice" data-reciter="maher">ماهر المعيقلي</button>
+              <button type="button" class="reader-reciter-choice" data-reciter="sudais">عبدالرحمن السديس</button>
+            </div>
+          </div>
           <div class="reader-option-row"><span>تجويد</span><button class="reader-switch is-on" data-setting="tajweed" aria-pressed="true"></button></div>
           <div class="reader-option-row"><span>ورق فاتح</span><button class="reader-switch" data-setting="lightPaper" aria-pressed="false"></button></div>
           <div class="reader-option-row"><span>حبر ملوّن</span><button class="reader-switch" data-setting="coloredInk" aria-pressed="false"></button></div>
@@ -271,8 +280,28 @@ function renderMushafPage(page){
   document.getElementById('readerSettingsClose').onclick=()=>{optionsPanel.hidden=true;};
   optionsPanel.addEventListener('click',event=>{if(event.target===optionsPanel)optionsPanel.hidden=true;});
   const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('hilal-reader-options')||'{}')}catch(e){return {}}})();
-  const readerOptions={font:savedOptions.font||'madina',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
-  optionsPanel.querySelectorAll('[data-font]').forEach(btn=>{btn.classList.toggle('active',btn.dataset.font===readerOptions.font);btn.onclick=()=>{readerOptions.font=btn.dataset.font;optionsPanel.querySelectorAll('[data-font]').forEach(item=>item.classList.toggle('active',item===btn));};});
+  const readerOptions={font:savedOptions.font||'madina',reciter:savedOptions.reciter||'mishary',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
+  const readerPreview=document.getElementById('readerPreview');
+  const reciterPicker=document.getElementById('readerReciterPicker');
+  const fontTabs=[...optionsPanel.querySelectorAll('[data-font]')];
+  const reciterTab=optionsPanel.querySelector('[data-reader-tab="reciter"]');
+  const setReaderTab=tab=>{
+    const isReciter=tab==='reciter';
+    fontTabs.forEach(item=>item.classList.toggle('active',!isReciter&&item.dataset.font===readerOptions.font));
+    reciterTab.classList.toggle('active',isReciter);
+    readerPreview.hidden=isReciter;
+    reciterPicker.hidden=!isReciter;
+  };
+  fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
+  reciterTab.onclick=()=>setReaderTab('reciter');
+  optionsPanel.querySelectorAll('[data-reciter]').forEach(btn=>{
+    btn.classList.toggle('selected',btn.dataset.reciter===readerOptions.reciter);
+    btn.onclick=()=>{
+      readerOptions.reciter=btn.dataset.reciter;
+      optionsPanel.querySelectorAll('[data-reciter]').forEach(item=>item.classList.toggle('selected',item===btn));
+    };
+  });
+  setReaderTab('font');
   const reader=document.querySelector('.mushaf-reader');
   const applyReaderOptions=()=>{
     reader?.classList.toggle('reader-paper-light',readerOptions.lightPaper);
@@ -301,7 +330,6 @@ function renderMushafPage(page){
   applyReaderOptions();
   const fontRange=document.getElementById('readerFontRange'),fontValue=document.getElementById('readerFontValue'),brightnessRange=document.getElementById('readerBrightnessRange');
   fontRange.value=readerFontSize;fontValue.textContent=readerFontSize;
-  const readerPreview=document.getElementById('readerPreview');
   const updateReaderFontPreview=()=>{
     readerFontSize=Number(fontRange.value);
     fontValue.textContent=readerFontSize;
@@ -313,9 +341,6 @@ function renderMushafPage(page){
     }
   };
   fontRange.oninput=updateReaderFontPreview;
-  optionsPanel.querySelectorAll('[data-font]').forEach(btn=>btn.addEventListener('click',()=>{
-    if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';
-  }));
   updateReaderFontPreview();
   brightnessRange.value=readerOptions.brightness;
   document.getElementById('readerOptionsApply').onclick=()=>{
