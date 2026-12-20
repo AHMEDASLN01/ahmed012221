@@ -276,7 +276,22 @@ function renderMushafPage(page){
   optionsPanel.querySelectorAll('[data-setting]').forEach(btn=>{const key=btn.dataset.setting;btn.classList.toggle('is-on',!!readerOptions[key]);btn.setAttribute('aria-pressed',String(!!readerOptions[key]));btn.onclick=()=>{readerOptions[key]=!readerOptions[key];btn.classList.toggle('is-on',readerOptions[key]);btn.setAttribute('aria-pressed',String(readerOptions[key]));};});
   const fontRange=document.getElementById('readerFontRange'),fontValue=document.getElementById('readerFontValue'),brightnessRange=document.getElementById('readerBrightnessRange');
   fontRange.value=readerFontSize;fontValue.textContent=readerFontSize;
-  fontRange.oninput=()=>{readerFontSize=Number(fontRange.value);fontValue.textContent=readerFontSize;document.querySelector('.mushaf-page-content')?.style.setProperty('--mushaf-reader-size',readerFontSize+'px');};
+  const readerPreview=document.getElementById('readerPreview');
+  const updateReaderFontPreview=()=>{
+    readerFontSize=Number(fontRange.value);
+    fontValue.textContent=readerFontSize;
+    document.querySelector('.mushaf-page-content')?.style.setProperty('--mushaf-reader-size',readerFontSize+'px');
+    if(readerPreview){
+      readerPreview.style.fontSize=Math.round(readerFontSize*1.18)+'px';
+      readerPreview.style.lineHeight='1.8';
+      readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';
+    }
+  };
+  fontRange.oninput=updateReaderFontPreview;
+  optionsPanel.querySelectorAll('[data-font]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';
+  }));
+  updateReaderFontPreview();
   brightnessRange.value=readerOptions.brightness;
   document.getElementById('readerOptionsApply').onclick=()=>{
     readerOptions.brightness=Number(brightnessRange.value);
