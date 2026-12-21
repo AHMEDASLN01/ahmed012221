@@ -352,27 +352,21 @@ function renderMushafPage(page){
     if(currentSurahs.length)return currentSurahs;
     const body=await apiGet('/surahs');currentSurahs=body.data||[];return currentSurahs;
   };
+  let currentRecitationIndex=0,currentSurahNumber=1;
   const openReciter=async slug=>{
-    reciterProfile.hidden=false;reciterProfile.innerHTML='<p class="reciter-loading">جاري تحميل صفحة القارئ...</p>';
-    reciterPlayer.hidden=true;currentReciter=null;
+    reciterStatus.textContent='جاري تشغيل تلاوة القارئ...';
+    currentReciter=null;currentRecitations=[];
     try{
-      const [body,surahs]=await Promise.all([apiGet('/reciters/'+encodeURIComponent(slug)),loadSurahNames()]);
-      currentReciter=body.data;currentRecitations=currentReciter.recitations||[];
-      const photo=currentReciter.photoUrl?'<img class="reciter-profile-photo" src="'+safeReciterText(currentReciter.photoUrl)+'" alt="">':'';
-      reciterProfile.innerHTML=`
-        <button type="button" class="reciter-back" id="reciterBack">→ رجوع إلى القراء</button>
-        <div class="reciter-profile-head">${photo}<div><h3>${safeReciterText(currentReciter.nameAr)}</h3><p>${safeReciterText(currentReciter.nameEn||'')}</p></div></div>
-        <label>نوع التلاوة
-          <select id="reciterStyle">${currentRecitations.map((rec,index)=>'<option value="'+index+'">'+safeReciterText(rec.nameAr)+(rec.style?' — '+(rec.style==='murattal'?'مرتّل':rec.style==='mujawwad'?'مجوّد':safeReciterText(rec.style)):'')+'</option>').join('')}</select>
-        </label>
-        <label>السورة
-          <select id="reciterSurah">${surahs.map(surah=>'<option value="'+surah.number+'">'+safeReciterText(surah.nameAr)+'</option>').join('')}</select>
-        </label>
-        <button type="button" class="reciter-play-button" id="reciterPlay">▶ تشغيل التلاوة</button>
-        <p class="reciter-source-note">التلاوة تُبث من مكتبة الطريق إلى القرآن مع حفظ حقوق القارئ والمصدر.</p>`;
-      document.getElementById('reciterBack').onclick=()=>{reciterProfile.hidden=true;reciterPlayer.hidden=true;};
-      document.getElementById('reciterPlay').onclick=playSelectedRecitation;
-    }catch(error){reciterProfile.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message)+'</p>';}
+      const body=await apiGet('/reciters/'+encodeURIComponent(slug));
+      currentReciter=body.data;
+      currentRecitations=currentReciter.recitations||[];
+      if(!currentRecitations.length)throw new Error('لا توجد تلاوات متاحة لهذا القارئ');
+      currentRecitationIndex=0;currentSurahNumber=1;
+      await playSelectedRecitation();
+      reciterStatus.textContent='اختر قارئًا للاستماع';
+    }catch(error){
+      reciterStatus.textContent=safeReciterText(error.message||'تعذّر تشغيل صوت القارئ');
+    }
   };
   const ensureMusicPlayer=()=>{
     let panel=document.getElementById('hilalMusicPlayer');
@@ -418,32 +412,35 @@ function renderMushafPage(page){
     return panel;
   };
   const playSurahTrack=async direction=>{
-    const select=document.getElementById('reciterSurah');
-    if(!currentReciter||!select)return;
-    const next=Math.max(1,Math.min(114,Number(select.value)+direction));
-    select.value=String(next);await playSelectedRecitation();
+    if(!currentReciter)return;
+    currentSurahNumber=Math.max(1,Math.min(114,currentSurahNumber+direction));
+    await playSelectedRecitation();
   };
   const playSelectedRecitation=async()=>{
-    if(!currentReciter)return;
-    const recitation=currentRecitations[Number(document.getElementById('reciterStyle').value)];
-    const surah=Number(document.getElementById('reciterSurah').value);
+    if(!currentReciter||!currentRecitations.length)return;
+    const recitation=currentRecitations[currentRecitationIndex];
+    const surah=currentSurahNumber;
     const style=recitation.style||'none';
-    reciterPlayer.hidden=false;reciterPlayer.innerHTML='<p class="reciter-loading">جاري تجهيز التلاوة...</p>';
+    reciterStatus.textContent='جاري تجهيز التلاوة...';
     try{
       const body=await apiGet('/audio/'+encodeURIComponent(currentReciter.slug)+'/'+encodeURIComponent(recitation.slug)+'/'+surah+'?style='+encodeURIComponent(style));
       const track=body.data;
       const panel=ensureMusicPlayer(),audio=window.hilalRecitationAudio;
+      const surahNames=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
       document.getElementById('hilalPlayerReciter').textContent=currentReciter.nameAr;
-      document.getElementById('hilalPlayerSurah').textContent=document.getElementById('reciterSurah').selectedOptions[0]?.textContent||'السورة';
+      document.getElementById('hilalPlayerSurah').textContent='سورة '+surahNames[surah-1];
       const art=document.getElementById('hilalPlayerArt');
       if(currentReciter.photoUrl){art.src=currentReciter.photoUrl;art.hidden=false;}else{art.removeAttribute('src');art.hidden=true;}
       const credit=document.getElementById('hilalPlayerCredit');
       credit.href=track.credit?.url||'https://way2quran.com/ar/reciters';
       credit.textContent=track.credit?.text||'مصدر التلاوة';
-      audio.pause();audio.src=track.url;audio.currentTime=0;audio.volume=Number(document.getElementById('hilalPlayerVolume')?.value??1);
+      audio.pause();audio.src=track.url;audio.currentTime=0;
+      audio.volume=Number(document.getElementById('hilalPlayerVolume')?.value??1);
       await audio.play();
-      reciterPlayer.innerHTML='<p class="reciter-source-note">التلاوة تعمل في مشغّل هلال الدين أسفل الشاشة.</p>';
-    }catch(error){reciterPlayer.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message||'تعذّر تشغيل الصوت')+'</p>';}
+      reciterStatus.textContent='يعمل الآن: '+currentReciter.nameAr;
+    }catch(error){
+      reciterStatus.textContent=safeReciterText(error.message||'تعذّر تشغيل صوت القارئ');
+    }
   };
   const reciterSearch=document.getElementById('reciterSearch');
   reciterSearch.oninput=()=>{
