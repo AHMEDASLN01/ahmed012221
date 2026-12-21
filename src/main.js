@@ -187,9 +187,11 @@ async function openQuranReciters(){
         localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
       }catch(error){}
       closeQuranReciters();
-      const floating=ensureQuranFloatingPlayer();
-      floating.querySelector('#quranFloatingReciter').textContent=quranCurrentReciterName+' — تم اختيار القارئ';
-      floating.hidden=false;
+      // Choosing a reciter only saves the selection; do not create or show the audio player here.
+      if(quranFloatingAudio)quranFloatingAudio.pause();
+      quranFloatingPlayer?.remove();
+      quranFloatingPlayer=null;
+      quranFloatingAudio=null;
     }));
   }catch(error){
     status.textContent='تعذّر تحميل القراء الآن. تأكد من اتصال الإنترنت وحاول مجدداً.';
