@@ -305,7 +305,7 @@ function renderMushafPage(page){
   };
   fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
   reciterTab.onclick=()=>setReaderTab('reciter');
-  let reciterPage=1, reciterQuery='', reciterTotalPages=1, reciterSearchTimer=null;
+  let reciterPage=1, reciterQuery='', reciterTotalPages=1, reciterSearchTimer=null, reciterCatalog=null;
   let currentReciter=activeReciter, currentRecitations=activeRecitations, currentSurahs=[];
   const reciterApi='https://way2quran.com/api/public/v1';
   const reciterCards=document.getElementById('reciterCards');
@@ -338,8 +338,13 @@ function renderMushafPage(page){
   const loadReciterPage=async(page=1)=>{
     reciterPage=page;reciterStatus.textContent='جاري تحميل القراء...';reciterCards.innerHTML='';
     try{
-      const query=reciterQuery?('&q='+encodeURIComponent(reciterQuery)):'';
-      const body=await apiGet('/reciters?page=1&pageSize=50'+query);
+      if(!reciterCatalog){
+        const localResponse=await fetch('/data/reciters.json');
+        if(!localResponse.ok)throw new Error('تعذّر تحميل قائمة القراء المحلية');
+        reciterCatalog=await localResponse.json();
+      }
+      const query=reciterQuery.trim().toLocaleLowerCase('ar');
+      const body={...reciterCatalog,data:(reciterCatalog.data||[]).filter(person=>!query||String(person.nameAr||'').toLocaleLowerCase('ar').includes(query)||String(person.nameEn||'').toLocaleLowerCase('en').includes(query))};
       if(!Array.isArray(body.data))throw new Error('وصل رد غير متوقع من مكتبة القراء');
       reciterTotalPages=1;
       reciterStatus.textContent='أشهر ٥٠ قارئًا';
