@@ -252,14 +252,17 @@ function ensureQuranFloatingPlayer(){
   quranFloatingPlayer.className='quran-floating-player';
   quranFloatingPlayer.dir='rtl';
   quranFloatingPlayer.innerHTML=`
+    <div class="quran-player-topline"><span class="quran-player-live-dot"></span><span>تلاوة عذبة</span><span class="quran-player-topline-rule"></span><span class="quran-player-brand">هلال الدين</span></div>
     <div class="quran-mini-head">
-      <span class="quran-mini-art" aria-hidden="true"><span>۞</span><i>♫</i></span>
+      <span class="quran-mini-art" aria-hidden="true"><span>۞</span><i>۞</i></span>
       <div class="quran-floating-meta"><b id="quranFloatingTitle">التلاوة القرآنية</b><small id="quranFloatingReciter">مشاري العفاسي</small></div>
-      <button type="button" id="quranFloatingReciters" class="quran-mini-icon" aria-label="اختيار قارئ" title="اختيار قارئ">♬</button>
-      <button type="button" id="quranFloatingClose" class="quran-mini-icon" aria-label="إغلاق المشغّل" title="إغلاق المشغّل">×</button>
+      <div class="quran-mini-actions">
+        <button type="button" id="quranFloatingReciters" class="quran-mini-icon" aria-label="اختيار قارئ" title="اختيار قارئ">♬</button>
+        <button type="button" id="quranMiniPlay" class="quran-mini-play" aria-label="تشغيل أو إيقاف">Ⅱ</button>
+        <button type="button" id="quranFloatingClose" class="quran-mini-icon quran-mini-close" aria-label="إغلاق المشغّل" title="إغلاق المشغّل">×</button>
+      </div>
     </div>
-    <div class="quran-mini-controls">
-      <button type="button" id="quranMiniPlay" class="quran-mini-play" aria-label="تشغيل أو إيقاف">Ⅱ</button>
+    <div class="quran-mini-progress">
       <span id="quranMiniCurrent" class="quran-mini-time">0:00</span>
       <input id="quranMiniSeek" class="quran-mini-seek" type="range" min="0" max="1000" value="0" aria-label="تقدم التلاوة">
       <span id="quranMiniDuration" class="quran-mini-time">0:00</span>
@@ -278,6 +281,8 @@ function ensureQuranFloatingPlayer(){
   quranFloatingAudio.addEventListener('timeupdate',()=>{
     quranFloatingPlayer.querySelector('#quranMiniCurrent').textContent=clock(quranFloatingAudio.currentTime);
     if(Number.isFinite(quranFloatingAudio.duration)&&quranFloatingAudio.duration>0&&!seek.matches(':active'))seek.value=String(Math.round(quranFloatingAudio.currentTime/quranFloatingAudio.duration*1000));
+    const progress=Number(seek.value)/10;
+    seek.style.setProperty('--progress',progress+'%');
   });
   quranFloatingAudio.addEventListener('loadedmetadata',()=>{
     quranFloatingPlayer.querySelector('#quranMiniDuration').textContent=clock(quranFloatingAudio.duration);
