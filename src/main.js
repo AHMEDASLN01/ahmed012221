@@ -46,7 +46,7 @@ function renderQuran(){
       <header class="quran-top">
         <button class="quran-back" data-quran-back="home" aria-label="العودة">→</button>
         <div><span class="quran-kicker">مصحف هلال الدين</span><h1>القرآن الكريم</h1></div>
-        <div class="quran-seal">۞</div>
+        <button class="quran-reciter-trigger" id="openQuranReciters" aria-label="أصوات القراء" title="أصوات القراء"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 10v21a7 7 0 1 1-4-6.3V14l22-5v22a7 7 0 1 1-4-6.3V5z"/></svg><span>القراء</span></button>
       </header>
       <section class="quran-intro">
         <div class="quran-intro-pattern">۞</div>
@@ -62,6 +62,7 @@ function renderQuran(){
     </main>
     ${quranNav()}<div class="toast" aria-live="polite"></div>`;
   document.querySelector('[data-quran-back]')?.addEventListener('click',()=>{activeTab='home';render()});
+  document.getElementById('openQuranReciters')?.addEventListener('click',openQuranReciters);
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
   const search=document.getElementById('quranSearch');
   search?.addEventListener('input',e=>{quranSearch=e.target.value;drawSurahIndex()});
@@ -110,6 +111,110 @@ async function loadCompleteQuran(){
     if(target)target.innerHTML=`<div class="quran-error"><b>تعذّر تحميل المصحف حالياً</b><p>تحقق من اتصال الإنترنت ثم حاول مرة أخرى.</p><button id="quranRetryLoad">إعادة المحاولة</button></div>`;
     document.getElementById('quranRetryLoad')?.addEventListener('click',()=>{quranLoading=false;loadCompleteQuran()});
   }finally{quranLoading=false}
+}
+
+let quranRecitersCache=null;
+let quranReciterAudio=null;
+const preferredQuranReciters=[
+  'Mishary','Alafasy','Abdul Basit','Abdulbaset','Husary','Hussary','Minshawi','Minshawy',
+  'Sudais','Shuraim','Maher','Ghamdi','Dossary','Dussary','Qatami','Shatri','Hudhaify',
+  'Ajamy','Ajmi','Tablawi','Ayyub','Basfar','Idris Abkar','Salah Bukhatir','Fares Abbad'
+];
+function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
+async function getQuranReciters(){
+  if(quranRecitersCache)return quranRecitersCache;
+  const response=await fetch('https://api.quran.com/api/v4/resources/chapter_reciters?language=ar');
+  if(!response.ok)throw new Error('تعذر تحميل قائمة القراء');
+  const payload=await response.json();
+  const all=(payload.reciters||[]).filter(r=>r&&Number(r.id));
+  const unique=[];
+  const seen=new Set();
+  for(const r of all){
+    const name=normalizeReciterName(r.name);
+    const style=normalizeReciterName(r.style?.name);
+    const key=normalizeReciterName(r.translated_name?.name||r.name);
+    if(seen.has(key))continue;
+    if(style && !['murattal','hafs',''].includes(style))continue;
+    seen.add(key);unique.push(r);
+  }
+  unique.sort((a,b)=>{
+    const an=normalizeReciterName(a.name),bn=normalizeReciterName(b.name);
+    const ai=preferredQuranReciters.findIndex(n=>an.includes(normalizeReciterName(n)));
+    const bi=preferredQuranReciters.findIndex(n=>bn.includes(normalizeReciterName(n)));
+    return (ai<0?999:ai)-(bi<0?999:bi);
+  });
+  quranRecitersCache=unique.slice(0,20);
+  if(quranRecitersCache.length<10)quranRecitersCache=all.slice(0,20);
+  return quranRecitersCache;
+}
+function closeQuranReciters(){
+  document.getElementById('quranRecitersModal')?.remove();
+}
+async function openQuranReciters(){
+  closeQuranReciters();
+  const modal=document.createElement('section');
+  modal.id='quranRecitersModal';
+  modal.className='quran-reciter-modal';
+  modal.dir='rtl';
+  modal.innerHTML=`
+    <div class="quran-reciter-sheet" role="dialog" aria-modal="true" aria-label="أصوات القراء">
+      <header><div><small>مصحف هلال الدين</small><h2>أصوات القراء</h2><p>اختر شيخك المفضّل واستمع للتلاوة</p></div><button type="button" class="quran-reciter-close" aria-label="إغلاق">×</button></header>
+      <label class="quran-reciter-surah">السورة
+        <select id="quranReciterSurah">${(quranData?.surahs||[]).map(s=>`<option value="${s.number}" ${s.number===selectedSurah?'selected':''}>${escapeQuranText(s.name.replace(/^سُورَةُ\\s*/,''))}</option>`).join('')}</select>
+      </label>
+      <div class="quran-reciter-status" id="quranReciterStatus">جارٍ تحميل أشهر القراء...</div>
+      <div class="quran-reciter-grid" id="quranReciterGrid"></div>
+      <div class="quran-reciter-player" id="quranReciterPlayer" hidden><b id="quranReciterNow">اختر قارئاً</b><audio id="quranReciterAudio" controls preload="none"></audio></div>
+      <small class="quran-reciter-credit">التلاوات الصوتية عبر Quran.com / Quran Foundation</small>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{if(e.target===modal)closeQuranReciters()});
+  modal.querySelector('.quran-reciter-close').onclick=closeQuranReciters;
+  const status=modal.querySelector('#quranReciterStatus');
+  const grid=modal.querySelector('#quranReciterGrid');
+  try{
+    const reciters=await getQuranReciters();
+    if(!modal.isConnected)return;
+    if(!reciters.length)throw new Error('لا توجد أسماء متاحة حالياً');
+    status.textContent='أشهر ٢٠ قارئاً';
+    grid.innerHTML=reciters.map((r,i)=>{
+      const label=r.translated_name?.name||r.name||'قارئ';
+      const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
+      return `<button type="button" class="quran-reciter-card" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar">${escapeQuranText(initials||'۞')}</span><span><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><i>▶</i></button>`;
+    }).join('');
+    grid.querySelectorAll('[data-reciter-id]').forEach(btn=>btn.addEventListener('click',()=>playQuranReciter(Number(btn.dataset.reciterId),btn.dataset.reciterName)));
+  }catch(error){
+    status.textContent='تعذّر تحميل القراء الآن. تأكد من اتصال الإنترنت وحاول مجدداً.';
+    console.error('Quran reciters load failed:',error);
+  }
+}
+async function playQuranReciter(reciterId,reciterName){
+  const modal=document.getElementById('quranRecitersModal');
+  if(!modal)return;
+  const chapter=Number(modal.querySelector('#quranReciterSurah')?.value)||selectedSurah||1;
+  const status=modal.querySelector('#quranReciterStatus');
+  const player=modal.querySelector('#quranReciterPlayer');
+  const audio=modal.querySelector('#quranReciterAudio');
+  status.textContent='جارٍ تجهيز التلاوة...';
+  try{
+    const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciterId}/${chapter}`);
+    if(!response.ok)throw new Error('تعذر جلب ملف التلاوة');
+    const payload=await response.json();
+    const url=payload.audio_file?.audio_url;
+    if(!url)throw new Error('ملف الصوت غير متاح لهذه السورة');
+    audio.pause();audio.src=url;audio.load();
+    await audio.play();
+    player.hidden=false;
+    modal.querySelector('#quranReciterNow').textContent=reciterName+' — '+(quranData?.surahs?.[chapter-1]?.name||'السورة');
+    status.textContent='التلاوة تعمل الآن';
+    gridHighlightQuranReciter(reciterId);
+  }catch(error){
+    status.textContent='لم يبدأ الصوت. جرّب قارئاً آخر أو سورة أخرى.';
+    console.error('Quran reciter playback failed:',error);
+  }
+}
+function gridHighlightQuranReciter(id){
+  document.querySelectorAll('.quran-reciter-card').forEach(card=>card.classList.toggle('is-playing',Number(card.dataset.reciterId)===id));
 }
 function drawSurahIndex(){
   const target=document.getElementById('quran-content');
