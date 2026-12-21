@@ -159,12 +159,9 @@ async function openQuranReciters(){
   modal.innerHTML=`
     <div class="quran-reciter-sheet" role="dialog" aria-modal="true" aria-label="أصوات القراء">
       <header><div><small>مصحف هلال الدين</small><h2>أصوات القراء</h2><p>اختر شيخك المفضّل واستمع للتلاوة</p></div><button type="button" class="quran-reciter-close" aria-label="إغلاق">×</button></header>
-      <label class="quran-reciter-surah">السورة
-        <select id="quranReciterSurah">${(quranData?.surahs||[]).map(s=>`<option value="${s.number}" ${s.number===selectedSurah?'selected':''}>${escapeQuranText(s.name.replace(/^سُورَةُ\\s*/,''))}</option>`).join('')}</select>
-      </label>
       <div class="quran-reciter-status" id="quranReciterStatus">جارٍ تحميل أشهر القراء...</div>
       <div class="quran-reciter-grid" id="quranReciterGrid"></div>
-      <div class="quran-reciter-player" id="quranReciterPlayer" hidden><b id="quranReciterNow">اختر قارئاً</b><audio id="quranReciterAudio" controls preload="none"></audio></div>
+      <p class="quran-reciter-status">اختر بطاقة الشيخ فقط؛ تشغيل صوته يكون من زر التشغيل بجانب السورة.</p>
       <small class="quran-reciter-credit">التلاوات الصوتية عبر Quran.com / Quran Foundation</small>
     </div>`;
   document.body.appendChild(modal);
@@ -182,7 +179,18 @@ async function openQuranReciters(){
       const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
       return `<button type="button" class="quran-reciter-card" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar">${escapeQuranText(initials||'۞')}</span><span><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><i>▶</i></button>`;
     }).join('');
-    grid.querySelectorAll('[data-reciter-id]').forEach(btn=>btn.addEventListener('click',()=>playQuranReciter(Number(btn.dataset.reciterId),btn.dataset.reciterName)));
+    grid.querySelectorAll('[data-reciter-id]').forEach(btn=>btn.addEventListener('click',()=>{
+      quranCurrentReciterId=Number(btn.dataset.reciterId);
+      quranCurrentReciterName=btn.dataset.reciterName||'القارئ';
+      try{
+        localStorage.setItem('hilal-quran-reciter-id',String(quranCurrentReciterId));
+        localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
+      }catch(error){}
+      closeQuranReciters();
+      const floating=ensureQuranFloatingPlayer();
+      floating.querySelector('#quranFloatingReciter').textContent=quranCurrentReciterName+' — تم اختيار القارئ';
+      floating.hidden=false;
+    }));
   }catch(error){
     status.textContent='تعذّر تحميل القراء الآن. تأكد من اتصال الإنترنت وحاول مجدداً.';
     console.error('Quran reciters load failed:',error);
@@ -219,8 +227,8 @@ function gridHighlightQuranReciter(id){
 
 let quranFloatingAudio=null;
 let quranFloatingPlayer=null;
-let quranCurrentReciterId=null;
-let quranCurrentReciterName='مشاري العفاسي';
+let quranCurrentReciterId=(()=>{try{return Number(localStorage.getItem('hilal-quran-reciter-id'))||null}catch(error){return null}})();
+let quranCurrentReciterName=(()=>{try{return localStorage.getItem('hilal-quran-reciter-name')||'مشاري العفاسي'}catch(error){return 'مشاري العفاسي'}})();
 function ensureQuranFloatingPlayer(){
   if(quranFloatingPlayer?.isConnected)return quranFloatingPlayer;
   quranFloatingPlayer=document.createElement('section');
@@ -247,9 +255,14 @@ async function playSurahFromIndex(chapter){
   const title=quranData?.surahs?.[chapter-1]?.name||'السورة';
   const reciters=await getQuranReciters();
   if(!reciters.length)throw new Error('لا توجد قراءات متاحة');
-  let reciter=reciters.find(r=>normalizeReciterName(r.name).includes('mishary')||normalizeReciterName(r.translated_name?.name).includes('mishary'))||reciters[0];
+  let reciter=reciters.find(r=>Number(r.id)===Number(quranCurrentReciterId));
+  if(!reciter)reciter=reciters.find(r=>normalizeReciterName(r.name).includes('mishary')||normalizeReciterName(r.translated_name?.name).includes('mishary'))||reciters[0];
   quranCurrentReciterId=reciter.id;
   quranCurrentReciterName=reciter.translated_name?.name||reciter.name||'القارئ';
+  try{
+    localStorage.setItem('hilal-quran-reciter-id',String(quranCurrentReciterId));
+    localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
+  }catch(error){}
   player.querySelector('#quranFloatingTitle').textContent=title;
   player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+quranCurrentReciterName;
   player.hidden=false;
