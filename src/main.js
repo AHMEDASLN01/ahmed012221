@@ -287,7 +287,7 @@ function drawSurahIndex(){
   target.querySelectorAll('[data-play-surah]').forEach(button=>button.addEventListener('click',event=>{
     event.stopPropagation();
     openSurah(Number(button.dataset.playSurah));
-    playSurahFromIndex(Number(button.dataset.playSurah));
+    playSurahFromIndex(Number(button.dataset.playSurah)).catch(error=>{console.error(error);const p=ensureQuranFloatingPlayer();p.hidden=false;p.querySelector('#quranFloatingReciter').textContent='تعذّر تحميل التلاوة؛ تحقق من الإنترنت';});
   }));
 }
 function openSurah(number){
