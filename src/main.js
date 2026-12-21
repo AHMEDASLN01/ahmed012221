@@ -273,7 +273,15 @@ function renderMushafPage(page){
     toast('تم حفظ موضع القراءة');
   };
   const optionsPanel=document.getElementById('readerSettingsPanel');
-  document.getElementById('readerSettings').onclick=()=>{optionsPanel.hidden=false;};
+  // Keep the settings sheet outside the filtered/stacked Mushaf element.
+  // A CSS filter on .mushaf-reader creates a containing/stacking context that
+  // can place the fixed sheet underneath other mobile layers and block taps.
+  if(optionsPanel && optionsPanel.parentElement!==document.body)document.body.appendChild(optionsPanel);
+  document.getElementById('readerSettings').onclick=()=>{
+    optionsPanel.hidden=false;
+    optionsPanel.style.display='flex';
+    optionsPanel.style.pointerEvents='auto';
+  };
   document.getElementById('readerSettingsClose').onclick=()=>{optionsPanel.hidden=true;};
   optionsPanel.addEventListener('click',event=>{if(event.target===optionsPanel)optionsPanel.hidden=true;});
   const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('hilal-reader-options')||'{}')}catch(e){return {}}})();
