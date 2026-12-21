@@ -206,9 +206,9 @@ function renderMushafPage(page){
         </div>
         <button class="mushaf-toolbar-button" id="readerSettings" aria-label="إعدادات القراءة" title="إعدادات القراءة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h24M4 16h24M4 24h24M11 5v6M21 13v6M14 21v6" /></svg></button>
         <button class="mushaf-toolbar-button" id="quranBookmark" aria-label="حفظ موضع القراءة" title="حفظ الموضع"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4.5h16v24L16 23l-8 5.5z"/></svg></button>
-        <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg></button>
+        <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===604?'disabled':''} aria-label="الصفحة التالية"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg></button>
         <div class="mushaf-toolbar-title"><h1>سورة ${escapeQuranText(currentSurah.surahName.replace(/^سُورَةُ\\s*/,''))}</h1><p>ج ${juz.toLocaleString('ar-EG')} • ص ${selectedPage.toLocaleString('ar-EG')}</p></div>
-        <button class="mushaf-toolbar-button" id="readerNext" ${selectedPage===604?'disabled':''} aria-label="الصفحة التالية"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg></button>
+        <button class="mushaf-toolbar-button" id="readerNext" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg></button>
         <button class="mushaf-toolbar-button mushaf-toolbar-back" id="quranIndexBack" aria-label="العودة إلى فهرس السور"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 16h29M22 5l11 11-11 11"/></svg></button>
       </header>
       <section class="mushaf-page-content" style="--mushaf-reader-size:${readerFontSize}px">
@@ -251,8 +251,8 @@ function renderMushafPage(page){
     </main>
     <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=renderQuran;
-  document.getElementById('readerPrev').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage-1)};
-  document.getElementById('readerNext').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage+1)};
+  document.getElementById('readerPrev').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage+1)};
+  document.getElementById('readerNext').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage-1)};
   // Turn Mushaf pages with a horizontal finger swipe; keep vertical scrolling natural.
   const swipeSurface=document.querySelector('.mushaf-page-content');
   if(swipeSurface){
