@@ -2000,3 +2000,11 @@ body:has(.mushaf-reader) .quran-floating-player{bottom:calc(88px + env(safe-area
   box-shadow:0 0 12px #e6c77988;
 }
 .quran-reciter-card.is-selected i{color:#ffe3a3!important;text-shadow:0 0 9px #f2d58a;}
+
+
+/* Dock the Quran mini-player at the screen bottom; lift navigation above it while playing */
+.quran-floating-player{bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;}
+body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(105px + env(safe-area-inset-bottom, 0px))!important;}
+@media(min-width:651px){
+  body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(112px + env(safe-area-inset-bottom, 0px))!important;}
+}
