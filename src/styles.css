@@ -1944,25 +1944,45 @@ body>.reader-options-backdrop input{
 .surah-play-button svg{width:21px;height:21px;fill:currentColor;margin-right:2px}
 .surah-play-button:active{transform:scale(.92);background:#145239}
 .quran-floating-player{
-  position:fixed;z-index:2147482500;left:12px;right:12px;bottom:104px;
-  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-  padding:11px 12px;border:1px solid #b99a5e;border-radius:18px;
-  background:linear-gradient(110deg,#030907 0%,#09251c 65%,#0e3a2a 100%);
-  color:#f5ead4;box-shadow:0 10px 30px #0009;
+  position:fixed;z-index:2147482500;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));
+  width:auto;max-width:540px;margin:0 auto;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:9px;padding:11px 13px 12px;
+  border:1px solid #c9a45f;border-radius:20px;
+  background:linear-gradient(115deg,#020907 0%,#062019 52%,#0d3929 100%);
+  color:#f8f0df;box-shadow:0 12px 34px #0009,0 0 0 1px #d5b46b22,inset 0 1px 0 #ffffff12;
+  overflow:hidden;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  animation:quranMiniIn .28s ease-out;
 }
-.quran-floating-meta{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-.quran-floating-note{width:34px;height:34px;display:grid;place-items:center;flex:none;
-  border:1px solid #c7a86b;border-radius:50%;color:#e7c780;font-size:19px}
-.quran-floating-meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.quran-floating-meta small{display:block;color:#c7b68d;font-size:11px;margin-top:2px}
-.quran-floating-player>button{width:34px;height:34px;flex:none;border:1px solid #987b49;border-radius:50%;
-  background:#ffffff0b;color:#e8ca8a;font-size:19px;cursor:pointer}
-.quran-floating-player audio{width:100%;height:34px;min-width:0;flex-basis:100%;accent-color:#c7a76b}
+@keyframes quranMiniIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.quran-mini-head{display:flex;align-items:center;gap:10px;min-width:0}
+.quran-mini-art{width:42px;height:42px;flex:none;position:relative;display:grid;place-items:center;
+  border-radius:13px;border:1px solid #c9a45f;background:radial-gradient(circle at 35% 25%,#1a6848,#06150f 72%);
+  color:#e8c77f;box-shadow:inset 0 0 15px #d8b56b22,0 3px 10px #0005}
+.quran-mini-art span{font-family:serif;font-size:26px;line-height:1}
+.quran-mini-art i{position:absolute;bottom:2px;right:4px;font-style:normal;font-size:10px;color:#fff0c5}
+.quran-floating-meta{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;flex:1}
+.quran-floating-meta b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff4df}
+.quran-floating-meta small{display:block;color:#c9b88f;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quran-mini-icon{width:31px;height:31px;flex:none;display:grid;place-items:center;border:1px solid #b99a5e77;
+  border-radius:50%;background:#ffffff09;color:#e7c780;font-size:17px;cursor:pointer}
+.quran-mini-controls{display:flex;align-items:center;gap:9px;min-width:0}
+.quran-mini-play{width:35px;height:35px;flex:none;border:0;border-radius:50%;
+  display:grid;place-items:center;background:linear-gradient(145deg,#e5c77e,#b78e48);color:#07150f;
+  font-size:15px;font-weight:900;box-shadow:0 3px 12px #0006;cursor:pointer}
+.quran-mini-time{font-size:10px;color:#d8cba9;font-variant-numeric:tabular-nums;flex:none;min-width:28px;text-align:center}
+.quran-mini-seek{appearance:none;-webkit-appearance:none;flex:1;min-width:30px;height:4px;border-radius:9px;outline:none;
+  background:linear-gradient(to left,#d5b66e 0%,#d5b66e 0%,#ffffff38 0%,#ffffff38 100%);accent-color:#e3c47a;cursor:pointer}
+.quran-mini-seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#f3d68e;border:2px solid #0b2b20;box-shadow:0 0 0 2px #e5c77e55}
+.quran-mini-seek::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#f3d68e;border:2px solid #0b2b20}
+.quran-floating-player audio{display:none}
 @media(max-width:520px){
  .surah-grid{grid-template-columns:1fr}
- .quran-floating-player{bottom:105px;gap:7px;padding:9px 10px}
+ .quran-floating-player{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));padding:10px 11px 11px;gap:8px;border-radius:18px}
+ .quran-mini-art{width:38px;height:38px;border-radius:12px}
+ .quran-mini-controls{gap:7px}
+ .quran-mini-play{width:33px;height:33px}
 }
-body:has(.mushaf-reader) .quran-floating-player{bottom:14px}
+body:has(.mushaf-reader) .quran-floating-player{bottom:calc(88px + env(safe-area-inset-bottom))}
 
 
 /* Bright emerald and gold glow for the selected reciter card */
