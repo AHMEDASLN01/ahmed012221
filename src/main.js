@@ -270,8 +270,8 @@ function renderMushafPage(page){
       const dy=touch.clientY-swipeStart.y;
       swipeStart=null;
       if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-      if(dx<0&&selectedPage<604){playMushafPageTurnSound();renderMushafPage(selectedPage+1)}
-      else if(dx>0&&selectedPage>1){playMushafPageTurnSound();renderMushafPage(selectedPage-1)}
+      if(dx>0&&selectedPage<604){playMushafPageTurnSound();renderMushafPage(selectedPage+1)}
+      else if(dx<0&&selectedPage>1){playMushafPageTurnSound();renderMushafPage(selectedPage-1)}
     },{passive:true});
     swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
   }
