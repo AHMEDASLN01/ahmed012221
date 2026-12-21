@@ -179,20 +179,28 @@ async function openQuranReciters(){
       const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
       return `<button type="button" class="quran-reciter-card" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar">${escapeQuranText(initials||'۞')}</span><span><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><i>▶</i></button>`;
     }).join('');
-    grid.querySelectorAll('[data-reciter-id]').forEach(btn=>btn.addEventListener('click',()=>{
-      quranCurrentReciterId=Number(btn.dataset.reciterId);
-      quranCurrentReciterName=btn.dataset.reciterName||'القارئ';
-      try{
-        localStorage.setItem('hilal-quran-reciter-id',String(quranCurrentReciterId));
-        localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
-      }catch(error){}
-      closeQuranReciters();
-      // Choosing a reciter only saves the selection; do not create or show the audio player here.
-      if(quranFloatingAudio)quranFloatingAudio.pause();
-      quranFloatingPlayer?.remove();
-      quranFloatingPlayer=null;
-      quranFloatingAudio=null;
-    }));
+    // Keep the previously selected reciter visibly highlighted whenever the picker opens.
+    grid.querySelectorAll('[data-reciter-id]').forEach(btn=>{
+      btn.classList.toggle('is-selected',Number(btn.dataset.reciterId)===Number(quranCurrentReciterId));
+      btn.addEventListener('click',()=>{
+        quranCurrentReciterId=Number(btn.dataset.reciterId);
+        quranCurrentReciterName=btn.dataset.reciterName||'القارئ';
+        try{
+          localStorage.setItem('hilal-quran-reciter-id',String(quranCurrentReciterId));
+          localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
+        }catch(error){}
+        grid.querySelectorAll('[data-reciter-id]').forEach(card=>card.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+        // Show the selection glow briefly, then close without starting audio.
+        setTimeout(()=>{
+          closeQuranReciters();
+          if(quranFloatingAudio)quranFloatingAudio.pause();
+          quranFloatingPlayer?.remove();
+          quranFloatingPlayer=null;
+          quranFloatingAudio=null;
+        },220);
+      });
+    });
   }catch(error){
     status.textContent='تعذّر تحميل القراء الآن. تأكد من اتصال الإنترنت وحاول مجدداً.';
     console.error('Quran reciters load failed:',error);
