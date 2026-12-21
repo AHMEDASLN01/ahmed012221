@@ -1924,3 +1924,42 @@ body>.reader-options-backdrop input{
   border-color:#52724e!important;
   color:#f5ecd9!important;
 }
+
+
+/* Per-surah play control and persistent Quran audio dock */
+.surah-tile{
+  cursor:pointer;
+  background:linear-gradient(115deg,#101b25,#172c2b)!important;
+  border-color:#52635c!important;
+  color:#f5ead4!important;
+}
+.surah-details small{color:#b9c2bd!important}
+.surah-play-button{
+  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  border:1px solid #c5a56b;border-radius:50%;
+  background:linear-gradient(145deg,#06110e,#0b3929);
+  color:#e7c780;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 3px 10px #0004;
+}
+.surah-play-button svg{width:21px;height:21px;fill:currentColor;margin-right:2px}
+.surah-play-button:active{transform:scale(.92);background:#145239}
+.quran-floating-player{
+  position:fixed;z-index:2147482500;left:12px;right:12px;bottom:104px;
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:11px 12px;border:1px solid #b99a5e;border-radius:18px;
+  background:linear-gradient(110deg,#030907 0%,#09251c 65%,#0e3a2a 100%);
+  color:#f5ead4;box-shadow:0 10px 30px #0009;
+}
+.quran-floating-meta{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.quran-floating-note{width:34px;height:34px;display:grid;place-items:center;flex:none;
+  border:1px solid #c7a86b;border-radius:50%;color:#e7c780;font-size:19px}
+.quran-floating-meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quran-floating-meta small{display:block;color:#c7b68d;font-size:11px;margin-top:2px}
+.quran-floating-player>button{width:34px;height:34px;flex:none;border:1px solid #987b49;border-radius:50%;
+  background:#ffffff0b;color:#e8ca8a;font-size:19px;cursor:pointer}
+.quran-floating-player audio{width:100%;height:34px;min-width:0;flex-basis:100%;accent-color:#c7a76b}
+@media(max-width:520px){
+ .surah-grid{grid-template-columns:1fr}
+ .quran-floating-player{bottom:105px;gap:7px;padding:9px 10px}
+}
+body:has(.mushaf-reader) .quran-floating-player{bottom:14px}
