@@ -402,18 +402,18 @@ function renderMushafPage(page){
     </main>
     <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=renderQuran;
-  const turnToSurah=direction=>{
-    const nextSurah=Math.max(1,Math.min(quranData.surahs.length,selectedSurah+direction));
-    const firstAyah=quranData.surahs.find(surah=>Number(surah.number)===nextSurah)?.ayahs?.[0];
-    if(!firstAyah)return;
-    currentSurahNumber=nextSurah;
+  // Navigate the Mushaf one printed page at a time (not one surah at a time).
+  const turnPage=direction=>{
+    const nextPage=Math.max(1,Math.min(604,selectedPage+direction));
+    if(nextPage===selectedPage)return;
     playMushafPageTurnSound();
-    renderMushafPage(Number(firstAyah.page)||selectedPage);
+    renderMushafPage(nextPage);
   };
-  document.getElementById('readerPrev').onclick=()=>turnToSurah(1);
-  document.getElementById('readerNext').onclick=()=>turnToSurah(-1);
-  // Turn Mushaf pages with a horizontal finger swipe; keep vertical scrolling natural.
-  const swipeSurface=document.querySelector('.mushaf-page-content');
+  // Preserve the original arrow artwork and its established direction.
+  document.getElementById('readerPrev').onclick=()=>turnPage(1);
+  document.getElementById('readerNext').onclick=()=>turnPage(-1);
+  // Horizontal swipes turn a single page; vertical movement remains native scrolling.
+  const swipeSurface=document.querySelector('.mushaf-reader');
   if(swipeSurface){
     swipeSurface.style.touchAction='pan-y';
     let swipeStart=null;
@@ -428,9 +428,9 @@ function renderMushafPage(page){
       const dx=touch.clientX-swipeStart.x;
       const dy=touch.clientY-swipeStart.y;
       swipeStart=null;
-      if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-      if(dx>0&&selectedSurah>1)turnToSurah(-1);
-      else if(dx<0&&selectedSurah<quranData.surahs.length)turnToSurah(1);
+      if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.2)return;
+      if(dx>0)turnPage(1);
+      else turnPage(-1);
     },{passive:true});
     swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
   }
