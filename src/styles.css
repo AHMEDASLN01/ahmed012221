@@ -1892,3 +1892,35 @@ body>.reader-options-backdrop input{
  .quran-reciter-grid{grid-template-columns:1fr}
  .quran-reciter-sheet{padding:17px}
 }
+
+
+/* Black + deep emerald palette for the Quran reciter control and picker */
+.quran-reciter-trigger{
+  background:linear-gradient(145deg,#06100e 0%,#09251e 58%,#103b2d 100%)!important;
+  border-color:#b89455!important;
+  color:#e2c17e!important;
+  box-shadow:0 7px 20px #0009,inset 0 1px 0 #ffffff12!important;
+}
+.quran-reciter-modal{
+  background:#020706e8!important;
+}
+.quran-reciter-sheet{
+  background:linear-gradient(155deg,#050b09 0%,#071b15 48%,#0b3024 100%)!important;
+  border-color:#9c7b43!important;
+  color:#f5ecd9!important;
+  box-shadow:0 22px 65px #000c,inset 0 1px 0 #ffffff0a!important;
+}
+.quran-reciter-card{
+  background:linear-gradient(110deg,#050b09,#0a211a)!important;
+  border-color:#42624b!important;
+  color:#f3ead8!important;
+}
+.quran-reciter-card:active,.quran-reciter-card.is-playing{
+  background:linear-gradient(110deg,#0a241a,#12442e)!important;
+  border-color:#d0ad6d!important;
+}
+.quran-reciter-surah select,.quran-reciter-player{
+  background:#030a07!important;
+  border-color:#52724e!important;
+  color:#f5ecd9!important;
+}
