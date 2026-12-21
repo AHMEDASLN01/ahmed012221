@@ -1963,3 +1963,20 @@ body>.reader-options-backdrop input{
  .quran-floating-player{bottom:105px;gap:7px;padding:9px 10px}
 }
 body:has(.mushaf-reader) .quran-floating-player{bottom:14px}
+
+
+/* Bright emerald and gold glow for the selected reciter card */
+.quran-reciter-card.is-selected{
+  background:linear-gradient(110deg,#0b3b29 0%,#14613d 55%,#0c3828 100%)!important;
+  border:1px solid #f0d28a!important;
+  color:#fff8e8!important;
+  box-shadow:0 0 0 2px #d7b66b55,0 0 16px #21b66b88,inset 0 0 18px #e6c77922!important;
+  transform:translateY(-1px);
+}
+.quran-reciter-card.is-selected .quran-reciter-avatar{
+  background:#d7b66b33!important;
+  border-color:#ffe3a3!important;
+  color:#ffe3a3!important;
+  box-shadow:0 0 12px #e6c77988;
+}
+.quran-reciter-card.is-selected i{color:#ffe3a3!important;text-shadow:0 0 9px #f2d58a;}
