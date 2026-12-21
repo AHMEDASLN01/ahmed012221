@@ -318,7 +318,10 @@ function renderMushafPage(page){
   };
   reciterCards.addEventListener('click',event=>{
     const card=event.target.closest('[data-reciter-slug]');
-    if(card)openReciter(card.dataset.reciterSlug);
+    if(!card)return;
+    // Close reading options first; the music player is rendered separately at the bottom of the app.
+    optionsPanel.hidden=true;
+    openReciter(card.dataset.reciterSlug);
   });
   const loadReciterPage=async(page=1)=>{
     reciterPage=page;reciterStatus.textContent='جاري تحميل القراء...';reciterCards.innerHTML='';
