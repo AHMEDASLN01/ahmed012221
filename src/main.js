@@ -61,9 +61,9 @@ function renderQuran(){
       </div>
     </main>
     ${quranNav()}<div class="toast" aria-live="polite"></div>`;
-  document.querySelector('[data-quran-back]')?.addEventListener('click',()=>{activeTab='home';render()});
+  document.querySelector('[data-quran-back]')?.addEventListener('click',()=>{stopAndCloseQuranPlayer();activeTab='home';render()});
   document.getElementById('openQuranReciters')?.addEventListener('click',openQuranReciters);
-  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab!=='quran')stopAndCloseQuranPlayer();if(activeTab==='quran')renderQuran();else render()});
   const search=document.getElementById('quranSearch');
   search?.addEventListener('input',e=>{quranSearch=e.target.value;drawSurahIndex()});
   if(quranData) drawSurahIndex();
@@ -237,6 +237,12 @@ function gridHighlightQuranReciter(id){
 
 let quranFloatingAudio=null;
 let quranFloatingPlayer=null;
+function stopAndCloseQuranPlayer(){
+  if(quranFloatingAudio){quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
+  quranFloatingPlayer?.remove();
+  quranFloatingPlayer=null;
+  quranFloatingAudio=null;
+}
 let quranCurrentReciterId=(()=>{try{return Number(localStorage.getItem('hilal-quran-reciter-id'))||null}catch(error){return null}})();
 let quranCurrentReciterName=(()=>{try{return localStorage.getItem('hilal-quran-reciter-name')||'مشاري العفاسي'}catch(error){return 'مشاري العفاسي'}})();
 function ensureQuranFloatingPlayer(){
@@ -446,7 +452,7 @@ function renderMushafPage(page){
       </div>
     </main>
     <div class="toast" aria-live="polite"></div>`;
-  document.getElementById('quranIndexBack').onclick=renderQuran;
+  document.getElementById('quranIndexBack').onclick=()=>{stopAndCloseQuranPlayer();renderQuran()};
   // Navigate the Mushaf one printed page at a time (not one surah at a time).
   const turnPage=direction=>{
     const nextPage=Math.max(1,Math.min(604,selectedPage+direction));
@@ -588,7 +594,7 @@ function render() {
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 function bind(){
-  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab==='quran')renderQuran();else render()});
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab!=='quran')stopAndCloseQuranPlayer();if(activeTab==='quran')renderQuran();else render()});
   document.querySelectorAll('[data-prayer]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.prayer-item').forEach(x=>x.classList.remove('current'));btn.classList.add('current');toast(`تم اختيار صلاة ${btn.dataset.prayer}`)});
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
