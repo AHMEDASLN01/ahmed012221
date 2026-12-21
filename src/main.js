@@ -247,8 +247,17 @@ function renderMushafPage(page){
     </main>
     <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=renderQuran;
-  document.getElementById('readerPrev').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage+1)};
-  document.getElementById('readerNext').onclick=()=>{playMushafPageTurnSound();renderMushafPage(selectedPage-1)};
+  const turnToSurah=direction=>{
+    const nextSurah=Math.max(1,Math.min(quranData.surahs.length,selectedSurah+direction));
+    const firstAyah=quranData.surahs.find(surah=>Number(surah.number)===nextSurah)?.ayahs?.[0];
+    if(!firstAyah)return;
+    currentSurahNumber=nextSurah;
+    playMushafPageTurnSound();
+    renderMushafPage(Number(firstAyah.page)||selectedPage);
+    if(activeReciter)playSelectedRecitation();
+  };
+  document.getElementById('readerPrev').onclick=()=>turnToSurah(1);
+  document.getElementById('readerNext').onclick=()=>turnToSurah(-1);
   // Turn Mushaf pages with a horizontal finger swipe; keep vertical scrolling natural.
   const swipeSurface=document.querySelector('.mushaf-page-content');
   if(swipeSurface){
@@ -266,8 +275,8 @@ function renderMushafPage(page){
       const dy=touch.clientY-swipeStart.y;
       swipeStart=null;
       if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-      if(dx>0&&selectedPage<604){playMushafPageTurnSound();renderMushafPage(selectedPage+1)}
-      else if(dx<0&&selectedPage>1){playMushafPageTurnSound();renderMushafPage(selectedPage-1)}
+      if(dx>0&&selectedSurah>1)turnToSurah(-1);
+      else if(dx<0&&selectedSurah<quranData.surahs.length)turnToSurah(1);
     },{passive:true});
     swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
   }
@@ -297,7 +306,7 @@ function renderMushafPage(page){
   fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
   reciterTab.onclick=()=>setReaderTab('reciter');
   let reciterPage=1, reciterQuery='', reciterTotalPages=1, reciterSearchTimer=null;
-  let currentReciter=null, currentRecitations=[], currentSurahs=[];
+  let currentReciter=activeReciter, currentRecitations=activeRecitations, currentSurahs=[];
   const reciterApi='https://way2quran.com/api/public/v1';
   const reciterCards=document.getElementById('reciterCards');
   const reciterPagination=document.getElementById('reciterPagination');
@@ -359,8 +368,10 @@ function renderMushafPage(page){
       const body=await apiGet('/reciters/'+encodeURIComponent(slug));
       currentReciter=body.data;
       currentRecitations=currentReciter.recitations||[];
+      activeReciter=currentReciter;
+      activeRecitations=currentRecitations;
       if(!currentRecitations.length)throw new Error('لا توجد تلاوات متاحة لهذا القارئ');
-      currentRecitationIndex=0;currentSurahNumber=1;
+      currentRecitationIndex=0;currentSurahNumber=selectedSurah;
       await playSelectedRecitation();
       reciterStatus.textContent='اختر قارئًا للاستماع';
     }catch(error){
