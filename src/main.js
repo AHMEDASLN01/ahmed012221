@@ -193,8 +193,8 @@ async function playQuranReciter(reciterId,reciterName){
   if(!modal)return;
   const chapter=Number(modal.querySelector('#quranReciterSurah')?.value)||selectedSurah||1;
   const status=modal.querySelector('#quranReciterStatus');
-  const card=modal.querySelector(`[data-reciter-id="${reciterId}"]`);
-  if(card)card.disabled=true;
+  const player=modal.querySelector('#quranReciterPlayer');
+  const audio=modal.querySelector('#quranReciterAudio');
   status.textContent='جارٍ تجهيز التلاوة...';
   try{
     const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciterId}/${chapter}`);
@@ -202,21 +202,14 @@ async function playQuranReciter(reciterId,reciterName){
     const payload=await response.json();
     const url=payload.audio_file?.audio_url;
     if(!url)throw new Error('ملف الصوت غير متاح لهذه السورة');
-    const floating=ensureQuranFloatingPlayer();
-    const audio=floating.querySelector('#quranFloatingAudio');
-    quranCurrentReciterId=reciterId;
-    quranCurrentReciterName=reciterName;
-    floating.querySelector('#quranFloatingTitle').textContent=quranData?.surahs?.[chapter-1]?.name||'السورة';
-    floating.querySelector('#quranFloatingReciter').textContent='جارٍ تشغيل '+reciterName;
-    floating.hidden=false;
     audio.pause();audio.src=url;audio.load();
     await audio.play();
-    floating.querySelector('#quranFloatingReciter').textContent=reciterName;
+    player.hidden=false;
+    modal.querySelector('#quranReciterNow').textContent=reciterName+' — '+(quranData?.surahs?.[chapter-1]?.name||'السورة');
+    status.textContent='التلاوة تعمل الآن';
     gridHighlightQuranReciter(reciterId);
-    closeQuranReciters();
   }catch(error){
     status.textContent='لم يبدأ الصوت. جرّب قارئاً آخر أو سورة أخرى.';
-    if(card)card.disabled=false;
     console.error('Quran reciter playback failed:',error);
   }
 }
