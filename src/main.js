@@ -216,18 +216,79 @@ async function playQuranReciter(reciterId,reciterName){
 function gridHighlightQuranReciter(id){
   document.querySelectorAll('.quran-reciter-card').forEach(card=>card.classList.toggle('is-playing',Number(card.dataset.reciterId)===id));
 }
+
+let quranFloatingAudio=null;
+let quranFloatingPlayer=null;
+let quranCurrentReciterId=null;
+let quranCurrentReciterName='مشاري العفاسي';
+function ensureQuranFloatingPlayer(){
+  if(quranFloatingPlayer?.isConnected)return quranFloatingPlayer;
+  quranFloatingPlayer=document.createElement('section');
+  quranFloatingPlayer.id='quranFloatingPlayer';
+  quranFloatingPlayer.className='quran-floating-player';
+  quranFloatingPlayer.dir='rtl';
+  quranFloatingPlayer.innerHTML=`
+    <div class="quran-floating-meta"><span class="quran-floating-note">♫</span><div><b id="quranFloatingTitle">التلاوة القرآنية</b><small id="quranFloatingReciter">مشاري العفاسي</small></div></div>
+    <button type="button" id="quranFloatingReciters" aria-label="اختيار قارئ" title="اختيار قارئ">♬</button>
+    <audio id="quranFloatingAudio" controls preload="none"></audio>
+    <button type="button" id="quranFloatingClose" aria-label="إخفاء المشغل" title="إخفاء المشغل">×</button>`;
+  document.body.appendChild(quranFloatingPlayer);
+  quranFloatingAudio=quranFloatingPlayer.querySelector('audio');
+  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>{quranFloatingAudio.pause();quranFloatingPlayer.remove()};
+  quranFloatingPlayer.querySelector('#quranFloatingReciters').onclick=()=>{
+    openQuranReciters();
+    const select=document.getElementById('quranReciterSurah');
+    if(select)select.value=String(selectedSurah);
+  };
+  return quranFloatingPlayer;
+}
+async function playSurahFromIndex(chapter){
+  const player=ensureQuranFloatingPlayer();
+  const title=quranData?.surahs?.[chapter-1]?.name||'السورة';
+  const reciters=await getQuranReciters();
+  if(!reciters.length)throw new Error('لا توجد قراءات متاحة');
+  let reciter=reciters.find(r=>normalizeReciterName(r.name).includes('mishary')||normalizeReciterName(r.translated_name?.name).includes('mishary'))||reciters[0];
+  quranCurrentReciterId=reciter.id;
+  quranCurrentReciterName=reciter.translated_name?.name||reciter.name||'القارئ';
+  player.querySelector('#quranFloatingTitle').textContent=title;
+  player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+quranCurrentReciterName;
+  player.hidden=false;
+  try{
+    const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}`);
+    if(!response.ok)throw new Error('تعذر جلب التلاوة');
+    const payload=await response.json();
+    const url=payload.audio_file?.audio_url;
+    if(!url)throw new Error('ملف الصوت غير متاح');
+    quranFloatingAudio.pause();
+    quranFloatingAudio.src=url;
+    quranFloatingAudio.load();
+    await quranFloatingAudio.play();
+    player.querySelector('#quranFloatingReciter').textContent=quranCurrentReciterName;
+  }catch(error){
+    player.querySelector('#quranFloatingReciter').textContent='تعذّر التشغيل — اضغط تشغيل من المشغّل أو اختر قارئاً';
+    console.error('Surah audio playback failed:',error);
+  }
+}
 function drawSurahIndex(){
   const target=document.getElementById('quran-content');
   if(!target||!quranData)return;
   const term=quranSearch.trim().toLocaleLowerCase('ar');
   const surahs=quranData.surahs.filter(s=>!term||s.name.includes(term)||s.englishName.toLowerCase().includes(term)||String(s.number)===term);
   target.innerHTML=surahs.length?'<div class="surah-grid">'+surahs.map(s=>`
-    <button class="surah-tile" data-surah="${s.number}">
+    <div class="surah-tile" data-surah="${s.number}" role="group" aria-label="سورة ${escapeQuranText(s.name)}">
       <span class="surah-number">${s.number}</span>
       <span class="surah-details"><b>${escapeQuranText(s.name.replace(/^سُورَةُ\\s*/,''))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${s.numberOfAyahs} آية</small></span>
-      <span class="surah-ornament">۞</span>
-    </button>`).join('')+'</div>':'<div class="quran-empty">لا توجد سورة بهذا الاسم</div>';
-  target.querySelectorAll('[data-surah]').forEach(btn=>btn.addEventListener('click',()=>openSurah(Number(btn.dataset.surah))));
+      <button type="button" class="surah-play-button" data-play-surah="${s.number}" aria-label="تشغيل سورة ${escapeQuranText(s.name)}" title="فتح السورة وتشغيل التلاوة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2a1 1 0 0 1 0 1.8l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"/></svg></button>
+    </div>`).join('')+'</div>':'<div class="quran-empty">لا توجد سورة بهذا الاسم</div>';
+  target.querySelectorAll('[data-surah]').forEach(card=>card.addEventListener('click',event=>{
+    if(event.target.closest('[data-play-surah]'))return;
+    openSurah(Number(card.dataset.surah));
+  }));
+  target.querySelectorAll('[data-play-surah]').forEach(button=>button.addEventListener('click',event=>{
+    event.stopPropagation();
+    openSurah(Number(button.dataset.playSurah));
+    playSurahFromIndex(Number(button.dataset.playSurah));
+  }));
 }
 function openSurah(number){
   selectedSurah=Math.max(1,Math.min(114,number));
