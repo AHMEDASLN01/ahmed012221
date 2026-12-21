@@ -315,11 +315,18 @@ function renderMushafPage(page){
   const reciterStatus=reciterPicker.querySelector('.reciter-library-heading span');
   const safeReciterText=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const apiGet=async path=>{
-    const response=await fetch(reciterApi+path);
-    if(!response.ok)throw new Error('تعذّر الاتصال بمكتبة القراء');
-    const body=await response.json();
-    if(body.status!=='success')throw new Error(body.message||'تعذّر تحميل البيانات');
-    return body;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch(reciterApi+path,{signal:controller.signal});
+      if(!response.ok)throw new Error('تعذّر الاتصال بمكتبة القراء');
+      const body=await response.json();
+      if(body.status!=='success')throw new Error(body.message||'تعذّر تحميل البيانات');
+      return body;
+    }catch(error){
+      if(error.name==='AbortError')throw new Error('انتهت مهلة تحميل القراء، اضغط إعادة المحاولة');
+      throw error;
+    }finally{clearTimeout(timeout)}
   };
   reciterCards.addEventListener('click',event=>{
     const card=event.target.closest('[data-reciter-slug]');
