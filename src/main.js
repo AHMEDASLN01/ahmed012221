@@ -149,22 +149,18 @@ function getMushafPageTurnAudio(){
 }
 function playMushafPageTurnSound(){
   const audio=getMushafPageTurnAudio();
-  const start=()=>{
-    try{
-      audio.muted=false;
-      audio.volume=1;
-      audio.pause();
-      try{audio.currentTime=0}catch(e){}
-      const playback=audio.play();
-      if(playback&&typeof playback.catch==='function'){
-        playback.catch(error=>console.error('Mushaf page-turn audio playback was blocked:',error));
-      }
-    }catch(error){console.error('Mushaf page-turn audio error:',error)}
-  };
-  if(audio.readyState<2){
-    audio.addEventListener('canplay',start,{once:true});
-    audio.load();
-  }else start();
+  try{
+    audio.muted=false;
+    audio.volume=1;
+    audio.pause();
+    audio.currentTime=0;
+    // Call play directly inside the swipe/button gesture. Waiting for "canplay"
+    // can lose the browser's user-gesture permission and make the sound late.
+    const playback=audio.play();
+    if(playback&&typeof playback.catch==='function'){
+      playback.catch(error=>console.error('Mushaf page-turn audio playback was blocked:',error));
+    }
+  }catch(error){console.error('Mushaf page-turn audio error:',error)}
 }
 
 function renderMushafPage(page){
