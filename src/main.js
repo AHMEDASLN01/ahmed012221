@@ -324,10 +324,10 @@ function renderMushafPage(page){
     reciterPage=page;reciterStatus.textContent='جاري تحميل القراء...';reciterCards.innerHTML='';
     try{
       const query=reciterQuery?('&q='+encodeURIComponent(reciterQuery)):'';
-      const body=await apiGet('/reciters?page='+page+'&pageSize=20'+query);
+      const body=await apiGet('/reciters?page=1&pageSize=50'+query);
       if(!Array.isArray(body.data))throw new Error('وصل رد غير متوقع من مكتبة القراء');
-      reciterTotalPages=body.pagination?.totalPages||1;
-      reciterStatus.textContent=(body.pagination?.totalItems??body.data.length)+' قارئ';
+      reciterTotalPages=1;
+      reciterStatus.textContent='أشهر ٥٠ قارئًا';
       reciterCards.innerHTML=body.data.map(person=>{
         const name=safeReciterText(person.nameAr||person.nameEn||'قارئ');
         const initials=safeReciterText((person.nameAr||person.nameEn||'قارئ').trim().slice(0,2));
@@ -340,11 +340,8 @@ function renderMushafPage(page){
             <small>${safeReciterText(person.nameEn||'')}</small>
           </button>`;
       }).join('');
-      reciterPagination.innerHTML=`
-        <button type="button" data-page="${Math.max(1,page-1)}" ${page<=1?'disabled':''}>السابق</button>
-        <span>صفحة ${page} من ${reciterTotalPages}</span>
-        <button type="button" data-page="${Math.min(reciterTotalPages,page+1)}" ${page>=reciterTotalPages?'disabled':''}>التالي</button>`;
-      reciterPagination.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>loadReciterPage(Number(btn.dataset.page)));
+      // Keep the library focused: show only the first 50 featured/famous reciters.
+      reciterPagination.innerHTML='';
     }catch(error){
       reciterStatus.textContent='تعذّر تحميل القراء';
       reciterCards.innerHTML='<p class="reciter-empty">'+safeReciterText(error.message||'تحقق من الاتصال ثم أعد المحاولة')+'</p><button type="button" class="reciter-retry" id="reciterRetry">إعادة المحاولة</button>';
