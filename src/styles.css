@@ -2243,3 +2243,37 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
     font-size:1.08em!important;
   }
 }
+
+
+/* Decouple the surah-name frame typography and dimensions from the ayah font slider. */
+.mushaf-reader .mushaf-page-surah-title,
+.mushaf-reader.mushaf-fatiha-page .mushaf-page-surah-title,
+.mushaf-reader.mushaf-standard-page .mushaf-page-surah-title{
+  box-sizing:border-box!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  padding:8px 14px!important;
+  margin:0 auto 26px!important;
+  font-size:18px!important;
+  line-height:1.3!important;
+  flex:none!important;
+}
+.mushaf-reader .mushaf-page-surah-title b,
+.mushaf-reader .mushaf-page-surah-title span{
+  font-size:inherit!important;
+  line-height:inherit!important;
+}
+@media(max-width:600px){
+  .mushaf-reader .mushaf-page-surah-title,
+  .mushaf-reader.mushaf-fatiha-page .mushaf-page-surah-title,
+  .mushaf-reader.mushaf-standard-page .mushaf-page-surah-title{
+    height:52px!important;
+    min-height:52px!important;
+    max-height:52px!important;
+    padding:7px 12px!important;
+    margin:0 auto 16px!important;
+    font-size:16px!important;
+    line-height:1.3!important;
+  }
+}
