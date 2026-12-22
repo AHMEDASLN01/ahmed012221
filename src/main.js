@@ -412,7 +412,7 @@ function renderMushafPage(page){
     return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
   }).join(' ');
   app.innerHTML=`
-    <main class="mushaf-reader" dir="rtl">
+    <main class="mushaf-reader ${selectedPage===1?'mushaf-fatiha-page':'mushaf-standard-page'}" dir="rtl">
       <header class="mushaf-reader-toolbar">
         <div class="mushaf-leaf-decor" aria-hidden="true">
           <span class="mushaf-branch mushaf-branch-left"></span>
@@ -429,9 +429,9 @@ function renderMushafPage(page){
         <button class="mushaf-toolbar-button" id="readerNext" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg></button>
         <button class="mushaf-toolbar-button mushaf-toolbar-back" id="quranIndexBack" aria-label="العودة إلى فهرس السور"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 16h29M22 5l11 11-11 11"/></svg></button>
       </header>
-      <section class="mushaf-page-content" style="--mushaf-reader-size:${readerFontSize}px">
+      <section class="mushaf-page-content" style="--mushaf-reader-size:${readerFontSize}px"><div class="mushaf-page-top-ornament" aria-hidden="true"></div>
         ${hasSurahHeading?'':'<div class="mushaf-page-no-heading"></div>'}
-        <div class="mushaf-page-verses">${verses}</div>
+        <div class="mushaf-page-verses">${verses}</div><div class="mushaf-page-bottom-ornament" aria-hidden="true"></div>
       </section>
       <div class="mushaf-side-handle" aria-hidden="true"></div><div class="mushaf-page-number">${selectedPage.toLocaleString('ar-EG')} / ٦٠٤</div>
       <div class="reader-options-backdrop" id="readerSettingsPanel" hidden>
