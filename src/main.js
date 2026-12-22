@@ -609,8 +609,8 @@ function renderMushafPage(page){
     fontValue.textContent=readerFontSize;
     document.querySelector('.mushaf-page-content')?.style.setProperty('--mushaf-reader-size',readerFontSize+'px');
     if(readerPreview){
-      readerPreview.style.fontSize=Math.round(readerFontSize*1.18)+'px';
-      readerPreview.style.lineHeight='1.8';
+      readerPreview.style.fontSize=Math.round(readerFontSize*0.8)+'px';
+      readerPreview.style.lineHeight='1.3';
       readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';
     }
   };
