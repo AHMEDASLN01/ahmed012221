@@ -2290,3 +2290,18 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   flex:none!important;
   line-height:1.3!important;
 }
+
+
+/* Live verse tracking during Quran recitation */
+.mushaf-page-ayah.is-audio-current{
+  position:relative!important;
+  color:#174d36!important;
+  background:linear-gradient(90deg,rgba(202,166,91,.18),rgba(202,166,91,.34),rgba(202,166,91,.18))!important;
+  border:1px solid rgba(173,133,57,.72)!important;
+  border-radius:12px!important;
+  box-shadow:0 0 0 2px rgba(173,133,57,.12),inset 0 0 14px rgba(202,166,91,.12)!important;
+  padding:2px 5px!important;
+  transition:background .25s ease,border-color .25s ease,box-shadow .25s ease!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-ayah.is-audio-current{color:#f5dca7!important}
+.mushaf-page-ayah.is-audio-current .mushaf-page-verse-number{color:#a77a35!important}
