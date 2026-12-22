@@ -2347,3 +2347,40 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 
 
 
+
+/* Compact audio dock: hide while scrolling down, reveal while scrolling up */
+.quran-floating-player{
+  max-width:590px!important;
+  padding:7px 10px 6px!important;
+  gap:5px!important;
+  border-radius:8px!important;
+  transition:transform .24s ease,opacity .24s ease!important;
+}
+.quran-floating-player.audio-dock-hidden{
+  transform:translateY(calc(100% + 22px))!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.quran-player-title-row{min-height:34px!important;gap:9px!important}
+.quran-collapse-button{width:37px!important;height:37px!important;font-size:25px!important}
+.quran-floating-meta b{font-size:17px!important}
+.quran-floating-meta small{font-size:10px!important}
+.quran-player-controls{gap:6px!important;padding-top:0!important}
+.quran-transport-button,.quran-speed-button,.quran-stop-button,.quran-book-button{height:43px!important;min-width:43px!important}
+.quran-transport-button{font-size:13px!important}
+.quran-speed-button,.quran-stop-button{min-width:58px!important;font-size:17px!important}
+.quran-book-button{font-size:22px!important}
+.quran-mini-play{width:82px!important;height:82px!important;min-width:82px!important;font-size:40px!important;box-shadow:0 0 0 6px #4ee89b1c,0 0 22px #53eaa266!important}
+.quran-mini-progress{gap:5px!important}
+@media(max-width:650px){
+ .quran-floating-player{left:7px!important;right:7px!important;max-width:none!important;padding:6px 8px 5px!important}
+ .quran-player-title-row{min-height:30px!important}
+ .quran-collapse-button{width:34px!important;height:34px!important;font-size:23px!important}
+ .quran-floating-meta b{font-size:15px!important}
+ .quran-floating-meta small{font-size:9px!important}
+ .quran-player-controls{gap:4px!important}
+ .quran-transport-button,.quran-speed-button,.quran-stop-button,.quran-book-button{height:37px!important;min-width:37px!important}
+ .quran-speed-button,.quran-stop-button{min-width:48px!important;font-size:14px!important}
+ .quran-book-button{font-size:19px!important}
+ .quran-mini-play{width:64px!important;height:64px!important;min-width:64px!important;font-size:33px!important}
+}

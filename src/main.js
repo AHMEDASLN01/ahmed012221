@@ -272,6 +272,7 @@ function gridHighlightQuranReciter(id){
 
 let quranFloatingAudio=null;
 let quranFloatingPlayer=null;
+let quranFloatingScrollHandler=null;
 let quranAudioChapter=null;
 let quranAudioTimestamps=[];
 let quranLastTrackedVerse='';
@@ -295,9 +296,11 @@ function syncQuranAyahToAudio(){
 }
 function stopAndCloseQuranPlayer(){
   if(quranFloatingAudio){quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
+  if(quranFloatingScrollHandler)window.removeEventListener('scroll',quranFloatingScrollHandler);
   quranFloatingPlayer?.remove();
   quranFloatingPlayer=null;
   quranFloatingAudio=null;
+  quranFloatingScrollHandler=null;
 }
 let quranCurrentReciterId=(()=>{try{return Number(localStorage.getItem('hilal-quran-reciter-id'))||null}catch(error){return null}})();
 let quranCurrentReciterName=(()=>{try{return localStorage.getItem('hilal-quran-reciter-name')||'مشاري العفاسي'}catch(error){return 'مشاري العفاسي'}})();
@@ -330,6 +333,15 @@ function ensureQuranFloatingPlayer(){
     </div>`;
   document.body.appendChild(quranFloatingPlayer);
   quranFloatingAudio=quranFloatingPlayer.querySelector('audio');
+  quranFloatingScrollHandler=()=>{
+    if(!quranFloatingPlayer||quranFloatingPlayer.hidden)return;
+    const current=window.scrollY||document.documentElement.scrollTop||0;
+    const previous=Number(quranFloatingPlayer.dataset.lastScroll||0);
+    if(current>previous+4)quranFloatingPlayer.classList.add('audio-dock-hidden');
+    else if(current<previous-4)quranFloatingPlayer.classList.remove('audio-dock-hidden');
+    quranFloatingPlayer.dataset.lastScroll=String(current);
+  };
+  window.addEventListener('scroll',quranFloatingScrollHandler,{passive:true});
   const playButton=quranFloatingPlayer.querySelector('#quranMiniPlay');
   const seek=quranFloatingPlayer.querySelector('#quranMiniSeek');
   const clock=value=>{if(!Number.isFinite(value))return '0:00';const mins=Math.floor(value/60);const secs=Math.floor(value%60);return mins+':'+String(secs).padStart(2,'0')};
