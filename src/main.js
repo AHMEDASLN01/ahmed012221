@@ -526,6 +526,13 @@ function renderMushafPage(page){
           <label class="reader-range-row"><span>الخط</span><input id="readerFontRange" type="range" min="24" max="48" value="${readerFontSize}"><b id="readerFontValue">${readerFontSize}</b></label>
           <label class="reader-range-row"><span>السطوع</span><input id="readerBrightnessRange" type="range" min="35" max="100" value="100"></label>
           </div>
+          <section class="quran-recitation-check" aria-label="متابعة القراءة بالصوت">
+            <div class="quran-recitation-check-head"><span class="quran-recitation-mic" aria-hidden="true">🎙</span><div><b>متابعة القراءة بالميكروفون</b><small>اقرأ الآيات بصوتك وسنقارن الكلمات بالنص</small></div></div>
+            <button type="button" id="quranMicToggle" class="quran-mic-toggle">ابدأ القراءة بالميكروفون</button>
+            <p id="quranMicStatus" class="quran-mic-status" aria-live="polite">اضغط للبدء واسمح باستخدام الميكروفون.</p>
+            <div id="quranMicTranscript" class="quran-mic-transcript">ستظهر كلمات قراءتك هنا</div>
+            <small class="quran-mic-note">الأخضر: كلمة مطابقة للنص • الأحمر: كلمة لم تتطابق. هذه مقارنة آلية للكلمات وليست حكماً دقيقاً على التجويد أو مخارج الحروف.</small>
+          </section>
           <button class="reader-options-apply" id="readerOptionsApply">اعتماد الاختيار</button>
 
         </section>
@@ -578,6 +585,56 @@ function renderMushafPage(page){
     try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
     toast('تم حفظ موضع القراءة');
   };
+  const micButton=document.getElementById('quranMicToggle');
+  const micStatus=document.getElementById('quranMicStatus');
+  const micTranscript=document.getElementById('quranMicTranscript');
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let quranSpeechRecognition=null;
+  let quranMicRunning=false;
+  let quranFinalTranscript='';
+  const normalizeMicWords=value=>String(value||'').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\\u0621-\\u064A\\s]/g,' ').trim().split(/\\s+/).filter(Boolean);
+  const paintMicTranscript=()=>{
+    if(!micTranscript)return;
+    const expected=normalizeMicWords([...document.querySelectorAll('.mushaf-page-ayah .mushaf-ayah-text')].map(el=>el.textContent).join(' '));
+    const spoken=normalizeMicWords(quranFinalTranscript);
+    let cursor=0;
+    micTranscript.innerHTML=spoken.length?spoken.map(word=>{
+      let found=-1;
+      for(let i=cursor;i<Math.min(expected.length,cursor+5);i++){if(expected[i]===word){found=i;break}}
+      if(found>=0){cursor=found+1;return '<span class="mic-word-good">'+escapeQuranText(word)+'</span>'}
+      return '<span class="mic-word-error">'+escapeQuranText(word)+'</span>';
+    }).join(' '):'ستظهر كلمات قراءتك هنا';
+  };
+  const stopMicReading=()=>{
+    quranMicRunning=false;
+    try{quranSpeechRecognition?.stop()}catch(error){}
+    if(micButton)micButton.textContent='ابدأ القراءة بالميكروفون';
+    if(micStatus)micStatus.textContent='تم إيقاف الميكروفون.';
+  };
+  micButton?.addEventListener('click',()=>{
+    if(quranMicRunning){stopMicReading();return}
+    if(!SpeechRecognition){micStatus.textContent='المتصفح لا يدعم التعرف على الكلام. جرّب Chrome أو Edge.';return}
+    quranSpeechRecognition=new SpeechRecognition();
+    quranSpeechRecognition.lang='ar-SA';
+    quranSpeechRecognition.continuous=true;
+    quranSpeechRecognition.interimResults=true;
+    quranFinalTranscript='';
+    micTranscript.textContent='بانتظار القراءة...';
+    quranSpeechRecognition.onstart=()=>{quranMicRunning=true;micButton.textContent='إيقاف الميكروفون';micStatus.textContent='الميكروفون يعمل — اقرأ الآيات الظاهرة.'};
+    quranSpeechRecognition.onresult=event=>{
+      let interim='';
+      for(let i=event.resultIndex;i<event.results.length;i++){
+        const phrase=event.results[i][0]?.transcript||'';
+        if(event.results[i].isFinal)quranFinalTranscript+=' '+phrase;
+        else interim+=' '+phrase;
+      }
+      paintMicTranscript();
+      if(interim.trim())micStatus.textContent='أسمع الآن: '+interim.trim();
+    };
+    quranSpeechRecognition.onerror=event=>{micStatus.textContent=event.error==='not-allowed'?'لم يتم السماح باستخدام الميكروفون.':'تعذّر التعرف على الصوت: '+event.error};
+    quranSpeechRecognition.onend=()=>{if(quranMicRunning){quranMicRunning=false;micButton.textContent='ابدأ القراءة بالميكروفون';if(micStatus)micStatus.textContent='انتهى الاستماع. اضغط للمتابعة.'}};
+    try{quranSpeechRecognition.start()}catch(error){micStatus.textContent='تعذّر تشغيل الميكروفون.'}
+  });
   const optionsPanel=document.getElementById('readerSettingsPanel');
   // Keep the reading sheet at the document root so fixed positioning and
   // touch input work even when the Mushaf has filters/stacking contexts.
