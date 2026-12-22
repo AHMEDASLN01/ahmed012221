@@ -58,17 +58,15 @@ function cleanSurahName(value){
 function removeLeadingBasmalah(value){
   let text=String(value??'').trimStart();
   const normalizeWord=word=>word
+    .normalize('NFKC')
     .replace(/[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]/g,'')
     .replace(/[ٱأإآ]/g,'ا')
     .replace(/[ۖ-۩]/g,'')
     .trim();
   const basmalah=['بسم','الله','الرحمن','الرحيم'];
-  while(text){
-    const words=[...text.matchAll(/\\S+/gu)].slice(0,4);
-    if(words.length<4)break;
-    const normalized=words.map(w=>normalizeWord(w[0]));
-    if(!basmalah.every((word,index)=>normalized[index]===word))break;
-    text=text.slice(words[3].index+words[3][0].length).trimStart();
+  const words=text.split(/\\s+/u);
+  if(words.length>=4 && basmalah.every((word,index)=>normalizeWord(words[index])===word)){
+    text=words.slice(4).join(' ').trimStart();
   }
   return text;
 }
@@ -110,7 +108,7 @@ async function loadCompleteQuran(){
   quranLoading=true;
   const target=document.getElementById('quran-content');
   try{
-    const cached=localStorage.getItem('hilal-quran-tanzil-uthmani-v1');
+    const cached=localStorage.getItem('hilal-quran-tanzil-uthmani-v2');
     if(cached){
       const parsed=JSON.parse(cached);
       if(parsed?.surahs?.length===114){quranData=parsed;buildQuranPageIndex();}
@@ -141,7 +139,7 @@ async function loadCompleteQuran(){
       }
       if(importedAyahs!==6236)throw new Error('عدد آيات مصدر Tanzil غير مكتمل');
       buildQuranPageIndex();
-      try{localStorage.setItem('hilal-quran-tanzil-uthmani-v1',JSON.stringify(quranData))}catch(e){}
+      try{localStorage.setItem('hilal-quran-tanzil-uthmani-v2',JSON.stringify(quranData))}catch(e){}
     }
     drawSurahIndex();
   }catch(error){
