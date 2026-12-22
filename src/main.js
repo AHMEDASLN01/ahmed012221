@@ -59,12 +59,12 @@ function removeLeadingBasmalah(value){
   let text=String(value??'').trimStart();
   const normalizeWord=word=>word
     .normalize('NFKC')
-    .replace(/[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]/g,'')
+    .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,'')
     .replace(/[ٱأإآ]/g,'ا')
     .replace(/[ۖ-۩]/g,'')
     .trim();
   const basmalah=['بسم','الله','الرحمن','الرحيم'];
-  const words=text.split(/\\s+/u);
+  const words=text.split(/\s+/u);
   if(words.length>=4 && basmalah.every((word,index)=>normalizeWord(words[index])===word)){
     text=words.slice(4).join(' ').trimStart();
   }
