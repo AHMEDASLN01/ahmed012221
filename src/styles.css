@@ -2307,22 +2307,4 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .mushaf-page-ayah.is-audio-current .mushaf-page-verse-number{color:#a77a35!important}
 
 
-/* Microphone-assisted Quran reading comparison */
-.quran-recitation-check{margin:18px 0 10px;padding:18px;border:1px solid rgba(220,183,112,.3);border-radius:20px;background:linear-gradient(145deg,rgba(8,34,31,.9),rgba(21,48,48,.96));color:#f8f3e7}
-.quran-recitation-check-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.quran-recitation-mic{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(220,183,112,.15);font-size:24px}
-.quran-recitation-check-head b,.quran-recitation-check-head small{display:block}
-.quran-recitation-check-head b{font-size:18px;color:#f2d99f}
-.quran-recitation-check-head small{font-size:12px;color:#d3d8ce;margin-top:3px}
-.quran-mic-toggle{width:100%;border:1px solid #e4c47e;border-radius:14px;padding:13px;background:linear-gradient(180deg,#f1d69a,#d8ad61);color:#17251f;font-weight:900;font-size:16px;cursor:pointer}
-.quran-mic-status{margin:10px 0;font-size:13px;color:#e5e7df}
-.quran-mic-transcript{min-height:66px;padding:12px;border-radius:13px;background:#0d2425;border:1px solid rgba(255,255,255,.1);font-size:20px;line-height:2;text-align:right;overflow-wrap:anywhere}
-.quran-mic-transcript .mic-word-good{color:#65e59a;font-weight:800}
-.quran-mic-transcript .mic-word-error{color:#ff7777;font-weight:800;text-decoration:underline;text-decoration-style:wavy;text-underline-offset:4px}
-.quran-mic-note{display:block;margin-top:10px;color:#c6cec5;font-size:11px;line-height:1.7}
 
-
-/* Live word-by-word feedback on the Mushaf page */
-.mushaf-page-ayah .quran-recited-word{display:inline;border-radius:4px;transition:color .15s ease,background-color .15s ease}
-.mushaf-page-ayah .quran-recited-word.mic-word-good{color:#087a3d!important;background:rgba(34,197,94,.10);text-decoration:underline;text-decoration-color:#16a34a;text-decoration-thickness:2px;text-underline-offset:5px}
-.mushaf-page-ayah .quran-recited-word.mic-word-error{color:#c62828!important;background:rgba(220,38,38,.10);text-decoration:underline;text-decoration-color:#dc2626;text-decoration-thickness:2px;text-underline-offset:5px}
