@@ -1757,7 +1757,7 @@ body.intro-active #app{
 .reader-options{position:relative;width:min(100%,560px);max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;background:#403b61;color:#fff8f2;padding:24px 22px 22px;box-shadow:0 -14px 45px rgba(0,0,0,.3);font-family:'IBM Plex Sans Arabic',sans-serif}
 .reader-options h2{font-size:clamp(25px,6vw,34px);margin:0 0 34px;text-align:right;font-weight:800;color:#fff8f2}
 .reader-options-close{position:absolute;top:22px;left:22px;border:0;background:none;color:#fff;font-size:36px;line-height:1;cursor:pointer}
-.reader-font-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.reader-font-tabs{display:none!important}
 .reader-font-tab{background:transparent;border:0;border-bottom:3px solid rgba(255,255,255,.14);padding:10px 4px 13px;color:#e7e1f0;font-size:clamp(15px,4vw,21px);font-weight:800}
 .reader-font-tab.active{color:#f6b29d;border-color:#f6b29d}
 .reader-preview{min-height:142px;border-radius:24px;background:#343247;color:#fff8ed;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 12px;margin:18px 0 20px;font-family:'Tanzil Hafs','Amiri Quran',serif;font-size:clamp(28px,7vw,42px);line-height:1.8}
@@ -2278,6 +2278,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   }
 }
 
+
 /* Reference-style Quran audio player: dark RTL transport dock with large emerald play button */
 .quran-floating-player{
   left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;max-width:760px!important;
@@ -2313,3 +2314,36 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  .quran-book-button{font-size:23px}
  .quran-mini-play{width:78px!important;height:78px!important;min-width:78px!important;font-size:40px!important;box-shadow:0 0 0 6px #4ee89b1c,0 0 23px #53eaa266!important}
 }
+
+
+
+/* Keep the reading-options sample card compact at every font-slider size. */
+.reader-options .reader-preview{
+  box-sizing:border-box!important;
+  height:142px!important;
+  min-height:142px!important;
+  max-height:142px!important;
+  padding:10px 12px!important;
+  overflow:hidden!important;
+  flex:none!important;
+  line-height:1.3!important;
+}
+
+
+/* Live verse tracking during Quran recitation */
+.mushaf-page-ayah.is-audio-current{
+  position:relative!important;
+  color:#174d36!important;
+  background:linear-gradient(90deg,rgba(202,166,91,.18),rgba(202,166,91,.34),rgba(202,166,91,.18))!important;
+  border:1px solid rgba(173,133,57,.72)!important;
+  border-radius:12px!important;
+  box-shadow:0 0 0 2px rgba(173,133,57,.12),inset 0 0 14px rgba(202,166,91,.12)!important;
+  padding:2px 5px!important;
+  transition:background .25s ease,border-color .25s ease,box-shadow .25s ease!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-ayah.is-audio-current{color:#f5dca7!important}
+.mushaf-page-ayah.is-audio-current .mushaf-page-verse-number{color:#a77a35!important}
+
+
+
+
