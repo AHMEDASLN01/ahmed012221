@@ -400,6 +400,9 @@ function playMushafPageTurnSound(){
 
 function renderMushafPage(page){
   if(!quranData)return;
+  // The options dialog is portaled to <body>; remove the previous page's
+  // dialog before rendering a new page to prevent duplicate IDs and stale controls.
+  document.querySelectorAll('.reader-options-backdrop').forEach(panel=>panel.remove());
   // Start loading the user-provided page-turn sound as soon as the reader opens.
   getMushafPageTurnAudio();
   selectedPage=Math.max(1,Math.min(604,Number(page)||1));
