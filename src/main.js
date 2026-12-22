@@ -279,17 +279,25 @@ function syncQuranAyahToAudio(){
   const timing=quranAudioTimestamps.find(item=>now>=Number(item.timestamp_from)&&now<Number(item.timestamp_to));
   if(!timing?.verse_key)return;
   const key=String(timing.verse_key);
-  if(key===quranLastTrackedVerse)return;
+  const isNewVerse=key!==quranLastTrackedVerse;
   const [chapter,verse]=key.split(':').map(Number);
   if(chapter!==quranAudioChapter)return;
-  quranLastTrackedVerse=key;
+  if(isNewVerse)quranLastTrackedVerse=key;
   if(!quranPageIndex)buildQuranPageIndex();
   let targetPage=selectedPage;
   for(const [page,ayahs] of quranPageIndex){if(ayahs.some(a=>Number(a.surahNumber)===chapter&&Number(a.numberInSurah)===verse)){targetPage=page;break}}
-  if(targetPage!==selectedPage)renderMushafPage(targetPage);
+  // Follow the recitation only when the verse changes. If the reader browses
+  // another page, don't pull them back on every audio timeupdate.
+  if(targetPage!==selectedPage){
+    if(isNewVerse)renderMushafPage(targetPage);
+    else return;
+  }
   document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));
   const current=document.querySelector(`.mushaf-page-ayah[data-verse-key="${key}"]`);
-  if(current){current.classList.add('is-audio-current');current.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
+  if(current){
+    current.classList.add('is-audio-current');
+    if(isNewVerse)current.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+  }
 }
 function stopAndCloseQuranPlayer(){
   if(quranFloatingAudio){quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
