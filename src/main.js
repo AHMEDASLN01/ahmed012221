@@ -258,6 +258,7 @@ function stopAndCloseQuranPlayer(){
 }
 let quranCurrentReciterId=(()=>{try{return Number(localStorage.getItem('hilal-quran-reciter-id'))||null}catch(error){return null}})();
 let quranCurrentReciterName=(()=>{try{return localStorage.getItem('hilal-quran-reciter-name')||'مشاري العفاسي'}catch(error){return 'مشاري العفاسي'}})();
+let quranPlaybackRate=1.25;
 function ensureQuranFloatingPlayer(){
   if(quranFloatingPlayer?.isConnected)return quranFloatingPlayer;
   quranFloatingPlayer=document.createElement('section');
@@ -265,15 +266,18 @@ function ensureQuranFloatingPlayer(){
   quranFloatingPlayer.className='quran-floating-player';
   quranFloatingPlayer.dir='rtl';
   quranFloatingPlayer.innerHTML=`
-    <div class="quran-player-topline"><span class="quran-player-live-dot"></span><span>تلاوة عذبة</span><span class="quran-player-topline-rule"></span><span class="quran-player-brand">هلال الدين</span></div>
-    <div class="quran-mini-head">
-      <span class="quran-mini-art" aria-hidden="true"><span>۞</span><i>۞</i></span>
-      <div class="quran-floating-meta"><b id="quranFloatingTitle">التلاوة القرآنية</b><small id="quranFloatingReciter">مشاري العفاسي</small></div>
-      <div class="quran-mini-actions">
-        <button type="button" id="quranFloatingReciters" class="quran-mini-icon" aria-label="اختيار قارئ" title="اختيار قارئ">♬</button>
-        <button type="button" id="quranMiniPlay" class="quran-mini-play" aria-label="تشغيل أو إيقاف">Ⅱ</button>
-        <button type="button" id="quranFloatingClose" class="quran-mini-icon quran-mini-close" aria-label="إغلاق المشغّل" title="إغلاق المشغّل">×</button>
-      </div>
+    <div class="quran-player-topline"><span class="quran-player-live-dot"></span><span>مشغل التلاوة</span><span class="quran-player-topline-rule"></span><span class="quran-player-brand">هلال الدين</span></div>
+    <div class="quran-player-title-row">
+      <button type="button" id="quranFloatingClose" class="quran-collapse-button" aria-label="تصغير المشغّل" title="تصغير المشغّل">⌃</button>
+      <div class="quran-floating-meta"><b id="quranFloatingTitle">مشاري العفاسي</b><small id="quranFloatingReciter">التلاوة القرآنية</small></div>
+    </div>
+    <div class="quran-player-controls">
+      <button type="button" id="quranFloatingPrev" class="quran-transport-button" aria-label="السورة السابقة" title="السورة السابقة">◀◀</button>
+      <button type="button" id="quranFloatingNext" class="quran-transport-button" aria-label="السورة التالية" title="السورة التالية">▶▶</button>
+      <button type="button" id="quranSpeedButton" class="quran-speed-button" aria-label="سرعة التشغيل" title="سرعة التشغيل">1.25</button>
+      <button type="button" id="quranStopButton" class="quran-stop-button" aria-label="إيقاف التلاوة" title="إيقاف التلاوة">■</button>
+      <button type="button" id="quranFloatingReciters" class="quran-book-button" aria-label="اختيار القارئ" title="اختيار القارئ">◫</button>
+      <button type="button" id="quranMiniPlay" class="quran-mini-play" aria-label="تشغيل أو إيقاف">▶</button>
     </div>
     <div class="quran-mini-progress">
       <span id="quranMiniCurrent" class="quran-mini-time">0:00</span>
@@ -287,7 +291,7 @@ function ensureQuranFloatingPlayer(){
   const seek=quranFloatingPlayer.querySelector('#quranMiniSeek');
   const clock=value=>{if(!Number.isFinite(value))return '0:00';const mins=Math.floor(value/60);const secs=Math.floor(value%60);return mins+':'+String(secs).padStart(2,'0')};
   playButton.onclick=async()=>{
-    if(quranFloatingAudio.paused){try{await quranFloatingAudio.play()}catch(error){quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='تعذّر التشغيل، حاول مرة أخرى'}}else quranFloatingAudio.pause();
+    if(quranFloatingAudio.paused){try{quranFloatingAudio.playbackRate=quranPlaybackRate;await quranFloatingAudio.play()}catch(error){quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='تعذّر التشغيل، حاول مرة أخرى'}}else quranFloatingAudio.pause();
   };
   quranFloatingAudio.addEventListener('play',()=>{playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
   quranFloatingAudio.addEventListener('pause',()=>{playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل')});
@@ -302,12 +306,17 @@ function ensureQuranFloatingPlayer(){
   });
   quranFloatingAudio.addEventListener('ended',()=>{playButton.textContent='↻';});
   seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
-  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>{quranFloatingAudio.pause();quranFloatingPlayer.remove();quranFloatingPlayer=null;quranFloatingAudio=null};
+  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>{quranFloatingAudio.pause();quranFloatingPlayer.hidden=true};
+  quranFloatingPlayer.querySelector('#quranStopButton').onclick=()=>{quranFloatingAudio.pause();quranFloatingAudio.currentTime=0;playButton.textContent='▶'};
+  quranFloatingPlayer.querySelector('#quranSpeedButton').onclick=event=>{quranPlaybackRate=quranPlaybackRate>=2?1:Math.round((quranPlaybackRate+.25)*100)/100;quranFloatingAudio.playbackRate=quranPlaybackRate;event.currentTarget.textContent=quranPlaybackRate.toFixed(2).replace(/0$/,'');};
+  quranFloatingPlayer.querySelector('#quranFloatingPrev').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);playSurahFromIndex(Math.max(1,chapter-1));};
+  quranFloatingPlayer.querySelector('#quranFloatingNext').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);playSurahFromIndex(Math.min(114,chapter+1));};
   quranFloatingPlayer.querySelector('#quranFloatingReciters').onclick=()=>openQuranReciters();
   return quranFloatingPlayer;
 }
 async function playSurahFromIndex(chapter){
   const player=ensureQuranFloatingPlayer();
+  player.dataset.chapter=String(chapter);
   const title=quranData?.surahs?.[chapter-1]?.name||'السورة';
   const reciters=await getQuranReciters();
   if(!reciters.length)throw new Error('لا توجد قراءات متاحة');
@@ -319,8 +328,8 @@ async function playSurahFromIndex(chapter){
     localStorage.setItem('hilal-quran-reciter-id',String(quranCurrentReciterId));
     localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
   }catch(error){}
-  player.querySelector('#quranFloatingTitle').textContent=title;
-  player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+quranCurrentReciterName;
+  player.querySelector('#quranFloatingTitle').textContent=quranCurrentReciterName;
+  player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+title;
   player.hidden=false;
   try{
     const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}`);
@@ -331,8 +340,9 @@ async function playSurahFromIndex(chapter){
     quranFloatingAudio.pause();
     quranFloatingAudio.src=url;
     quranFloatingAudio.load();
+    quranFloatingAudio.playbackRate=quranPlaybackRate;
     await quranFloatingAudio.play();
-    player.querySelector('#quranFloatingReciter').textContent=quranCurrentReciterName;
+    player.querySelector('#quranFloatingReciter').textContent=title;
   }catch(error){
     player.querySelector('#quranFloatingReciter').textContent='تعذّر التشغيل — اضغط تشغيل من المشغّل أو اختر قارئاً';
     console.error('Surah audio playback failed:',error);
