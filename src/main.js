@@ -432,6 +432,9 @@ function openSurah(number){
 }
 // Keep one audio element alive outside #app so page re-renders never interrupt it.
 let mushafPageTurnAudio=null;
+let quranSpeechRecognition=null;
+let quranMicRunning=false;
+let quranFinalTranscript='';
 function getMushafPageTurnAudio(){
   if(mushafPageTurnAudio)return mushafPageTurnAudio;
   mushafPageTurnAudio=document.createElement('audio');
@@ -589,21 +592,26 @@ function renderMushafPage(page){
   const micStatus=document.getElementById('quranMicStatus');
   const micTranscript=document.getElementById('quranMicTranscript');
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  let quranSpeechRecognition=null;
-  let quranMicRunning=false;
-  let quranFinalTranscript='';
-  const normalizeMicWords=value=>String(value||'').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\\u0621-\\u064A\\s]/g,' ').trim().split(/\\s+/).filter(Boolean);
+    const normalizeMicWords=value=>String(value||'').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\\u0621-\\u064A\\s]/g,' ').trim().split(/\\s+/).filter(Boolean);
   const paintMicTranscript=()=>{
-    if(!micTranscript)return;
-    const expected=normalizeMicWords([...document.querySelectorAll('.mushaf-page-ayah .mushaf-ayah-text')].map(el=>el.textContent).join(' '));
+    const transcriptNode=document.getElementById('quranMicTranscript');
     const spoken=normalizeMicWords(quranFinalTranscript);
+    const ayahNodes=[...document.querySelectorAll('.mushaf-page-ayah .mushaf-ayah-text')];
+    const wordNodes=ayahNodes.flatMap(ayah=>{
+      const raw=ayah.textContent.trim().split(/\\s+/).filter(Boolean);
+      ayah.innerHTML=raw.map(word=>'<span class="quran-recited-word">'+escapeQuranText(word)+'</span>').join(' ');
+      return [...ayah.querySelectorAll('.quran-recited-word')];
+    });
+    const expected=wordNodes.map(node=>normalizeMicWords(node.textContent)[0]||'');
     let cursor=0;
-    micTranscript.innerHTML=spoken.length?spoken.map(word=>{
+    wordNodes.forEach(node=>node.classList.remove('mic-word-good','mic-word-error'));
+    spoken.forEach(word=>{
       let found=-1;
-      for(let i=cursor;i<Math.min(expected.length,cursor+5);i++){if(expected[i]===word){found=i;break}}
-      if(found>=0){cursor=found+1;return '<span class="mic-word-good">'+escapeQuranText(word)+'</span>'}
-      return '<span class="mic-word-error">'+escapeQuranText(word)+'</span>';
-    }).join(' '):'ستظهر كلمات قراءتك هنا';
+      for(let i=cursor;i<Math.min(expected.length,cursor+7);i++){if(expected[i]===word){found=i;break}}
+      if(found>=0){wordNodes[found].classList.add('mic-word-good');cursor=found+1;}
+      else if(wordNodes[cursor])wordNodes[cursor].classList.add('mic-word-error');
+    });
+    if(transcriptNode)transcriptNode.textContent=quranFinalTranscript.trim()||'ستظهر كلمات قراءتك هنا';
   };
   const stopMicReading=()=>{
     quranMicRunning=false;
@@ -620,7 +628,8 @@ function renderMushafPage(page){
     quranSpeechRecognition.interimResults=true;
     quranFinalTranscript='';
     micTranscript.textContent='بانتظار القراءة...';
-    quranSpeechRecognition.onstart=()=>{quranMicRunning=true;micButton.textContent='إيقاف الميكروفون';micStatus.textContent='الميكروفون يعمل — اقرأ الآيات الظاهرة.'};
+    micButton.textContent='بدء المتابعة بالميكروفون';
+    quranSpeechRecognition.onstart=()=>{quranMicRunning=true;document.querySelectorAll('#quranMicToggle').forEach(button=>button.textContent='إيقاف الميكروفون');const status=document.getElementById('quranMicStatus');if(status)status.textContent='الميكروفون يعمل — اقرأ الآيات الظاهرة.'};
     quranSpeechRecognition.onresult=event=>{
       let interim='';
       for(let i=event.resultIndex;i<event.results.length;i++){
@@ -629,10 +638,10 @@ function renderMushafPage(page){
         else interim+=' '+phrase;
       }
       paintMicTranscript();
-      if(interim.trim())micStatus.textContent='أسمع الآن: '+interim.trim();
+      if(interim.trim()){const status=document.getElementById('quranMicStatus');if(status)status.textContent='أسمع الآن: '+interim.trim();}
     };
-    quranSpeechRecognition.onerror=event=>{micStatus.textContent=event.error==='not-allowed'?'لم يتم السماح باستخدام الميكروفون.':'تعذّر التعرف على الصوت: '+event.error};
-    quranSpeechRecognition.onend=()=>{if(quranMicRunning){quranMicRunning=false;micButton.textContent='ابدأ القراءة بالميكروفون';if(micStatus)micStatus.textContent='انتهى الاستماع. اضغط للمتابعة.'}};
+    quranSpeechRecognition.onerror=event=>{const status=document.getElementById('quranMicStatus');if(status)status.textContent=event.error==='not-allowed'?'لم يتم السماح باستخدام الميكروفون.':'تعذّر التعرف على الصوت: '+event.error};
+    quranSpeechRecognition.onend=()=>{if(quranMicRunning){quranMicRunning=false;document.querySelectorAll('#quranMicToggle').forEach(button=>button.textContent='ابدأ القراءة بالميكروفون');const status=document.getElementById('quranMicStatus');if(status)status.textContent='انتهى الاستماع. اضغط للمتابعة.'}};
     try{quranSpeechRecognition.start()}catch(error){micStatus.textContent='تعذّر تشغيل الميكروفون.'}
   });
   const optionsPanel=document.getElementById('readerSettingsPanel');
