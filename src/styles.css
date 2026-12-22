@@ -2277,3 +2277,29 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
     line-height:1.3!important;
   }
 }
+
+
+/* Basmalah follows the reading font slider without changing the reserved page layout. */
+.mushaf-reader .mushaf-page-basmalah{
+  display:block!important;
+  box-sizing:border-box!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:10px auto 18px!important;
+  padding:0!important;
+  font-size:var(--mushaf-reader-size,30px)!important;
+  line-height:58px!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  flex:none!important;
+}
+@media(max-width:600px){
+  .mushaf-reader .mushaf-page-basmalah{
+    height:50px!important;
+    min-height:50px!important;
+    max-height:50px!important;
+    margin:8px auto 14px!important;
+    line-height:50px!important;
+  }
+}
