@@ -1757,7 +1757,7 @@ body.intro-active #app{
 .reader-options{position:relative;width:min(100%,560px);max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;background:#403b61;color:#fff8f2;padding:24px 22px 22px;box-shadow:0 -14px 45px rgba(0,0,0,.3);font-family:'IBM Plex Sans Arabic',sans-serif}
 .reader-options h2{font-size:clamp(25px,6vw,34px);margin:0 0 34px;text-align:right;font-weight:800;color:#fff8f2}
 .reader-options-close{position:absolute;top:22px;left:22px;border:0;background:none;color:#fff;font-size:36px;line-height:1;cursor:pointer}
-.reader-font-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.reader-font-tabs{display:none!important}
 .reader-font-tab{background:transparent;border:0;border-bottom:3px solid rgba(255,255,255,.14);padding:10px 4px 13px;color:#e7e1f0;font-size:clamp(15px,4vw,21px);font-weight:800}
 .reader-font-tab.active{color:#f6b29d;border-color:#f6b29d}
 .reader-preview{min-height:142px;border-radius:24px;background:#343247;color:#fff8ed;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 12px;margin:18px 0 20px;font-family:'Tanzil Hafs','Amiri Quran',serif;font-size:clamp(28px,7vw,42px);line-height:1.8}
