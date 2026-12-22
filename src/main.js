@@ -591,6 +591,7 @@ function renderMushafPage(page){
   const micButton=document.getElementById('quranMicToggle');
   const micStatus=document.getElementById('quranMicStatus');
   const micTranscript=document.getElementById('quranMicTranscript');
+  if(micButton)micButton.textContent=quranMicRunning?'إيقاف الميكروفون':'ابدأ القراءة بالميكروفون';
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
     const normalizeMicWords=value=>String(value||'').replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\\u0621-\\u064A\\s]/g,' ').trim().split(/\\s+/).filter(Boolean);
   const paintMicTranscript=()=>{
@@ -616,8 +617,8 @@ function renderMushafPage(page){
   const stopMicReading=()=>{
     quranMicRunning=false;
     try{quranSpeechRecognition?.stop()}catch(error){}
-    if(micButton)micButton.textContent='ابدأ القراءة بالميكروفون';
-    if(micStatus)micStatus.textContent='تم إيقاف الميكروفون.';
+    document.querySelectorAll('#quranMicToggle').forEach(button=>button.textContent='ابدأ القراءة بالميكروفون');
+    const status=document.getElementById('quranMicStatus');if(status)status.textContent='تم إيقاف الميكروفون.';
   };
   micButton?.addEventListener('click',()=>{
     if(quranMicRunning){stopMicReading();return}
