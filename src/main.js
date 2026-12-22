@@ -41,7 +41,7 @@ function buildQuranPageIndex(){
       const page=Number(ayah.page);
       if(!Number.isFinite(page)||page<1||page>604)continue;
       if(!quranPageIndex.has(page))quranPageIndex.set(page,[]);
-      quranPageIndex.get(page).push({...ayah,displayText:(ayah.numberInSurah===1&&surah.number!==1&&surah.number!==9)?removeLeadingBasmalah(ayah.text):ayah.text,surahNumber:surah.number,surahName:cleanSurahName(surah.name),revelationType:surah.revelationType});
+      quranPageIndex.get(page).push({...ayah,displayText:ayah.text,surahNumber:surah.number,surahName:cleanSurahName(surah.name),revelationType:surah.revelationType});
     }
   }
 }
@@ -444,7 +444,6 @@ function renderMushafPage(page){
         const name=cleanSurahName(a.surahName);
         intro=`<div class="mushaf-page-surah-title"><span>۞</span><b>سُورَةُ ${escapeQuranText(name)}</b><span>۞</span></div>`;
         hasSurahHeading=true;
-        if(a.surahNumber!==1&&a.surahNumber!==9)intro+='<div class="mushaf-page-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
       }
     }
     return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.displayText??a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
