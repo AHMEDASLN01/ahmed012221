@@ -50,10 +50,7 @@ function escapeQuranText(value){
 }
 function cleanSurahName(value){
   const name=String(value??'').trim();
-  const first=name.match(/^(\\S+)(\\s*)/u);
-  if(!first)return name;
-  const prefix=first[1].replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'');
-  return prefix==='سورة'?name.slice(first[0].length).trim():name;
+  return name.replace(/^(?:سورة|سُورَةُ)\s*/u,'').trim();
 }
 function removeLeadingBasmalah(value){
   let text=String(value??'').trimStart();
