@@ -272,6 +272,27 @@ function gridHighlightQuranReciter(id){
 
 let quranFloatingAudio=null;
 let quranFloatingPlayer=null;
+let quranAudioChapter=null;
+let quranAudioTimestamps=[];
+let quranLastTrackedVerse='';
+function syncQuranAyahToAudio(){
+  if(!quranFloatingAudio||!quranAudioChapter||!quranAudioTimestamps.length)return;
+  const now=quranFloatingAudio.currentTime*1000;
+  const timing=quranAudioTimestamps.find(item=>now>=Number(item.timestamp_from)&&now<Number(item.timestamp_to));
+  if(!timing?.verse_key)return;
+  const key=String(timing.verse_key);
+  if(key===quranLastTrackedVerse)return;
+  const [chapter,verse]=key.split(':').map(Number);
+  if(chapter!==quranAudioChapter)return;
+  quranLastTrackedVerse=key;
+  if(!quranPageIndex)buildQuranPageIndex();
+  let targetPage=selectedPage;
+  for(const [page,ayahs] of quranPageIndex){if(ayahs.some(a=>Number(a.surahNumber)===chapter&&Number(a.numberInSurah)===verse)){targetPage=page;break}}
+  if(targetPage!==selectedPage)renderMushafPage(targetPage);
+  document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));
+  const current=document.querySelector(`.mushaf-page-ayah[data-verse-key="${key}"]`);
+  if(current){current.classList.add('is-audio-current');current.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
+}
 function stopAndCloseQuranPlayer(){
   if(quranFloatingAudio){quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
   quranFloatingPlayer?.remove();
@@ -318,13 +339,14 @@ function ensureQuranFloatingPlayer(){
     if(Number.isFinite(quranFloatingAudio.duration)&&quranFloatingAudio.duration>0&&!seek.matches(':active'))seek.value=String(Math.round(quranFloatingAudio.currentTime/quranFloatingAudio.duration*1000));
     const progress=Number(seek.value)/10;
     seek.style.setProperty('--progress',progress+'%');
+    syncQuranAyahToAudio();
   });
   quranFloatingAudio.addEventListener('loadedmetadata',()=>{
     quranFloatingPlayer.querySelector('#quranMiniDuration').textContent=clock(quranFloatingAudio.duration);
   });
   quranFloatingAudio.addEventListener('ended',()=>{playButton.textContent='↻';});
   seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
-  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>{quranFloatingAudio.pause();quranFloatingPlayer.remove();quranFloatingPlayer=null;quranFloatingAudio=null};
+  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>{quranFloatingAudio.pause();quranFloatingPlayer.remove();quranFloatingPlayer=null;quranFloatingAudio=null;quranAudioChapter=null;quranAudioTimestamps=[];quranLastTrackedVerse='';};
   quranFloatingPlayer.querySelector('#quranFloatingReciters').onclick=()=>openQuranReciters();
   return quranFloatingPlayer;
 }
@@ -345,11 +367,15 @@ async function playSurahFromIndex(chapter){
   player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+quranCurrentReciterName;
   player.hidden=false;
   try{
-    const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}`);
+    const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}?segments=true`);
     if(!response.ok)throw new Error('تعذر جلب التلاوة');
     const payload=await response.json();
     const url=payload.audio_file?.audio_url;
     if(!url)throw new Error('ملف الصوت غير متاح');
+    quranAudioChapter=Number(chapter);
+    quranAudioTimestamps=Array.isArray(payload.audio_file?.timestamps)?payload.audio_file.timestamps:[];
+    quranLastTrackedVerse='';
+    document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));
     quranFloatingAudio.pause();
     quranFloatingAudio.src=url;
     quranFloatingAudio.load();
@@ -447,7 +473,7 @@ function renderMushafPage(page){
         if(a.surahNumber!==1&&a.surahNumber!==9)intro+='<div class="mushaf-page-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
       }
     }
-    return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.displayText??a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
+    return intro+`<span class="mushaf-page-ayah" data-verse-key="${a.surahNumber}:${a.numberInSurah}"><span class="mushaf-ayah-text">${escapeQuranText(a.displayText??a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
   }).join(' ');
   app.innerHTML=`
     <main class="mushaf-reader ${selectedPage===1?'mushaf-fatiha-page':'mushaf-standard-page'}" dir="rtl">
