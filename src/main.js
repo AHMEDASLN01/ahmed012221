@@ -41,12 +41,31 @@ function buildQuranPageIndex(){
       const page=Number(ayah.page);
       if(!Number.isFinite(page)||page<1||page>604)continue;
       if(!quranPageIndex.has(page))quranPageIndex.set(page,[]);
-      quranPageIndex.get(page).push({...ayah,surahNumber:surah.number,surahName:surah.name,revelationType:surah.revelationType});
+      quranPageIndex.get(page).push({...ayah,displayText:(ayah.numberInSurah===1&&surah.number!==1&&surah.number!==9)?removeLeadingBasmalah(ayah.text):ayah.text,surahNumber:surah.number,surahName:cleanSurahName(surah.name),revelationType:surah.revelationType});
     }
   }
 }
 function escapeQuranText(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function cleanSurahName(value){
+  const name=String(value??'').trim();
+  const first=name.match(/^(\\S+)(\\s*)/u);
+  if(!first)return name;
+  const prefix=first[1].replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'');
+  return prefix==='سورة'?name.slice(first[0].length).trim():name;
+}
+function removeLeadingBasmalah(value){
+  let text=String(value??'').trimStart();
+  const normalizeWord=word=>word.replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
+  while(true){
+    const words=[...text.matchAll(/\\S+/gu)].slice(0,4);
+    if(words.length<4)break;
+    const normalized=words.map(w=>normalizeWord(w[0]));
+    if(normalized[0]!=='بسم'||normalized[1]!=='الله'||normalized[2]!=='الرحمن'||normalized[3]!=='الرحيم')break;
+    text=text.slice(words[3].index+words[3][0].length).trimStart();
+  }
+  return text;
 }
 function quranNav(){
   return `<nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>`;
@@ -344,9 +363,9 @@ function drawSurahIndex(){
   const term=quranSearch.trim().toLocaleLowerCase('ar');
   const surahs=quranData.surahs.filter(s=>!term||s.name.includes(term)||s.englishName.toLowerCase().includes(term)||String(s.number)===term);
   target.innerHTML=surahs.length?'<div class="surah-grid">'+surahs.map(s=>`
-    <div class="surah-tile" data-surah="${s.number}" role="group" aria-label="سورة ${escapeQuranText(s.name)}">
+    <div class="surah-tile" data-surah="${s.number}" role="group" aria-label="سورة ${escapeQuranText(cleanSurahName(s.name))}">
       <span class="surah-number">${s.number}</span>
-      <span class="surah-details"><b>${escapeQuranText(s.name.replace(/^سُورَةُ\\s*/,''))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${s.numberOfAyahs} آية</small></span>
+      <span class="surah-details"><b>${escapeQuranText(cleanSurahName(s.name))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${s.numberOfAyahs} آية</small></span>
       <button type="button" class="surah-play-button" data-play-surah="${s.number}" aria-label="تشغيل سورة ${escapeQuranText(s.name)}" title="فتح السورة وتشغيل التلاوة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2a1 1 0 0 1 0 1.8l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"/></svg></button>
     </div>`).join('')+'</div>':'<div class="quran-empty">لا توجد سورة بهذا الاسم</div>';
   target.querySelectorAll('[data-surah]').forEach(card=>card.addEventListener('click',event=>{
@@ -419,13 +438,13 @@ function renderMushafPage(page){
     if(a.surahNumber!==lastSurah){
       lastSurah=a.surahNumber;
       if(a.numberInSurah===1){
-        const name=a.surahName.replace(/^سُورَةُ\\s*/,'');
+        const name=cleanSurahName(a.surahName);
         intro=`<div class="mushaf-page-surah-title"><span>۞</span><b>سُورَةُ ${escapeQuranText(name)}</b><span>۞</span></div>`;
         hasSurahHeading=true;
         if(a.surahNumber!==1&&a.surahNumber!==9)intro+='<div class="mushaf-page-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
       }
     }
-    return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
+    return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.displayText??a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
   }).join(' ');
   app.innerHTML=`
     <main class="mushaf-reader ${selectedPage===1?'mushaf-fatiha-page':'mushaf-standard-page'}" dir="rtl">
@@ -441,7 +460,7 @@ function renderMushafPage(page){
         <button class="mushaf-toolbar-button" id="readerSettings" aria-label="إعدادات القراءة" title="إعدادات القراءة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h24M4 16h24M4 24h24M11 5v6M21 13v6M14 21v6" /></svg></button>
         <button class="mushaf-toolbar-button" id="quranBookmark" aria-label="حفظ موضع القراءة" title="حفظ الموضع"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4.5h16v24L16 23l-8 5.5z"/></svg></button>
         <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===604?'disabled':''} aria-label="الصفحة التالية"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg></button>
-        <div class="mushaf-toolbar-title"><h1>سورة ${escapeQuranText(currentSurah.surahName.replace(/^سُورَةُ\\s*/,''))}</h1><p>ج ${juz.toLocaleString('ar-EG')} • ص ${selectedPage.toLocaleString('ar-EG')}</p></div>
+        <div class="mushaf-toolbar-title"><h1>سورة ${escapeQuranText(cleanSurahName(currentSurah.surahName))}</h1><p>ج ${juz.toLocaleString('ar-EG')} • ص ${selectedPage.toLocaleString('ar-EG')}</p></div>
         <button class="mushaf-toolbar-button" id="readerNext" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg></button>
         <button class="mushaf-toolbar-button mushaf-toolbar-back" id="quranIndexBack" aria-label="العودة إلى فهرس السور"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 16h29M22 5l11 11-11 11"/></svg></button>
       </header>
