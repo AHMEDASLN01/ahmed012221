@@ -27,12 +27,24 @@ const navItems = [
 
 
 let quranData = null;
+let quranPageIndex = null;
 let selectedSurah = 1;
 let selectedPage = 2;
 let readerFontSize = (()=>{try{return Math.max(24,Math.min(48,Number(localStorage.getItem('hilal-reader-font-size'))||30))}catch(e){return 30}})();
 let quranSearch = '';
 let quranLoading = false;
 
+function buildQuranPageIndex(){
+  quranPageIndex=new Map();
+  for(const surah of quranData?.surahs||[]){
+    for(const ayah of surah.ayahs||[]){
+      const page=Number(ayah.page);
+      if(!Number.isFinite(page)||page<1||page>604)continue;
+      if(!quranPageIndex.has(page))quranPageIndex.set(page,[]);
+      quranPageIndex.get(page).push({...ayah,surahNumber:surah.number,surahName:surah.name,revelationType:surah.revelationType});
+    }
+  }
+}
 function escapeQuranText(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
@@ -77,7 +89,7 @@ async function loadCompleteQuran(){
     const cached=localStorage.getItem('hilal-quran-tanzil-uthmani-v1');
     if(cached){
       const parsed=JSON.parse(cached);
-      if(parsed?.surahs?.length===114) quranData=parsed;
+      if(parsed?.surahs?.length===114){quranData=parsed;buildQuranPageIndex();}
     }
     if(!quranData){
       const response=await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
@@ -104,6 +116,7 @@ async function loadCompleteQuran(){
         }
       }
       if(importedAyahs!==6236)throw new Error('عدد آيات مصدر Tanzil غير مكتمل');
+      buildQuranPageIndex();
       try{localStorage.setItem('hilal-quran-tanzil-uthmani-v1',JSON.stringify(quranData))}catch(e){}
     }
     drawSurahIndex();
@@ -390,8 +403,8 @@ function renderMushafPage(page){
   // Start loading the user-provided page-turn sound as soon as the reader opens.
   getMushafPageTurnAudio();
   selectedPage=Math.max(1,Math.min(604,Number(page)||1));
-  const allAyahs=quranData.surahs.flatMap(s=>(s.ayahs||[]).map(a=>({...a,surahNumber:s.number,surahName:s.name,revelationType:s.revelationType})));
-  const pageAyahs=allAyahs.filter(a=>Number(a.page)===selectedPage);
+  if(!quranPageIndex)buildQuranPageIndex();
+  const pageAyahs=quranPageIndex.get(selectedPage)||[];
   if(!pageAyahs.length)return;
   selectedSurah=pageAyahs[0].surahNumber;
   const currentSurah=pageAyahs[0];
