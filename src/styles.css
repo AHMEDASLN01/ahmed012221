@@ -2213,7 +2213,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   padding:clamp(145px,20vw,230px) clamp(58px,8vw,92px) 110px!important;
   box-sizing:border-box!important;
   background-color:#39374f!important;
-  background-image:url('/assets/quran/mushaf-frame.svg')!important;
+  background-image:url('/assets/quran/mushaf-hafs-adi-frame.svg')!important;
   background-repeat:no-repeat!important;
   background-position:center top!important;
   background-size:100% 100%!important;
@@ -2232,7 +2232,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .mushaf-page-basmalah,.mushaf-page-verses{position:relative!important;z-index:1!important}
 .mushaf-page-verses{color:#faf8f6!important}
 .mushaf-standard-page .mushaf-page-content{background-color:#39374f!important}
-.mushaf-fatiha-page .mushaf-page-content{background-image:url('/assets/quran/mushaf-frame.svg')!important}
+.mushaf-fatiha-page .mushaf-page-content{background-image:url('/assets/quran/mushaf-hafs-adi-frame.svg')!important}
 @media(max-width:600px){
  .mushaf-page-content{min-height:calc(100svh - 80px)!important;padding:clamp(130px,30vw,185px) 48px 90px!important;background-size:100% 100%!important}
  .mushaf-page-surah-title{width:82%!important;margin-bottom:clamp(75px,19vw,125px)!important;padding:3px 7px!important}
