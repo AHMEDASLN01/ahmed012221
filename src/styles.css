@@ -2305,3 +2305,18 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 }
 .mushaf-reader.reader-dark .mushaf-page-ayah.is-audio-current{color:#f5dca7!important}
 .mushaf-page-ayah.is-audio-current .mushaf-page-verse-number{color:#a77a35!important}
+
+
+/* Microphone-assisted Quran reading comparison */
+.quran-recitation-check{margin:18px 0 10px;padding:18px;border:1px solid rgba(220,183,112,.3);border-radius:20px;background:linear-gradient(145deg,rgba(8,34,31,.9),rgba(21,48,48,.96));color:#f8f3e7}
+.quran-recitation-check-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.quran-recitation-mic{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(220,183,112,.15);font-size:24px}
+.quran-recitation-check-head b,.quran-recitation-check-head small{display:block}
+.quran-recitation-check-head b{font-size:18px;color:#f2d99f}
+.quran-recitation-check-head small{font-size:12px;color:#d3d8ce;margin-top:3px}
+.quran-mic-toggle{width:100%;border:1px solid #e4c47e;border-radius:14px;padding:13px;background:linear-gradient(180deg,#f1d69a,#d8ad61);color:#17251f;font-weight:900;font-size:16px;cursor:pointer}
+.quran-mic-status{margin:10px 0;font-size:13px;color:#e5e7df}
+.quran-mic-transcript{min-height:66px;padding:12px;border-radius:13px;background:#0d2425;border:1px solid rgba(255,255,255,.1);font-size:20px;line-height:2;text-align:right;overflow-wrap:anywhere}
+.quran-mic-transcript .mic-word-good{color:#65e59a;font-weight:800}
+.quran-mic-transcript .mic-word-error{color:#ff7777;font-weight:800;text-decoration:underline;text-decoration-style:wavy;text-underline-offset:4px}
+.quran-mic-note{display:block;margin-top:10px;color:#c6cec5;font-size:11px;line-height:1.7}
