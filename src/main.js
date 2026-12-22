@@ -350,7 +350,7 @@ function ensureQuranFloatingPlayer(){
   quranFloatingPlayer.querySelector('#quranFloatingReciters').onclick=()=>openQuranReciters();
   return quranFloatingPlayer;
 }
-async function playSurahFromIndex(chapter){
+async function playSurahFromIndex(chapter,options={}){
   const player=ensureQuranFloatingPlayer();
   const title=quranData?.surahs?.[chapter-1]?.name||'السورة';
   const reciters=await getQuranReciters();
@@ -379,6 +379,21 @@ async function playSurahFromIndex(chapter){
     quranFloatingAudio.pause();
     quranFloatingAudio.src=url;
     quranFloatingAudio.load();
+    const startVerse=Number(options.startVerse)||1;
+    if(startVerse>1){
+      const startTiming=quranAudioTimestamps.find(item=>String(item.verse_key)===`${chapter}:${startVerse}`);
+      if(startTiming){
+        await new Promise((resolve,reject)=>{
+          if(quranFloatingAudio.readyState>=1){resolve();return;}
+          const onReady=()=>{cleanup();resolve()};
+          const onError=()=>{cleanup();reject(new Error('تعذر تحميل بيانات التلاوة'))};
+          const cleanup=()=>{quranFloatingAudio.removeEventListener('loadedmetadata',onReady);quranFloatingAudio.removeEventListener('error',onError)};
+          quranFloatingAudio.addEventListener('loadedmetadata',onReady,{once:true});
+          quranFloatingAudio.addEventListener('error',onError,{once:true});
+        });
+        quranFloatingAudio.currentTime=Math.max(0,Number(startTiming.timestamp_from)/1000);
+      }
+    }
     await quranFloatingAudio.play();
     player.querySelector('#quranFloatingReciter').textContent=quranCurrentReciterName;
   }catch(error){
@@ -523,7 +538,16 @@ function renderMushafPage(page){
     const nextPage=Math.max(1,Math.min(604,selectedPage+direction));
     if(nextPage===selectedPage)return;
     playMushafPageTurnSound();
+    const nextAyahs=quranPageIndex?.get(nextPage)||[];
+    const firstAyah=nextAyahs[0];
+    const shouldSwitchSurah=!!(quranFloatingAudio&&!quranFloatingAudio.paused&&firstAyah&&Number(firstAyah.surahNumber)!==Number(quranAudioChapter));
     renderMushafPage(nextPage);
+    if(shouldSwitchSurah){
+      playSurahFromIndex(Number(firstAyah.surahNumber),{startVerse:Number(firstAyah.numberInSurah)}).catch(error=>{
+        console.error('Could not switch recitation after page turn:',error);
+        if(quranFloatingPlayer?.isConnected)quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='تعذّر الانتقال لتلاوة السورة الجديدة';
+      });
+    }
   };
   // Preserve the original arrow artwork and its established direction.
   document.getElementById('readerPrev').onclick=()=>turnPage(1);
