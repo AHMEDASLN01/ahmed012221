@@ -2384,3 +2384,24 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  .quran-book-button{font-size:19px!important}
  .quran-mini-play{width:64px!important;height:64px!important;min-width:64px!important;font-size:33px!important}
 }
+
+/* Extra-compact audio dock with a true corner close button */
+.quran-floating-player{max-width:500px!important;padding:5px 8px 5px!important;gap:3px!important;position:fixed!important}
+.quran-player-title-row{min-height:27px!important;padding-left:32px!important}
+.quran-collapse-button{position:absolute!important;top:5px!important;left:7px!important;width:25px!important;height:25px!important;background:#353535!important;color:#ddd!important;font-size:21px!important;z-index:2}
+.quran-floating-meta b{font-size:14px!important}.quran-floating-meta small{font-size:9px!important}
+.quran-player-controls{gap:4px!important}
+.quran-transport-button,.quran-speed-button,.quran-stop-button,.quran-book-button{height:34px!important;min-width:34px!important}
+.quran-transport-button{font-size:11px!important}.quran-speed-button,.quran-stop-button{min-width:46px!important;font-size:13px!important}.quran-book-button{font-size:17px!important}
+.quran-mini-play{width:58px!important;height:58px!important;min-width:58px!important;font-size:29px!important;box-shadow:0 0 0 4px #4ee89b1c,0 0 16px #53eaa266!important}
+.quran-mini-progress{gap:4px!important}.quran-mini-time{font-size:8px!important;min-width:22px!important}
+@media(max-width:650px){
+ .quran-floating-player{left:5px!important;right:5px!important;padding:4px 6px!important}
+ .quran-player-title-row{min-height:24px!important;padding-left:27px!important}
+ .quran-collapse-button{top:4px!important;left:5px!important;width:22px!important;height:22px!important;font-size:18px!important}
+ .quran-floating-meta b{font-size:12px!important}.quran-floating-meta small{font-size:8px!important}
+ .quran-player-controls{gap:3px!important}
+ .quran-transport-button,.quran-speed-button,.quran-stop-button,.quran-book-button{height:29px!important;min-width:29px!important}
+ .quran-speed-button,.quran-stop-button{min-width:39px!important;font-size:11px!important}.quran-book-button{font-size:15px!important}
+ .quran-mini-play{width:48px!important;height:48px!important;min-width:48px!important;font-size:24px!important}
+}

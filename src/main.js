@@ -314,7 +314,7 @@ function ensureQuranFloatingPlayer(){
   quranFloatingPlayer.innerHTML=`
     <div class="quran-player-topline"><span class="quran-player-live-dot"></span><span>مشغل التلاوة</span><span class="quran-player-topline-rule"></span><span class="quran-player-brand">هلال الدين</span></div>
     <div class="quran-player-title-row">
-      <button type="button" id="quranFloatingClose" class="quran-collapse-button" aria-label="تصغير المشغّل" title="تصغير المشغّل">⌃</button>
+      <button type="button" id="quranFloatingClose" class="quran-collapse-button" aria-label="إغلاق مشغل الصوت" title="إغلاق مشغل الصوت">×</button>
       <div class="quran-floating-meta"><b id="quranFloatingTitle">مشاري العفاسي</b><small id="quranFloatingReciter">التلاوة القرآنية</small></div>
     </div>
     <div class="quran-player-controls">
@@ -362,7 +362,7 @@ function ensureQuranFloatingPlayer(){
   });
   quranFloatingAudio.addEventListener('ended',()=>{playButton.textContent='↻';});
   seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
-  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>{quranFloatingAudio.pause();quranFloatingPlayer.hidden=true;quranAudioChapter=null;quranAudioTimestamps=[];quranLastTrackedVerse='';};
+  quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>stopAndCloseQuranPlayer();
   quranFloatingPlayer.querySelector('#quranStopButton').onclick=()=>{quranFloatingAudio.pause();quranFloatingAudio.currentTime=0;playButton.textContent='▶';quranLastTrackedVerse='';};
   quranFloatingPlayer.querySelector('#quranSpeedButton').onclick=event=>{quranPlaybackRate=quranPlaybackRate>=2?1:Math.round((quranPlaybackRate+.25)*100)/100;quranFloatingAudio.playbackRate=quranPlaybackRate;event.currentTarget.textContent=quranPlaybackRate.toFixed(2).replace(/0$/,'');};
   quranFloatingPlayer.querySelector('#quranFloatingPrev').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);playSurahFromIndex(Math.max(1,chapter-1));};
