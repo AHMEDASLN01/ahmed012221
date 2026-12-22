@@ -495,17 +495,42 @@ function renderMushafPage(page){
     toast('تم حفظ موضع القراءة');
   };
   const optionsPanel=document.getElementById('readerSettingsPanel');
-  // Keep the settings sheet outside the filtered/stacked Mushaf element.
-  // A CSS filter on .mushaf-reader creates a containing/stacking context that
-  // can place the fixed sheet underneath other mobile layers and block taps.
+  // Keep the reading sheet at the document root so fixed positioning and
+  // touch input work even when the Mushaf has filters/stacking contexts.
   if(optionsPanel && optionsPanel.parentElement!==document.body)document.body.appendChild(optionsPanel);
-  document.getElementById('readerSettings').onclick=()=>{
+  const openReaderOptions=()=>{
+    if(!optionsPanel)return;
     optionsPanel.hidden=false;
-    optionsPanel.style.display='flex';
-    optionsPanel.style.pointerEvents='auto';
+    optionsPanel.removeAttribute('hidden');
+    optionsPanel.style.setProperty('display','flex','important');
+    optionsPanel.style.setProperty('visibility','visible','important');
+    optionsPanel.style.setProperty('opacity','1','important');
+    optionsPanel.setAttribute('aria-hidden','false');
   };
-  document.getElementById('readerSettingsClose').onclick=()=>{optionsPanel.hidden=true;};
-  optionsPanel.addEventListener('click',event=>{if(event.target===optionsPanel)optionsPanel.hidden=true;});
+  const closeReaderOptions=()=>{
+    if(!optionsPanel)return;
+    optionsPanel.hidden=true;
+    optionsPanel.setAttribute('aria-hidden','true');
+    optionsPanel.style.removeProperty('display');
+    optionsPanel.style.removeProperty('visibility');
+    optionsPanel.style.removeProperty('opacity');
+  };
+  const settingsButton=document.getElementById('readerSettings');
+  settingsButton?.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    openReaderOptions();
+  });
+  document.getElementById('readerSettingsClose')?.addEventListener('click',event=>{
+    event.preventDefault();
+    closeReaderOptions();
+  });
+  optionsPanel?.addEventListener('click',event=>{
+    if(event.target===optionsPanel)closeReaderOptions();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && optionsPanel && !optionsPanel.hidden)closeReaderOptions();
+  });
   const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('hilal-reader-options')||'{}')}catch(e){return {}}})();
   const readerOptions={font:savedOptions.font||'madina',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
   const readerPreview=document.getElementById('readerPreview');
@@ -563,7 +588,7 @@ function renderMushafPage(page){
     try{localStorage.setItem('hilal-reader-options',JSON.stringify(readerOptions));localStorage.setItem('hilal-reader-font-size',String(readerFontSize));}catch(e){}
     applyReaderOptions();
     saveReaderOptions();
-    optionsPanel.hidden=true;
+    closeReaderOptions();
     toast(readerOptions.tajweed?'تم اعتماد الخيارات. ألوان التجويد التفصيلية تحتاج نسخة قرآن ملوّنة بعلامات التجويد.':'تم اعتماد خيارات القراءة');
   };
   window.scrollTo({top:0,behavior:'instant'});
