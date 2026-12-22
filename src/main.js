@@ -301,7 +301,7 @@ function stopAndCloseQuranPlayer(){
 }
 let quranCurrentReciterId=(()=>{try{return Number(localStorage.getItem('hilal-quran-reciter-id'))||null}catch(error){return null}})();
 let quranCurrentReciterName=(()=>{try{return localStorage.getItem('hilal-quran-reciter-name')||'مشاري العفاسي'}catch(error){return 'مشاري العفاسي'}})();
-let quranPlaybackRate=1.25;
+let quranPlaybackRate=1;
 function ensureQuranFloatingPlayer(){
   if(quranFloatingPlayer?.isConnected)return quranFloatingPlayer;
   quranFloatingPlayer=document.createElement('section');
@@ -317,7 +317,7 @@ function ensureQuranFloatingPlayer(){
     <div class="quran-player-controls">
       <button type="button" id="quranFloatingPrev" class="quran-transport-button" aria-label="السورة السابقة" title="السورة السابقة">◀◀</button>
       <button type="button" id="quranFloatingNext" class="quran-transport-button" aria-label="السورة التالية" title="السورة التالية">▶▶</button>
-      <button type="button" id="quranSpeedButton" class="quran-speed-button" aria-label="سرعة التشغيل" title="سرعة التشغيل">1.25</button>
+      <button type="button" id="quranSpeedButton" class="quran-speed-button" aria-label="سرعة التشغيل" title="سرعة التشغيل">1.0</button>
       <button type="button" id="quranStopButton" class="quran-stop-button" aria-label="إيقاف التلاوة" title="إيقاف التلاوة">■</button>
       <button type="button" id="quranFloatingReciters" class="quran-book-button" aria-label="اختيار القارئ" title="اختيار القارئ">◫</button>
       <button type="button" id="quranMiniPlay" class="quran-mini-play" aria-label="تشغيل أو إيقاف">▶</button>
