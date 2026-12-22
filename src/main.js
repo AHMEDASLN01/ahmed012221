@@ -270,6 +270,7 @@ function gridHighlightQuranReciter(id){
 let quranFloatingAudio=null;
 let quranFloatingPlayer=null;
 let quranFloatingScrollHandler=null;
+let quranResumeLifecycleHandler=null;
 let quranAudioChapter=null;
 let quranAudioTimestamps=[];
 let quranLastTrackedVerse='';
@@ -306,7 +307,8 @@ function saveQuranPlaybackPosition(){
 }
 function stopAndCloseQuranPlayer(){
   saveQuranPlaybackPosition();
-  if(quranFloatingAudio){quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
+  if(quranFloatingAudio){saveQuranPlaybackPosition();quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
+  if(quranResumeLifecycleHandler){window.removeEventListener('pagehide',quranResumeLifecycleHandler);document.removeEventListener('visibilitychange',quranResumeLifecycleHandler);quranResumeLifecycleHandler=null;}
   if(quranFloatingScrollHandler)window.removeEventListener('scroll',quranFloatingScrollHandler);
   quranFloatingPlayer?.remove();
   quranFloatingPlayer=null;
@@ -344,6 +346,9 @@ function ensureQuranFloatingPlayer(){
     </div>`;
   document.body.appendChild(quranFloatingPlayer);
   quranFloatingAudio=quranFloatingPlayer.querySelector('audio');
+  quranResumeLifecycleHandler=()=>{if(document.visibilityState==='hidden'||!document.visibilityState)saveQuranPlaybackPosition()};
+  window.addEventListener('pagehide',quranResumeLifecycleHandler);
+  document.addEventListener('visibilitychange',quranResumeLifecycleHandler);
   quranFloatingScrollHandler=()=>{
     if(!quranFloatingPlayer||quranFloatingPlayer.hidden)return;
     const current=window.scrollY||document.documentElement.scrollTop||0;
@@ -366,7 +371,7 @@ function ensureQuranFloatingPlayer(){
     if(Number.isFinite(quranFloatingAudio.duration)&&quranFloatingAudio.duration>0&&!seek.matches(':active'))seek.value=String(Math.round(quranFloatingAudio.currentTime/quranFloatingAudio.duration*1000));
     const progress=Number(seek.value)/10;
     seek.style.setProperty('--progress',progress+'%');
-    if(Math.floor(quranFloatingAudio.currentTime)%3===0)saveQuranPlaybackPosition();
+    saveQuranPlaybackPosition();
     syncQuranAyahToAudio();
   });
   quranFloatingAudio.addEventListener('loadedmetadata',()=>{
