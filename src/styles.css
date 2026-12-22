@@ -2201,3 +2201,10 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  .mushaf-reader.mushaf-fatiha-page .mushaf-page-surah-title{min-height:52px!important;font-size:1.08em!important}
  .mushaf-reader.mushaf-fatiha-page .mushaf-page-verses{font-size:1em!important;line-height:1.95!important}
 }
+
+/* Fix reader font slider: selected size must win over legacy mobile caps. */
+.mushaf-reader .mushaf-page-content,
+.mushaf-reader.mushaf-fatiha-page .mushaf-page-content,
+.mushaf-reader.mushaf-standard-page .mushaf-page-content{
+  font-size:var(--mushaf-reader-size,30px)!important;
+}
