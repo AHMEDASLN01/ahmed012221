@@ -57,12 +57,17 @@ function cleanSurahName(value){
 }
 function removeLeadingBasmalah(value){
   let text=String(value??'').trimStart();
-  const normalizeWord=word=>word.replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/[ٱأإآ]/g,'ا');
-  while(true){
+  const normalizeWord=word=>word
+    .replace(/[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED]/g,'')
+    .replace(/[ٱأإآ]/g,'ا')
+    .replace(/[ۖ-۩]/g,'')
+    .trim();
+  const basmalah=['بسم','الله','الرحمن','الرحيم'];
+  while(text){
     const words=[...text.matchAll(/\\S+/gu)].slice(0,4);
     if(words.length<4)break;
     const normalized=words.map(w=>normalizeWord(w[0]));
-    if(normalized[0]!=='بسم'||normalized[1]!=='الله'||normalized[2]!=='الرحمن'||normalized[3]!=='الرحيم')break;
+    if(!basmalah.every((word,index)=>normalized[index]===word))break;
     text=text.slice(words[3].index+words[3][0].length).trimStart();
   }
   return text;
@@ -473,10 +478,6 @@ function renderMushafPage(page){
         <section class="reader-options" role="dialog" aria-modal="true" aria-labelledby="readerOptionsTitle" dir="rtl">
           <button class="reader-options-close" id="readerSettingsClose" aria-label="إغلاق">×</button>
           <h2 id="readerOptionsTitle">خيارات القراءة</h2>
-          <div class="reader-font-tabs">
-            <button type="button" class="reader-font-tab active" data-font="madina">مصحف المدينة</button>
-            <button type="button" class="reader-font-tab" data-font="dynamic">الخط الديناميكي</button>
-          </div>
           <div class="reader-preview" id="readerPreview">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br><span>الرَّحْمَٰنِ</span></div>
           <div id="readerFontControls">
           <div class="reader-option-row"><span>تجويد</span><button class="reader-switch is-on" data-setting="tajweed" aria-pressed="true"></button></div>
@@ -567,16 +568,16 @@ function renderMushafPage(page){
     if(event.key==='Escape' && optionsPanel && !optionsPanel.hidden)closeReaderOptions();
   });
   const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('hilal-reader-options')||'{}')}catch(e){return {}}})();
-  const readerOptions={font:savedOptions.font||'madina',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
+  const readerOptions={font:'dynamic',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
   const readerPreview=document.getElementById('readerPreview');
-  const fontTabs=[...optionsPanel.querySelectorAll('[data-font]')];
+  const fontTabs=[];
   const setReaderTab=()=>{
     fontTabs.forEach(item=>item.classList.toggle('active',item.dataset.font===readerOptions.font));
     readerPreview.hidden=false;
     document.getElementById('readerFontControls').hidden=false;
     document.getElementById('readerOptionsApply').hidden=false;
   };
-  fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';};});
+  fontTabs.forEach(btn=>{btn.onclick=()=>{readerOptions.font=btn.dataset.font;setReaderTab('font');if(readerPreview)readerPreview.style.fontFamily='Amiri,serif';};});
   const reader=document.querySelector('.mushaf-reader');
   const applyReaderOptions=()=>{
     reader?.classList.toggle('reader-paper-light',readerOptions.lightPaper);
