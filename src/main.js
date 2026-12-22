@@ -412,7 +412,7 @@ function renderMushafPage(page){
     return intro+`<span class="mushaf-page-ayah"><span class="mushaf-ayah-text">${escapeQuranText(a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
   }).join(' ');
   app.innerHTML=`
-    <main class="mushaf-reader ${selectedPage===1?'mushaf-fatiha-page':'mushaf-standard-page'}" dir="rtl">
+    <main class="mushaf-reader" dir="rtl">
       <header class="mushaf-reader-toolbar">
         <div class="mushaf-leaf-decor" aria-hidden="true">
           <span class="mushaf-branch mushaf-branch-left"></span>
