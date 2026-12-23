@@ -3630,3 +3630,56 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 @media(prefers-reduced-motion:reduce){
   .prayer-falling-leaves .falling-leaf{animation:none!important;opacity:.55;top:45%}
 }
+
+
+/* Midnight navy + soft gold botanical corners for the prayer screen. */
+.prayer-screen{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(197,160,96,.13),transparent 30%),
+    radial-gradient(ellipse at 96% 28%,rgba(55,104,137,.18),transparent 34%),
+    linear-gradient(180deg,#101d2b 0%,#14283b 48%,#0d1a28 100%)!important;
+  color:#fff8e9!important;
+}
+.prayer-screen::before,
+.prayer-screen::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:190px;
+  height:205px;
+  pointer-events:none;
+  opacity:.30;
+  background-repeat:no-repeat;
+  background-size:contain;
+}
+.prayer-screen::before{
+  top:0;
+  left:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 205'%3E%3Cg fill='none' stroke='%23d9bd82' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M-8 8C38 22 20 75 66 91S105 139 132 194'/%3E%3Cpath d='M22 34Q48 17 56 45Q38 58 22 34ZM39 68Q67 52 75 81Q55 94 39 68ZM67 98Q96 81 102 110Q81 124 67 98ZM93 137Q119 119 128 148Q109 164 93 137ZM16 20Q7 48 35 53Q47 32 16 20ZM48 83Q30 108 59 120Q76 99 48 83ZM83 119Q70 148 99 158Q116 137 83 119Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.prayer-screen::after{
+  right:0;
+  bottom:35px;
+  transform:scaleX(-1) rotate(8deg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 205'%3E%3Cg fill='none' stroke='%23d9bd82' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M-8 8C38 22 20 75 66 91S105 139 132 194'/%3E%3Cpath d='M22 34Q48 17 56 45Q38 58 22 34ZM39 68Q67 52 75 81Q55 94 39 68ZM67 98Q96 81 102 110Q81 124 67 98ZM93 137Q119 119 128 148Q109 164 93 137ZM16 20Q7 48 35 53Q47 32 16 20ZM48 83Q30 108 59 120Q76 99 48 83ZM83 119Q70 148 99 158Q116 137 83 119Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.prayer-screen>*{position:relative;z-index:1}
+.prayer-screen .prayer-header-icon,
+.prayer-screen .prayer-log-heading button{
+  background:linear-gradient(145deg,#263d52,#172a3d)!important;
+  color:#f0d39b!important;
+  border:1px solid rgba(225,193,132,.32)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.10),0 7px 18px rgba(0,0,0,.18)!important;
+}
+.prayer-screen .prayer-heading p,
+.prayer-screen .prayer-location,
+.prayer-screen .prayer-extra-times b{color:#e6cf9e!important}
+.prayer-screen .prayer-extra-times{
+  background:linear-gradient(145deg,rgba(37,65,87,.92),rgba(17,36,54,.96))!important;
+  border:1px solid rgba(218,190,135,.28)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.08)!important;
+}
+@media(max-width:650px){
+  .prayer-screen::before,.prayer-screen::after{width:132px;height:150px;opacity:.25}
+  .prayer-screen::after{bottom:95px}
+}
