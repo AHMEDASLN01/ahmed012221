@@ -183,22 +183,27 @@ const quranReciterPhotoCache=new Map();
 async function findQuranReciterPhoto(reciter){
   const key=String(reciter.id);
   if(quranReciterPhotoCache.has(key))return quranReciterPhotoCache.get(key);
-  const name=reciter.name||reciter.translated_name?.name||'';
+  const names=[reciter.name,reciter.translated_name?.name].filter(Boolean);
   const task=(async()=>{
-    try{
-      const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:bitmap ${name} reciter`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url',iiurlwidth:'180',format:'json',origin:'*'});
-      const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
-      if(!response.ok)return '';
-      const data=await response.json();
-      const pages=Object.values(data.query?.pages||{});
-      const tokens=normalizeReciterName(name).match(/[a-z]{3,}/g)||[];
-      const ranked=pages.map(page=>{
-        const title=normalizeReciterName(page.title||'');
-        const score=tokens.reduce((sum,token)=>sum+(title.includes(token)?(token.length>4?3:1):0),0);
-        return {page,score};
-      }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
-      return ranked[0]?.page?.imageinfo?.[0]?.thumburl||'';
-    }catch(error){return ''}
+    const clean=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
+    const tokens=[...new Set(names.flatMap(name=>clean(name).split(/\\s+/).filter(token=>token.length>2)))];
+    for(const name of names){
+      try{
+        const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:name,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url',iiurlwidth:'240',format:'json',origin:'*'});
+        const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
+        if(!response.ok)continue;
+        const data=await response.json();
+        const pages=Object.values(data.query?.pages||{});
+        const ranked=pages.map(page=>{
+          const title=clean(page.title||'');
+          const score=tokens.reduce((sum,token)=>sum+(title.includes(token)?(token.length>5?3:1):0),0);
+          return {page,score};
+        }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+        const url=ranked[0]?.page?.imageinfo?.[0]?.thumburl||'';
+        if(url)return url;
+      }catch(error){}
+    }
+    return '';
   })();
   quranReciterPhotoCache.set(key,task);
   return task;
