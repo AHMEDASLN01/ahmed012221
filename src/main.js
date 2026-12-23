@@ -154,7 +154,7 @@ const preferredQuranReciters=[
   'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi',
   // Calm, measured voices.
   'Hani Ar-Rifai','Abdullah Basfar','Idris Abkar','Abu Bakr Al-Shatri','Muhammad Ayyub',
-  'Mansour Al-Salmi','Islam Sobhi'
+  'Islam Sobhi'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
@@ -203,8 +203,6 @@ async function getQuranReciters(){
     const rank=reciter=>{
       const name=normalizeReciterName(reciter.name);
       const server=normalizeReciterName(reciter.audioServer);
-      // MP3Quran spells Mansour's name as "Al-Salemi" in some API responses.
-      if(name.includes('mansour')||name.includes('mansor')||server.includes('mansor'))return -2;
       if(name.includes('islamsobhi')||name.includes('islamsobhy'))return -1;
       const index=preferredQuranReciters.findIndex(n=>name.includes(normalizeReciterName(n)));
       return index<0?999:index;
