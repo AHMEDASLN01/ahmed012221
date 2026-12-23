@@ -574,6 +574,7 @@ function renderMushafPage(page){
           <div class="reader-option-row"><span>ورق فاتح</span><button class="reader-switch" data-setting="lightPaper" aria-pressed="false"></button></div>
           <div class="reader-option-row"><span>حبر ملوّن</span><button class="reader-switch" data-setting="coloredInk" aria-pressed="false"></button></div>
           <div class="reader-option-row"><span>الحفظ بالتدرّج</span><button class="reader-switch" data-setting="gradualMemorization" aria-pressed="false"></button></div>
+          <div class="reader-option-row"><span>التفسير</span><button class="reader-switch" data-setting="tafsir" aria-pressed="false"></button></div>
           <label class="reader-range-row"><span>الخط</span><input id="readerFontRange" type="range" min="24" max="48" value="${readerFontSize}"><b id="readerFontValue">${readerFontSize}</b></label>
           <label class="reader-range-row"><span>السطوع</span><input id="readerBrightnessRange" type="range" min="35" max="100" value="100"></label>
           </div>
@@ -667,7 +668,7 @@ function renderMushafPage(page){
     if(event.key==='Escape' && optionsPanel && !optionsPanel.hidden)closeReaderOptions();
   });
   const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('hilal-reader-options')||'{}')}catch(e){return {}}})();
-  const readerOptions={font:'dynamic',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,brightness:Number(savedOptions.brightness)||100};
+  const readerOptions={font:'dynamic',tajweed:savedOptions.tajweed!==false,lightPaper:!!savedOptions.lightPaper,coloredInk:!!savedOptions.coloredInk,gradualMemorization:!!savedOptions.gradualMemorization,tafsir:!!savedOptions.tafsir,brightness:Number(savedOptions.brightness)||100};
   const readerPreview=document.getElementById('readerPreview');
   const fontTabs=[];
   const setReaderTab=()=>{
@@ -698,9 +699,33 @@ function renderMushafPage(page){
     };
   });
   // In gradual memorization mode, tap an ayah to reveal or conceal its text.
-  document.querySelector('.mushaf-page-verses')?.addEventListener('click',event=>{
+  document.querySelector('.mushaf-page-verses')?.addEventListener('click',async event=>{
     const ayah=event.target.closest('.mushaf-page-ayah');
-    if(ayah&&readerOptions.gradualMemorization)ayah.classList.toggle('is-revealed');
+    if(!ayah)return;
+    if(readerOptions.gradualMemorization){ayah.classList.toggle('is-revealed');return;}
+    if(!readerOptions.tafsir)return;
+    const verseKey=ayah.dataset.verseKey;
+    if(!verseKey)return;
+    document.getElementById('quranTafsirDialog')?.remove();
+    const dialog=document.createElement('section');
+    dialog.id='quranTafsirDialog';
+    dialog.dir='rtl';
+    dialog.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:18px;';
+    dialog.innerHTML='<article style="width:min(560px,100%);max-height:78vh;overflow:auto;background:#fbf5e8;color:#242018;border:1px solid #b99a55;border-radius:18px;padding:22px;box-shadow:0 18px 60px #0008"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 style="margin:0;color:#82652b">تفسير الآية — التفسير الميسّر</h3><button type="button" id="quranTafsirClose" aria-label="إغلاق" style="font-size:26px;border:0;background:transparent;color:inherit;cursor:pointer">×</button></header><p id="quranTafsirText" style="line-height:2;margin:18px 0 0">جارٍ تحميل التفسير...</p></article>';
+    document.body.appendChild(dialog);
+    const close=()=>dialog.remove();
+    dialog.querySelector('#quranTafsirClose').onclick=close;
+    dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
+    try{
+      const response=await fetch('https://api.quran.com/api/v4/tafsirs/169/by_ayah/'+encodeURIComponent(verseKey)+'?language=ar');
+      if(!response.ok)throw new Error('Tafsir unavailable');
+      const data=await response.json();
+      const raw=data.tafsir?.text||data.tafsir?.resource_name||'';\n      const target=dialog.querySelector('#quranTafsirText');\n      if(target)target.innerHTML=raw?raw.replace(/<\\/?(?:script|style)[^>]*>/gi,''):'لم يتوفر نص التفسير لهذه الآية.';
+    }catch(error){
+      const target=dialog.querySelector('#quranTafsirText');
+      if(target)target.textContent='تعذّر تحميل التفسير حالياً. تحقق من اتصال الإنترنت وحاول مرة أخرى.';
+      console.error('Tafsir loading failed:',error);
+    }
   });
   applyReaderOptions();
   const fontRange=document.getElementById('readerFontRange'),fontValue=document.getElementById('readerFontValue'),brightnessRange=document.getElementById('readerBrightnessRange');
