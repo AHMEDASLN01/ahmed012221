@@ -1111,6 +1111,16 @@ function renderPrayer(){
   bind();
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
+const prayerReminderTimers = window.__hilalPrayerTimers || (window.__hilalPrayerTimers = {});
+function schedulePrayerReminder(name){
+  if(prayerReminderTimers[name])clearTimeout(prayerReminderTimers[name]);
+  if(localStorage.getItem('hilal-prayer-reminder-'+name)!=='1'||!('Notification' in window)||Notification.permission!=='granted')return;
+  const prayer=prayers.find(p=>p.name===name);if(!prayer)return;
+  const index=prayers.indexOf(prayer),parts=prayer.time.split(':').map(Number);
+  let hour=parts[0]%12;if(index>=2)hour+=12;
+  const now=new Date(),target=new Date();target.setHours(hour,parts[1],0,0);if(target<=now)target.setDate(target.getDate()+1);
+  prayerReminderTimers[name]=setTimeout(()=>{new Notification('حان وقت صلاة '+name,{body:'مواقيت الصلاة - هلال الدين'});schedulePrayerReminder(name)},target-now);
+}
 function bind(){
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab!=='quran')stopAndCloseQuranPlayer();if(activeTab==='quran')renderQuran();else render()});
   document.querySelectorAll('[data-reminder]').forEach(btn=>btn.onclick=async()=>{
@@ -1118,7 +1128,7 @@ function bind(){
     if(enabled && 'Notification' in window && Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
     if(enabled && 'Notification' in window && Notification.permission==='denied'){toast('فعّل إشعارات الموقع من إعدادات المتصفح أولاً');return}
     localStorage.setItem(key,enabled?'1':'0');btn.setAttribute('aria-pressed',String(enabled));btn.classList.toggle('is-active',enabled);
-    toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
+    if(enabled)schedulePrayerReminder(name);else if(prayerReminderTimers[name]){clearTimeout(prayerReminderTimers[name]);delete prayerReminderTimers[name]}\n    toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
   });
   document.querySelectorAll('[data-lock]').forEach(btn=>btn.onclick=()=>{
     const name=btn.dataset.lock,key='hilal-prayer-lock-'+name,locked=btn.getAttribute('aria-pressed')!=='true';
@@ -1126,7 +1136,7 @@ function bind(){
     btn.innerHTML=locked?'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>';
     btn.setAttribute('aria-label',(locked?'قفل ':'فتح ')+name);toast(locked?'تم قفل بطاقة '+name:'تم فتح بطاقة '+name);
   });
-  document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on)});
+  document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='calendar'){toast('سجل الصلاة قيد التجهيز')}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
