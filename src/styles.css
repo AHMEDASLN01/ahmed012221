@@ -4042,3 +4042,20 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   border-color:rgba(218,193,125,.72)!important;
   background:linear-gradient(145deg,rgba(119,143,77,.28),rgba(0,0,0,.20))!important;
 }
+
+
+/* Split prayer cards evenly between the app's deep navy and forest green. */
+.prayer-screen .prayer-time-row{
+  background-image:
+    linear-gradient(110deg,#142b43 0%,#142b43 49.5%,#103522 50.5%,#103522 100%)!important;
+  background-color:#142b43!important;
+  border:1px solid rgba(174,197,145,.38)!important;
+  box-shadow:0 16px 30px rgba(0,0,0,.46),inset 0 1px 0 rgba(226,241,218,.10)!important;
+}
+.prayer-screen .prayer-time-row.current{
+  background-image:
+    linear-gradient(110deg,#1a3854 0%,#1a3854 49.5%,#174a30 50.5%,#174a30 100%)!important;
+  background-color:#1a3854!important;
+  border-color:rgba(218,193,125,.72)!important;
+  box-shadow:0 18px 34px rgba(0,0,0,.50),0 0 0 1px rgba(184,166,111,.16),inset 0 1px 0 rgba(239,245,221,.14)!important;
+}
