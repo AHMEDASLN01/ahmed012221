@@ -180,38 +180,40 @@ async function getQuranReciters(){
   return quranRecitersCache;
 }
 const quranReciterPhotoCache=new Map();
+// Fixed, verified Wikimedia Commons portraits. Use file-path redirects instead
+// of runtime search APIs so every supported reciter loads the same known image.
+const quranReciterPortraitFiles=[
+  {keys:['abdulbaset','abdul basit','abdulbasit'],file:'Abdul Basit Abd us-Samad in South Africa in 1966 (3) (cropped).jpg'},
+  {keys:['sudais','sudays','abdur rahman as sudais'],file:'Abdul-Rahman Al-Sudais (Cropped, 2011).jpg'},
+  {keys:['ajmy','ajmi','ajamy'],file:'Ahmad bin Ali Al-Ajmi.png'},
+  {keys:['bandar baleela','bandar balila'],file:'Bandar Baleela.jpg'},
+  {keys:['maher','muaiqly','mueaqly','muayqil'],file:'Maher Al Mueaqly.png'},
+  {keys:['husary','husari','husseri'],file:'Hussary.jpg'},
+  {keys:['mishari','mishary','afasy','alafasy'],file:'Мишари Рашид.jpg'},
+  {keys:['minshawi','minshawy','menshawy'],file:'Elminshwey.jpg'},
+  {keys:['jibreel','jebril','jibril'],file:'Qari Muhammad Jebril, Ramadan 2019.png'},
+  {keys:['nasser','qatami','qattami'],file:'صورة شخصية الشيخ ناصر القطامي.jpg'},
+  {keys:['saad al ghamdi','al ghamdi','ghamdi'],file:'Saad al Ghamdi.jpg'},
+  {keys:['shuraim','shuraym'],file:'Saud Shuraim doing the Khutbah.png'},
+  {keys:['yasser','dossari','dosari','dussary'],file:'Yasser Al-Dosari (cropped).jpg'}
+];
+function normalizePortraitKey(value){
+  return String(value||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
+}
 async function findQuranReciterPhoto(reciter){
   const key=String(reciter.id);
   if(quranReciterPhotoCache.has(key))return quranReciterPhotoCache.get(key);
-  const name=String(reciter.name||reciter.translated_name?.name||'').trim();
-  const task=(async()=>{
-    try{
-      // Search Commons using the English reciter name. Keep the Unicode
-      // normalization regex literal (single escapes) so Arabic/Latin names work.
-      const params=new URLSearchParams({
-        action:'query',generator:'search',gsrsearch:'"' + name + '" reciter',
-        gsrnamespace:'6',gsrlimit:'20',prop:'imageinfo',
-        iiprop:'url',iiurlwidth:'240',format:'json',origin:'*'
-      });
-      const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
-      if(!response.ok)return '';
-      const data=await response.json();
-      const pages=Object.values(data.query?.pages||{});
-      const normalize=value=>String(value||'').toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-        .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-      const tokens=normalize(name).split(/\s+/).filter(token=>token.length>2);
-      const ranked=pages.map(page=>{
-        const title=normalize(page.title||'');
-        const score=tokens.reduce((sum,token)=>sum+(title.includes(token)?(token.length>5?3:1):0),0);
-        return {page,score};
-      }).filter(item=>item.score>0)
-        .sort((a,b)=>b.score-a.score);
-      return ranked[0]?.page?.imageinfo?.[0]?.thumburl||'';
-    }catch(error){return ''}
-  })();
-  quranReciterPhotoCache.set(key,task);
-  return task;
+  const name=normalizePortraitKey((reciter.name||'')+' '+(reciter.translated_name?.name||''));
+  const match=quranReciterPortraitFiles.find(item=>
+    item.keys.some(token=>name.includes(normalizePortraitKey(token)))
+  );
+  const url=match
+    ?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(match.file)+'?width=240'
+    :'';
+  quranReciterPhotoCache.set(key,Promise.resolve(url));
+  return url;
 }
 async function loadQuranReciterPhotos(reciters,grid){
   await Promise.all(reciters.map(async reciter=>{
