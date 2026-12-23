@@ -178,7 +178,7 @@ async function getQuranReciters(){
       name:person.name,
       translated_name:{name:person.name},
       source:'mp3quran',
-      audioServer:String(edition.server).replace(/\\/+$/,'')+'/',
+      audioServer:String(edition.server).replace(/[/]+$/,'')+'/',
       editionName:edition.name||'رواية حفص',
       surahList:String(edition.surah_list||'')
     });
@@ -230,9 +230,23 @@ async function findQuranReciterPhoto(reciter){
   const match=quranReciterPortraitFiles.find(item=>
     item.keys.some(token=>name.includes(normalizePortraitKey(token)))
   );
-  const url=match
+  let url=match
     ?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(match.file)+'?width=240'
     :'';
+  // For newly added reciters, ask Commons for a portrait matching the full name.
+  if(!url && reciter.name){
+    try{
+      const query='"'+String(reciter.name).replace(/["']/g,' ')+'" reciter';
+      const response=await fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=240&format=json&origin=*');
+      if(response.ok){
+        const payload=await response.json();
+        const pages=Object.values(payload.query?.pages||{});
+        const normalizedName=normalizePortraitKey(reciter.name).replace(/ /g,'');
+        const page=pages.find(item=>normalizePortraitKey(item.title||'').replace(/ /g,'').includes(normalizedName.split(' ').slice(-1)[0]));
+        url=page?.imageinfo?.[0]?.thumburl||'';
+      }
+    }catch(error){console.warn('Could not find a portrait for',reciter.name,error)}
+  }
   quranReciterPhotoCache.set(key,Promise.resolve(url));
   return url;
 }
