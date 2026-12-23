@@ -151,7 +151,9 @@ const preferredQuranReciters=[
   'Mishary','Abdul Basit','Sudais','Shuraim','Maher','Ahmed Al-Ajmi','Bandar Baleela',
   'Husary','Minshawi','Muhammad Jibreel','Nasser Al-Qatami','Saad Al-Ghamdi',
   'Yasser Al-Dossari','Ali Jaber','Abdul Bari Ath-Thubaity','Abdullah Al-Matrood',
-  'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi'
+  'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi',
+  // Five additional gentle, unhurried recitations.
+  'Hani Ar-Rifai','Salah Bukhatir','Khalid Al-Jalil','Fares Abbad','Tawfeeq As-Sayegh'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
@@ -189,8 +191,8 @@ async function getQuranReciters(){
     const bi=preferredQuranReciters.findIndex(n=>bn.includes(normalizeReciterName(n)));
     return (ai<0?999:ai)-(bi<0?999:bi);
   });
-  quranRecitersCache=unique.slice(0,20);
-  if(quranRecitersCache.length!==20)throw new Error('لم يتوفر 20 قارئاً مختلفاً حالياً');
+  quranRecitersCache=unique.slice(0,25);
+  if(quranRecitersCache.length!==25)throw new Error('لم يتوفر 25 قارئاً مختلفاً حالياً');
   return quranRecitersCache;
 }
 const quranReciterPhotoCache=new Map();
@@ -336,7 +338,7 @@ async function openQuranReciters(){
     const reciters=await getQuranReciters();
     if(!modal.isConnected)return;
     if(!reciters.length)throw new Error('لا توجد أسماء متاحة حالياً');
-    status.textContent='أشهر ٢٠ قارئاً';
+    status.textContent='٢٥ قارئاً • تلاوات هادئة ومتنوعة';
     grid.innerHTML=reciters.map((r,i)=>{
       const label=r.translated_name?.name||r.name||'قارئ';
       const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
