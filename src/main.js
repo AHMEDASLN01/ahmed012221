@@ -1194,19 +1194,103 @@ function openPrayerLocationPicker(){
       hint.textContent='تعذر تحميل ملف البلدان. حدّث الصفحة وحاول مرة أخرى.';
     }
   };
-  let searchTimer,activeController=null,lastResults=[];
+  let searchTimer,activeController=null,lastResults=[],allCitiesByCountry={};
   const normalizeCityName=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f\\u064B-\\u065F\\u0670\\u0640]/g,'').toLocaleLowerCase().trim();
   const escapeCityHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const attachCitySelection=(items,record)=>{
+    resultsBox.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=async()=>{
+      const item=items[Number(btn.dataset.result)],a=item.address||{};
+      const location={countryName:record.arabic,countryCode:record.code,province:a.state||a.province||a.region||a.county||'',city:item._cityName,lat:Number(item.lat),lon:Number(item.lon)};
+      btn.classList.add('selected');btn.querySelector('span').textContent='✓ '+item._cityName;
+      await applyPrayerLocation(location);close();
+    });
+  };
+  const renderCityResults=(items,record)=>{
+    lastResults=items;
+    if(!items.length){
+      resultsBox.innerHTML='<div class="city-empty-state">لا توجد مدن مطابقة لهذا البحث.</div>';
+      count.textContent='0 نتيجة';return;
+    }
+    const groups=new Map();
+    items.forEach(item=>{
+      const letter=Array.from(item._cityName.trim())[0]?.toLocaleUpperCase('ar')||'#';
+      if(!groups.has(letter))groups.set(letter,[]);
+      groups.get(letter).push(item);
+    });
+    const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar'));
+    resultsBox.innerHTML=sorted.map(([letter,rows])=>'<section class="city-letter-group" data-city-letter="'+escapeCityHtml(letter)+'"><h4>'+escapeCityHtml(letter)+'</h4>'+rows.map(item=>'<button type="button" class="city-result-row" data-result="'+items.indexOf(item)+'"><span>'+escapeCityHtml(item._cityName)+'</span><small>'+escapeCityHtml([item.address?.state||item.address?.province||item.address?.county,item.address?.country||record.arabic].filter(Boolean).join('، '))+'</small></button>').join('')+'</section>').join('');
+    count.textContent=items.length.toLocaleString('ar')+' مدينة';
+    alphabet.innerHTML=sorted.map(([letter])=>'<button type="button" data-letter="'+escapeCityHtml(letter)+'">'+escapeCityHtml(letter)+'</button>').join('');
+    alphabet.querySelectorAll('[data-letter]').forEach(btn=>btn.onclick=()=>{
+      const group=[...resultsBox.querySelectorAll('[data-city-letter]')].find(el=>el.dataset.cityLetter===btn.dataset.letter);
+      group?.scrollIntoView({behavior:'smooth',block:'start'});
+      alphabet.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
+    });
+    attachCitySelection(items,record);
+  };
+  const loadAllCities=async()=>{
+    const record=countryRecord();
+    if(!record)return;
+    if(activeController)activeController.abort();
+    activeController=new AbortController();
+    const signal=activeController.signal;
+    if(allCitiesByCountry[record.code]){
+      const cached=allCitiesByCountry[record.code];
+      renderCityResults(cached,record);
+      hint.textContent='تظهر المدن والبلدات المسجلة لهذا البلد، ويمكنك تضييق القائمة بالبحث.';
+      return;
+    }
+    resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل قائمة مدن البلد بالكامل…</div>';
+    count.textContent='جارٍ التحميل';
+    const query='[out:json][timeout:90];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(node(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];way(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];relation(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];);out center tags;';
+    const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+    let payload=null,lastError=null;
+    for(const endpoint of endpoints){
+      try{
+        const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal});
+        if(!response.ok)throw new Error('Overpass '+response.status);
+        payload=await response.json();break;
+      }catch(error){if(error.name==='AbortError')return;lastError=error}
+    }
+    if(signal.aborted)return;
+    if(!payload?.elements){
+      resultsBox.innerHTML='<div class="city-empty-state">تعذر تحميل قائمة المدن الآن. يمكنك البحث عن أي مدينة بالاسم.</div>';
+      count.textContent='';hint.textContent='مصدر المدن مشغول حالياً؛ جرّب البحث أو أعد المحاولة بعد قليل.';return;
+    }
+    const unique=new Map();
+    for(const element of payload.elements){
+      const tags=element.tags||{},name=tags['name:ar']||tags.name||tags['name:en']||'';
+      const center=element.center||element;
+      const lat=Number(center.lat),lon=Number(center.lon);
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+      const key=normalizeCityName(name);
+      if(!unique.has(key)){
+        unique.set(key,{_cityName:name,lat,lon,address:{state:tags['addr:state']||tags['is_in:state']||'',country:record.arabic,country_code:record.code.toLowerCase()}});
+      }
+    }
+    const cities=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
+    allCitiesByCountry[record.code]=cities;
+    renderCityResults(cities,record);
+    hint.textContent=cities.length
+      ?'تم تحميل '+cities.length.toLocaleString('ar')+' من أسماء المدن والبلدات المسجلة على الخريطة. ابحث لتصفية القائمة.'
+      :'لم تتوفر بيانات مدن لهذا البلد في مصدر الخرائط.';
+  };
   const searchCities=async()=>{
     const term=search.value.trim(),record=countryRecord();
     if(!record){hint.textContent='اختر البلد أولاً.';return}
-    if(term.length<2){resultsBox.innerHTML='<div class="city-empty-state">اكتب حرفين على الأقل للبحث عن مدينة</div>';count.textContent='';return}
+    if(allCitiesByCountry[record.code]){
+      const q=normalizeCityName(term);
+      const filtered=allCitiesByCountry[record.code].filter(item=>!q||normalizeCityName(item._cityName).includes(q));
+      renderCityResults(filtered,record);
+      hint.textContent='يمكنك مسح البحث لعرض جميع المدن المحمّلة.';
+      return;
+    }
+    if(term.length<2){resultsBox.innerHTML='<div class="city-empty-state">جارٍ تجهيز قائمة المدن…</div>';count.textContent='';return}
     if(activeController)activeController.abort();
     activeController=new AbortController();
     const signal=activeController.signal;
     resultsBox.innerHTML='<div class="city-loading">جارٍ البحث عن المدن والبلدات…</div>';
-    const query=encodeURIComponent(term);
-    const countryCode=record.code.toLowerCase();
+    const query=encodeURIComponent(term),countryCode=record.code.toLowerCase();
     const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=50&dedupe=1&countrycodes='+countryCode+'&q='+query;
     const photonUrl='https://photon.komoot.io/api/?lang=ar&limit=50&countrycode='+countryCode+'&q='+query;
     try{
@@ -1215,65 +1299,34 @@ function openPrayerLocationPicker(){
         fetch(photonUrl,{signal,headers:{'Accept-Language':'ar,en'}}).then(r=>{if(!r.ok)throw new Error('Photon');return r.json()})
       ]);
       if(signal.aborted)return;
-      const merged=[];
+      const merged=new Map();
       const addResult=item=>{
-        const a=item.address||{};
-        const name=String(item._cityName||a.city||a.town||a.village||a.municipality||a.hamlet||a.locality||a.suburb||item.name||'').trim();
+        const a=item.address||{},name=String(item._cityName||a.city||a.town||a.village||a.municipality||a.hamlet||a.locality||item.name||'').trim();
         const lat=Number(item.lat),lon=Number(item.lon);
         if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))return;
-        const key=normalizeCityName(name)+'|'+lat.toFixed(3)+'|'+lon.toFixed(3);
-        if(merged.some(x=>x._key===key))return;
-        merged.push({...item,_cityName:name,_key:key,lat,lon});
+        const key=normalizeCityName(name);
+        if(!merged.has(key))merged.set(key,{...item,_cityName:name,lat,lon});
       };
-      if(responses[0].status==='fulfilled'){
-        for(const item of responses[0].value||[]){
-          const a=item.address||{};
-          if(a.country_code?.toUpperCase()!==record.code)continue;
-          const arabicName=item.namedetails?.['name:ar']||item.namedetails?.['alt_name:ar'];
-          addResult({...item,_cityName:arabicName||a.city||a.town||a.village||a.municipality||a.hamlet||a.locality||item.name});
-        }
+      if(responses[0].status==='fulfilled')for(const item of responses[0].value||[]){
+        const a=item.address||{};
+        if(a.country_code?.toUpperCase()!==record.code)continue;
+        addResult({...item,_cityName:item.namedetails?.['name:ar']||item.namedetails?.['alt_name:ar']||a.city||a.town||a.village||a.municipality||a.hamlet||a.locality||item.name});
       }
-      if(responses[1].status==='fulfilled'){
-        for(const feature of responses[1].value?.features||[]){
-          const p=feature.properties||{};
-          if(String(p.countrycode||'').toUpperCase()!==record.code)continue;
-          if(p.osm_key==='place'&&!['city','town','village','municipality','hamlet','isolated_dwelling','locality'].includes(p.osm_value))continue;
-          const coords=feature.geometry?.coordinates||[];
-          const name=p.name||p.city||p.locality||'';
-          addResult({name,lat:coords[1],lon:coords[0],address:{city:p.city||p.name,town:p.town,village:p.village,municipality:p.municipality,state:p.state||p.county,county:p.county,country:p.country,country_code:record.code.toLowerCase()},_cityName:name});
-        }
+      if(responses[1].status==='fulfilled')for(const feature of responses[1].value?.features||[]){
+        const p=feature.properties||{};
+        if(String(p.countrycode||'').toUpperCase()!==record.code)continue;
+        const coords=feature.geometry?.coordinates||[];
+        addResult({name:p.name,lat:coords[1],lon:coords[0],address:{state:p.state||p.county,country:p.country},_cityName:p.name});
       }
-      lastResults=merged.sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
-      if(!lastResults.length){
-        resultsBox.innerHTML='<div class="city-empty-state">لم نعثر على مدينة مطابقة. جرّب الاسم باللغة الأخرى أو تأكد من اختيار البلد الصحيح.</div>';
-        count.textContent='0 نتائج';
-        hint.textContent=responses.every(x=>x.status==='rejected')?'تعذر الاتصال بمصادر المدن حالياً. حاول بعد قليل.':'جرّب كتابة الاسم بالعربية أو الإنجليزية.';
-        return;
-      }
-      const groups=new Map();
-      lastResults.forEach(item=>{
-        const letter=(item._cityName[0]||'#').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleUpperCase();
-        if(!groups.has(letter))groups.set(letter,[]);
-        groups.get(letter).push(item);
-      });
-      resultsBox.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([letter,items])=>'<section class="city-letter-group" data-city-letter="'+escapeCityHtml(letter)+'"><h4>'+escapeCityHtml(letter)+'</h4>'+items.map(item=>'<button type="button" class="city-result-row" data-result="'+lastResults.indexOf(item)+'"><span>'+escapeCityHtml(item._cityName)+'</span><small>'+escapeCityHtml([item.address.state||item.address.province||item.address.county,item.address.country].filter(Boolean).join('، '))+'</small></button>').join('')+'</section>').join('');
-      count.textContent=lastResults.length+' نتيجة';
-      resultsBox.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=async()=>{
-        const item=lastResults[Number(btn.dataset.result)],a=item.address||{};
-        const location={countryName:record.arabic,countryCode:record.code,province:a.state||a.province||a.region||a.county||'',city:item._cityName,lat:Number(item.lat),lon:Number(item.lon)};
-        btn.classList.add('selected');btn.querySelector('span').textContent='✓ '+item._cityName;
-        await applyPrayerLocation(location);close();
-      });
-      hint.textContent='النتائج مجمّعة من أكثر من مصدر، وقد تختلف التغطية حسب البلد والمنطقة. اضغط على المدينة لاعتمادها.';
+      const items=[...merged.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
+      renderCityResults(items,record);
+      hint.textContent=responses.every(x=>x.status==='rejected')?'تعذر الاتصال بمصادر المدن حالياً. حاول بعد قليل.':'النتائج من مصادر الخرائط؛ يمكنك اختيار المدينة مباشرة.';
     }catch(error){
-      if(error.name!=='AbortError'){
-        resultsBox.innerHTML='<div class="city-empty-state">تعذر البحث الآن. حاول مرة أخرى.</div>';
-        hint.textContent='تحقق من اتصال الإنترنت ثم أعد المحاولة.';
-      }
+      if(error.name!=='AbortError'){resultsBox.innerHTML='<div class="city-empty-state">تعذر البحث الآن. حاول مرة أخرى.</div>';hint.textContent='تحقق من اتصال الإنترنت ثم أعد المحاولة.'}
     }
   };
-  search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchCities,500)});
-  document.getElementById('clearCitySearch').onclick=()=>{search.value='';resultsBox.innerHTML='<div class="city-empty-state">اكتب اسم المدينة لعرض النتائج</div>';count.textContent='';search.focus()};
+  search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchCities,250)});
+  document.getElementById('clearCitySearch').onclick=()=>{search.value='';searchCities();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
     drawPopular();search.value='';lastResults=[];
