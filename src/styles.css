@@ -2980,9 +2980,9 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 /* SVG medallion: the verse numeral is drawn inside the same vector as its frame. */
 .mushaf-reader .mushaf-verse-medallion{
   display:inline-block!important;
-  width:1.58em!important;
-  height:1.58em!important;
-  max-width:1.58em!important;
+  width:1.52em!important;
+  height:1.52em!important;
+  max-width:1.52em!important;
   vertical-align:middle!important;
   margin:0 .08em!important;
   overflow:visible!important;
