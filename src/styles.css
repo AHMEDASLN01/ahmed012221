@@ -2565,8 +2565,8 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   position:absolute!important;
   left:50%!important;
   top:50%!important;
-  width:1.34em!important;
-  height:1.34em!important;
+  width:1.30em!important;
+  height:1.30em!important;
   inset:auto!important;
   transform:translate(-50%,-50%) rotate(45deg)!important;
   border:1.5px solid #b58b50!important;
@@ -2583,8 +2583,8 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   position:absolute!important;
   left:50%!important;
   top:50%!important;
-  width:1.34em!important;
-  height:1.34em!important;
+  width:1.30em!important;
+  height:1.30em!important;
   inset:auto!important;
   transform:translate(-50%,-50%)!important;
   border:1.5px solid #b58b50!important;
@@ -2980,9 +2980,9 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 /* SVG medallion: the verse numeral is drawn inside the same vector as its frame. */
 .mushaf-reader .mushaf-verse-medallion{
   display:inline-block!important;
-  width:1.34em!important;
-  height:1.34em!important;
-  max-width:1.34em!important;
+  width:1.30em!important;
+  height:1.30em!important;
+  max-width:1.30em!important;
   vertical-align:middle!important;
   margin:0 .08em!important;
   overflow:visible!important;
