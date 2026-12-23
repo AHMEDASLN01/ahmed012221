@@ -4101,3 +4101,49 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .prayer-screen .prayer-time-row .prayer-card-time{
   text-shadow:0 1px 8px rgba(0,0,0,.35)!important;
 }
+
+
+/* Five prayer cards now follow the colors of the sky through the day.
+   Each keeps the same frosted-glass finish, with no green split. */
+.prayer-screen .prayer-time-row{
+  -webkit-backdrop-filter:blur(16px) saturate(140%)!important;
+  backdrop-filter:blur(16px) saturate(140%)!important;
+  border:1px solid rgba(220,225,235,.34)!important;
+  box-shadow:0 15px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(5,15,25,.24)!important;
+}
+.prayer-screen .prayer-time-row:nth-child(1){
+  background:linear-gradient(115deg,rgba(66,103,151,.88),rgba(131,119,158,.72) 52%,rgba(239,177,133,.72)),linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.025))!important;
+}
+.prayer-screen .prayer-time-row:nth-child(2){
+  background:linear-gradient(115deg,rgba(64,126,173,.88),rgba(91,157,184,.76) 52%,rgba(226,199,151,.76)),linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.025))!important;
+}
+.prayer-screen .prayer-time-row:nth-child(3){
+  background:linear-gradient(115deg,rgba(74,91,126,.90),rgba(164,119,91,.78) 56%,rgba(213,157,99,.76)),linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.025))!important;
+}
+.prayer-screen .prayer-time-row:nth-child(4){
+  background:linear-gradient(115deg,rgba(87,73,116,.90),rgba(159,91,103,.80) 55%,rgba(218,133,105,.78)),linear-gradient(135deg,rgba(255,255,255,.23),rgba(255,255,255,.025))!important;
+}
+.prayer-screen .prayer-time-row:nth-child(5){
+  background:linear-gradient(115deg,rgba(24,43,78,.94),rgba(47,57,105,.86) 55%,rgba(79,76,125,.82)),linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.02))!important;
+}
+.prayer-screen .prayer-time-row.current{
+  border-color:rgba(244,216,160,.78)!important;
+  box-shadow:0 17px 34px rgba(0,0,0,.43),0 0 0 1px rgba(244,216,160,.18),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(5,15,25,.22)!important;
+}
+.prayer-screen .prayer-row-icon{
+  background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(12,25,42,.20))!important;
+  border-color:rgba(255,255,255,.28)!important;
+  color:#fff3dc!important;
+}
+.prayer-screen .prayer-action-bell,
+.prayer-screen .prayer-action-lock{
+  background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(8,18,34,.24))!important;
+  border-color:rgba(255,255,255,.25)!important;
+  color:#fff4df!important;
+}
+.prayer-screen .prayer-action-bell.is-active,
+.prayer-screen .prayer-action-lock.is-active{
+  background:linear-gradient(145deg,rgba(255,229,174,.38),rgba(25,35,58,.28))!important;
+  border-color:rgba(255,225,166,.78)!important;
+  color:#fff7e8!important;
+}
