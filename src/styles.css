@@ -4637,3 +4637,13 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 @media(max-width:650px){.city-region-block{margin-bottom:15px!important;padding:11px 12px!important}}
 
 
+
+
+/* Governorates shown inline inside the city list */
+.city-inline-regions{margin:0 0 14px!important;padding:12px!important;border:1px solid #e7eee9!important;border-radius:15px!important;background:linear-gradient(135deg,#f7fbf8,#fff)!important}
+.city-inline-regions-title{margin:0 0 9px!important;color:#28734a!important;font-size:13px!important;font-weight:800!important}
+.city-inline-regions-list{display:flex!important;flex-wrap:wrap!important;gap:8px!important;max-height:150px!important;overflow:auto!important}
+.city-inline-region{min-height:35px!important;padding:6px 12px!important;border:1px solid #e3ece6!important;border-radius:11px!important;background:#fff!important;color:#43564a!important;font:inherit!important;font-size:12px!important;cursor:pointer!important;transition:background .18s,border-color .18s!important}
+.city-inline-region:active,.city-inline-region:focus-visible{border-color:#8dc4a0!important;background:#eaf6ee!important;color:#207344!important;outline:none!important}
+.city-inline-regions-empty{color:#929b95!important;font-size:12px!important}
+@media(max-width:650px){.city-inline-regions{padding:10px!important;margin-bottom:11px!important}.city-inline-regions-list{gap:6px!important;max-height:135px!important}.city-inline-region{min-height:33px!important;padding-inline:10px!important}}
