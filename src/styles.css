@@ -2301,6 +2301,9 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .quran-mini-play{width:126px!important;height:126px!important;min-width:126px!important;border:0!important;border-radius:50%!important;margin-left:auto!important;background:linear-gradient(145deg,#5de6a4 0%,#61da70 48%,#c2e845 100%)!important;color:#fff!important;font-size:61px!important;font-weight:400!important;line-height:1!important;box-shadow:0 0 0 9px #4ee89b1c,0 0 34px #53eaa277!important;text-shadow:0 2px 3px #2d9b5c66!important}
 .quran-mini-progress{order:3!important;width:100%;padding:0!important;gap:7px!important}
 .quran-mini-time{color:#bcbcbc!important;font-size:10px!important}
+
+/* Audio elapsed-time track always advances left to right, independent of Arabic RTL layout. */
+#quranMiniSeek.quran-mini-seek{direction:ltr!important;}
 .quran-mini-seek{background:linear-gradient(to right,#6ee8a0 0 var(--progress,0%),#ffffff2b var(--progress,0%) 100%)!important}
 @media(max-width:650px){
  .quran-floating-player{left:7px!important;right:7px!important;padding:8px 9px 7px!important;border-radius:7px!important}
