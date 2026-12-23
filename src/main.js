@@ -1087,7 +1087,7 @@ function openPrayerLocationPicker(){
   modal.innerHTML=`
     <section class="city-picker-screen" role="dialog" aria-modal="true" aria-labelledby="locationPickerTitle">
       <header class="city-picker-header">
-        <label class="city-country-control" for="locationCountry"><span>البلد</span><b aria-hidden="true">🌐</b><select id="locationCountry" aria-label="اختر البلد"><option value="">جارٍ تحميل البلدان…</option></select></label>
+        <button type="button" class="city-country-control" id="openCountryPicker"><span>البلد</span><b aria-hidden="true">🌐</b></button><select id="locationCountry" class="city-country-native" aria-label="البلد المحدد"><option value="">جارٍ تحميل البلدان…</option></select>
         <h2 id="locationPickerTitle">اختر مدينة</h2>
         <button type="button" class="city-picker-close" aria-label="إغلاق">×</button>
       </header>
@@ -1125,6 +1125,38 @@ function openPrayerLocationPicker(){
   });
   currentName.textContent=saved.city||'لم يتم تحديد الموقع بعد';
   const countryRecord=()=>prayerWorldCountries.find(x=>x.code===country.value);
+  const openCountryPicker=()=>{
+    modal.querySelector('.country-picker-overlay')?.remove();
+    const overlay=document.createElement('section');
+    overlay.className='country-picker-overlay';overlay.dir='rtl';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    overlay.innerHTML='<header class="country-picker-header"><button type="button" class="country-picker-back" aria-label="رجوع">›</button><input type="search" class="country-picker-search" placeholder="بحث" autocomplete="off"></header><div class="country-picker-recommended"><h3>موصى به</h3><div class="country-recommended-list"></div></div><div class="country-picker-list-wrap"><nav class="country-picker-alphabet" aria-label="التنقل الأبجدي"></nav><div class="country-picker-list"></div></div>';
+    modal.querySelector('.city-picker-screen').appendChild(overlay);
+    const list=overlay.querySelector('.country-picker-list'),lettersNav=overlay.querySelector('.country-picker-alphabet'),input=overlay.querySelector('.country-picker-search');
+    const esc=value=>String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const selectCountry=item=>{
+      country.value=item.code;country.dispatchEvent(new Event('change'));overlay.remove();
+      document.getElementById('openCountryPicker').querySelector('span').textContent=item.arabic;
+    };
+    const recCodes=['TR','EG'];
+    overlay.querySelector('.country-recommended-list').innerHTML=recCodes.map(code=>prayerWorldCountries.find(x=>x.code===code)).filter(Boolean).map(x=>'<button type="button" class="country-recommended-row" data-code="'+x.code+'"><span>'+esc(x.arabic)+'</span><b>'+prayerFlag(x.code)+'</b></button>').join('');
+    overlay.querySelectorAll('.country-recommended-row').forEach(btn=>btn.onclick=()=>{const item=prayerWorldCountries.find(x=>x.code===btn.dataset.code);if(item)selectCountry(item)});
+    const renderCountries=query=>{
+      const q=query.trim().toLocaleLowerCase('ar');
+      const items=prayerWorldCountries.filter(x=>!q||x.arabic.toLocaleLowerCase('ar').includes(q)||x.english.toLowerCase().includes(q));
+      const groups=new Map();
+      items.forEach(x=>{const letter=(x.arabic[0]||'#').toLocaleUpperCase('ar');if(!groups.has(letter))groups.set(letter,[]);groups.get(letter).push(x)});
+      const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar'));
+      list.innerHTML=sorted.map(([letter,rows])=>'<section class="country-letter-group" data-country-letter="'+esc(letter)+'"><h4>'+esc(letter)+'</h4>'+rows.map(x=>'<button type="button" class="country-picker-row" data-code="'+x.code+'"><span>'+esc(x.arabic)+'</span><b>'+prayerFlag(x.code)+'</b></button>').join('')+'</section>').join('')||'<p class="country-picker-empty">لا توجد دولة مطابقة</p>';
+      lettersNav.innerHTML=[...new Set(prayerWorldCountries.map(x=>x.arabic[0]?.toLocaleUpperCase('ar')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')).map(l=>'<button type="button" data-letter="'+esc(l)+'">'+esc(l)+'</button>').join('');
+      list.querySelectorAll('[data-code]').forEach(btn=>btn.onclick=()=>{const item=prayerWorldCountries.find(x=>x.code===btn.dataset.code);if(item)selectCountry(item)});
+      lettersNav.querySelectorAll('[data-letter]').forEach(btn=>btn.onclick=()=>{const group=[...list.querySelectorAll('[data-country-letter]')].find(el=>el.dataset.countryLetter===btn.dataset.letter);group?.scrollIntoView({behavior:'smooth',block:'start'})});
+    };
+    input.addEventListener('input',()=>renderCountries(input.value));
+    overlay.querySelector('.country-picker-back').onclick=()=>overlay.remove();
+    renderCountries('');
+    input.focus();
+  };
+  document.getElementById('openCountryPicker').onclick=openCountryPicker;
   const popular=['Istanbul','Ankara','Izmir','Bursa','Antalya','Adana','Mersin','Gaziantep','Konya','Sanliurfa'];
   const drawPopular=()=>{
     const list=document.getElementById('popularCityList');
@@ -1142,6 +1174,7 @@ function openPrayerLocationPicker(){
       country.innerHTML='<option value="">اختر البلد</option>'+prayerWorldCountries.map(x=>'<option value="'+x.code+'">'+prayerFlag(x.code)+' '+x.arabic+(x.arabic!==x.english?' · '+x.english:'')+'</option>').join('');
       const match=prayerWorldCountries.find(x=>x.arabic===saved.countryName||x.english===saved.countryName||x.code===saved.countryCode);
       country.value=match?.code||(prayerWorldCountries.some(x=>x.code==='TR')?'TR':'');
+      document.getElementById('openCountryPicker').querySelector('span').textContent=prayerWorldCountries.find(x=>x.code===country.value)?.arabic||'البلد';
       drawPopular();
       hint.textContent='ابحث عن اسم المدينة أو اختر إحدى المدن المشهورة.';
     }catch(error){
