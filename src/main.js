@@ -542,7 +542,7 @@ function ensureQuranFloatingPlayer(){
     </div>
     <div class="quran-mini-progress">
       <span id="quranMiniCurrent" class="quran-mini-time">0:00</span>
-      <input id="quranMiniSeek" class="quran-mini-seek" type="range" min="0" max="1000" value="0" aria-label="تقدم التلاوة">
+      <input id="quranMiniSeek" class="quran-mini-seek" type="range" dir="ltr" min="0" max="1000" value="0" aria-label="تقدم التلاوة">
       <span id="quranMiniDuration" class="quran-mini-time">0:00</span>
       <audio id="quranFloatingAudio" preload="metadata"></audio>
     </div>`;
