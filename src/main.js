@@ -172,12 +172,13 @@ async function getQuranReciters(){
     if(!edition)continue;
     seen.add(personKey);
     unique.push({
-      id:Number(edition.id),
+      id:100000+Number(edition.id),
+      audioEditionId:Number(edition.id),
       personId:Number(person.id),
       name:person.name,
       translated_name:{name:person.name},
       source:'mp3quran',
-      audioServer:String(edition.server).replace(/\\/?$/,'/'),
+      audioServer:String(edition.server).replace(/\\/+$/,'')+'/',
       editionName:edition.name||'رواية حفص',
       surahList:String(edition.surah_list||'')
     });
