@@ -291,9 +291,17 @@ async function findQuranReciterPhoto(reciter){
   const key=String(reciter.id);
   if(quranReciterPhotoCache.has(key))return quranReciterPhotoCache.get(key);
   const name=normalizePortraitKey((reciter.name||'')+' '+(reciter.translated_name?.name||''));
-  const match=quranReciterPortraitFiles.find(item=>
-    item.keys.some(token=>name.includes(normalizePortraitKey(token)))
-  );
+  // Force Muhammad Al-Luhaidan's verified portrait before broad aliases
+  // (the old generic "luhaidan" entry could otherwise win first).
+  const isMuhammadLuhaidanPortrait =
+    ((name.includes('muhammad')||name.includes('mohammed')||name.includes('mohammad')||name.includes('mohamed')) &&
+      (name.includes('luhaidan')||name.includes('lohaidan')||name.includes('lhdan'))) ||
+    (name.includes('محمد')&&name.includes('اللحيدان'));
+  const match=isMuhammadLuhaidanPortrait
+    ?{url:'https://www.assabile.com/media/portraits/95-200.webp'}
+    :quranReciterPortraitFiles.find(item=>
+      item.keys.some(token=>name.includes(normalizePortraitKey(token)))
+    );
   let url=match
     ?(match.url||('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(match.file)+'?width=240'))
     :'';
