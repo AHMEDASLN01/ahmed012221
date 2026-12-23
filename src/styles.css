@@ -3972,3 +3972,24 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   .prayer-screen .prayer-header-actions,
   .prayer-screen .prayer-heading{transform:translateY(1px)!important}
 }
+
+
+/* Extend the jasmine/tree corner artwork to the actual screen edges, not the
+   padded content column, so neither side shows an empty strip. */
+.prayer-screen .prayer-header{
+  width:calc(100% + 64px)!important;
+  margin-left:-32px!important;
+  margin-right:-32px!important;
+  box-sizing:border-box!important;
+}
+.prayer-screen .prayer-header::before{left:0!important}
+.prayer-screen .prayer-header::after{right:0!important}
+@media(max-width:650px){
+  .prayer-screen .prayer-header{
+    width:calc(100% + 28px)!important;
+    margin-left:-14px!important;
+    margin-right:-14px!important;
+  }
+  .prayer-screen .prayer-header::before{left:0!important}
+  .prayer-screen .prayer-header::after{right:0!important}
+}
