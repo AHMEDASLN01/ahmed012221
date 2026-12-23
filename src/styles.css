@@ -4273,3 +4273,21 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .prayer-location-panel select:focus{border-color:#d8bf7b;box-shadow:0 0 0 3px rgba(216,191,123,.12)}
 .location-save{width:100%;height:49px;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(110deg,#c9ae69,#e6d49b);color:#142019;font-weight:800;font-size:15px;cursor:pointer}
 .location-save:disabled{opacity:.65;cursor:wait}
+
+
+/* Keep the main bottom navigation visible while the location settings dialog is open. */
+.prayer-location-modal{
+  box-sizing:border-box!important;
+  padding:18px 18px 176px!important;
+}
+.prayer-location-panel{
+  max-height:calc(100dvh - 210px)!important;
+  overflow-y:auto!important;
+}
+.bottom-nav{
+  z-index:10060!important;
+}
+@media(max-width:650px){
+  .prayer-location-modal{padding-bottom:150px!important}
+  .prayer-location-panel{max-height:calc(100dvh - 180px)!important}
+}
