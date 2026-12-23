@@ -2667,3 +2667,71 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   color:#f6e6b8!important;
   text-shadow:0 1px 2px #00190f!important;
 }
+
+
+/* Hard-align verse number and both ornament outlines in the exact same grid cell. */
+.mushaf-reader .mushaf-page-verse-number{
+  display:inline-grid!important;
+  grid-template-columns:2.1em!important;
+  grid-template-rows:2.1em!important;
+  place-items:center!important;
+  position:relative!important;
+  isolation:isolate!important;
+  vertical-align:middle!important;
+  width:2.1em!important;
+  min-width:2.1em!important;
+  height:2.1em!important;
+  margin:0 .16em!important;
+  padding:0!important;
+  font-size:.9em!important;
+  line-height:1!important;
+  color:#075331!important;
+}
+.mushaf-reader .mushaf-page-verse-number::before,
+.mushaf-reader .mushaf-page-verse-number::after{
+  content:""!important;
+  display:block!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  position:static!important;
+  inset:auto!important;
+  width:1.48em!important;
+  height:1.48em!important;
+  box-sizing:border-box!important;
+  border:1.5px solid #b58b50!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+.mushaf-reader .mushaf-page-verse-number::before{
+  transform:rotate(45deg)!important;
+}
+.mushaf-reader .mushaf-page-verse-number::after{
+  transform:none!important;
+}
+.mushaf-reader .mushaf-page-verse-digit{
+  grid-column:1!important;
+  grid-row:1!important;
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  align-self:center!important;
+  justify-self:center!important;
+  margin:0!important;
+  padding:0!important;
+  color:#075331!important;
+  font-size:1em!important;
+  font-weight:900!important;
+  line-height:1!important;
+  text-shadow:none!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-number,
+.mushaf-reader.reader-dark .mushaf-page-verse-digit{
+  color:#f6e6b8!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-number::before,
+.mushaf-reader.reader-dark .mushaf-page-verse-number::after{
+  border-color:#e0c47c!important;
+}
