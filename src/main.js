@@ -200,13 +200,20 @@ async function getQuranReciters(){
     });
   }
   unique.sort((a,b)=>{
-    const an=normalizeReciterName(a.name),bn=normalizeReciterName(b.name);
-    const ai=preferredQuranReciters.findIndex(n=>an.includes(normalizeReciterName(n)));
-    const bi=preferredQuranReciters.findIndex(n=>bn.includes(normalizeReciterName(n)));
-    return (ai<0?999:ai)-(bi<0?999:bi);
+    const rank=reciter=>{
+      const name=normalizeReciterName(reciter.name);
+      const server=normalizeReciterName(reciter.audioServer);
+      // MP3Quran spells Mansour's name as "Al-Salemi" in some API responses.
+      if(name.includes('mansour')||name.includes('mansor')||server.includes('mansor'))return -2;
+      if(name.includes('islamsobhi')||name.includes('islamsobhy'))return -1;
+      const index=preferredQuranReciters.findIndex(n=>name.includes(normalizeReciterName(n)));
+      return index<0?999:index;
+    };
+    return rank(a)-rank(b);
   });
+  // Keep the requested replacement reciters inside the 25 visible cards.
   quranRecitersCache=unique.slice(0,25);
-  if(quranRecitersCache.length!==25)throw new Error('لم يتوفر 25 قارئاً مختلفاً حالياً');
+  if(quranRecitersCache.length<25)throw new Error('لم يتوفر 25 قارئاً مختلفاً حالياً');
   return quranRecitersCache;
 }
 const quranReciterPhotoCache=new Map();
