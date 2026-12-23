@@ -199,11 +199,36 @@ async function getQuranReciters(){
       surahList:String(edition.surah_list||'')
     });
   }
+  // Muhammad Al-Luhaidan is distinct from Asim Al-Luhaidan.
+  // MP3Quran's canonical page is /ar/lhdan; use its complete Hafs audio directory.
+  const isMuhammadLuhaidan=name=>{
+    const n=normalizeReciterName(name);
+    return (n.includes('muhammad')||n.includes('mohammed')||n.includes('mohammad')||n.includes('mohamed'))
+      &&(n.includes('luhaidan')||n.includes('lohaidan')||n.includes('lhdan'));
+  };
+  for(let i=unique.length-1;i>=0;i--){
+    const n=normalizeReciterName(unique[i].name);
+    if((n.includes('asim')||n.includes('aassem'))&&(n.includes('luhaidan')||n.includes('lohaidan')))unique.splice(i,1);
+  }
+  if(!unique.some(r=>isMuhammadLuhaidan(r.name))){
+    unique.push({
+      id:999991,
+      audioEditionId:0,
+      personId:999991,
+      name:'Muhammad Al-Luhaidan',
+      translated_name:{name:'Muhammad Al-Luhaidan'},
+      source:'mp3quran',
+      audioServer:'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/',
+      audioUrlTemplate:null,
+      editionName:'حفص عن عاصم • مرتّل',
+      surahList:Array.from({length:114},(_,i)=>i+1).join(',')
+    });
+  }
   unique.sort((a,b)=>{
     const rank=reciter=>{
       const name=normalizeReciterName(reciter.name);
       if(name.includes('mansour')||name.includes('mansor'))return -2;
-      if(name.includes('luhaidan')||name.includes('lohaidan'))return 20;
+      if(isMuhammadLuhaidan(reciter.name))return -1;
       const index=preferredQuranReciters.findIndex(n=>name.includes(normalizeReciterName(n)));
       return index<0?999:index;
     };
