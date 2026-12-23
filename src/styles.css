@@ -3098,3 +3098,44 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  .prayer-times-list{margin-bottom:12px!important}.prayer-time-row{height:68px!important;grid-template-columns:32px minmax(82px,1fr) minmax(75px,1fr) 28px 25px!important}.prayer-row-alert{font-size:21px!important}.prayer-time-row b{font-size:25px!important}.prayer-time-row b small{font-size:14px!important}.prayer-row-name{font-size:23px!important}.prayer-row-check{font-size:27px!important}.prayer-row-icon svg{width:23px!important;height:23px!important}
  .prayer-extra-times{padding:17px 10px!important;border-radius:24px!important;margin-bottom:30px!important}.prayer-extra-times b{font-size:20px!important}.prayer-extra-times strong{font-size:28px!important}.prayer-log-heading h2{font-size:29px!important}
 }
+
+
+/* Prayer page reference details: botanical lavender atmosphere and refined controls. */
+.prayer-screen{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 4% 3%,rgba(205,164,190,.28),transparent 24%),
+    radial-gradient(ellipse at 96% 13%,rgba(193,159,190,.20),transparent 25%),
+    radial-gradient(ellipse at 12% 34%,rgba(176,145,183,.13),transparent 22%),
+    linear-gradient(180deg,#514b70 0%,#484365 55%,#3d3a5e 100%)!important;
+}
+.prayer-screen::before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background:
+    radial-gradient(ellipse 13px 23px at 7% 5%,rgba(225,185,205,.65) 0 38%,transparent 42%),
+    radial-gradient(ellipse 13px 23px at 10% 7%,rgba(225,185,205,.55) 0 38%,transparent 42%),
+    radial-gradient(ellipse 13px 23px at 13% 4%,rgba(225,185,205,.5) 0 38%,transparent 42%),
+    radial-gradient(ellipse 12px 21px at 88% 10%,rgba(225,185,205,.52) 0 38%,transparent 42%),
+    radial-gradient(ellipse 12px 21px at 92% 8%,rgba(225,185,205,.45) 0 38%,transparent 42%),
+    radial-gradient(ellipse 12px 21px at 95% 12%,rgba(225,185,205,.5) 0 38%,transparent 42%),
+    radial-gradient(circle at 9% 6%,rgba(255,224,232,.75) 0 3px,transparent 4px),
+    radial-gradient(circle at 91% 9%,rgba(255,224,232,.65) 0 3px,transparent 4px);
+  filter:blur(.25px);
+}
+.prayer-row-alert{display:flex;align-items:center;justify-content:center;transform:none!important}
+.prayer-row-alert svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prayer-row-check svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.prayer-time-row.current .prayer-row-check svg{stroke:#a99eb8}
+.prayer-time-row{cursor:pointer}
+.prayer-header-icon{display:grid;place-items:center}
+@media(min-width:651px) and (max-width:900px){
+  .prayer-screen{padding:24px 28px 170px}
+  .prayer-next-card{height:clamp(330px,48vw,430px)}
+  .prayer-next-copy{right:5.5%;top:10%}
+}
+@media(max-width:650px){
+  .prayer-row-alert svg{width:22px;height:22px}
+  .prayer-row-check svg{width:19px;height:19px}
+}
