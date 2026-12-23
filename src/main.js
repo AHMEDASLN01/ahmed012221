@@ -250,20 +250,53 @@ async function findQuranReciterPhoto(reciter){
   quranReciterPhotoCache.set(key,Promise.resolve(url));
   return url;
 }
+async function findQuranReciterPhotoOnCommons(reciter){
+  try{
+    const fullName=String(reciter.name||reciter.translated_name?.name||'').trim();
+    if(!fullName)return '';
+    const query='file:"'+fullName.replace(/["']/g,' ')+'"';
+    const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=320&format=json&origin=*';
+    const response=await fetch(endpoint);
+    if(!response.ok)return '';
+    const payload=await response.json();
+    const pages=Object.values(payload.query?.pages||{});
+    const tokens=normalizePortraitKey(fullName).split(/\\s+/).filter(token=>token.length>3);
+    const scored=pages.map(page=>{
+      const title=normalizePortraitKey(page.title||'');
+      const score=tokens.reduce((sum,token)=>sum+(title.includes(token)?1:0),0);
+      return {page,score};
+    }).sort((a,b)=>b.score-a.score);
+    const best=scored.find(item=>item.score>=Math.min(2,tokens.length));
+    return best?.page?.imageinfo?.[0]?.thumburl||'';
+  }catch(error){
+    console.warn('Commons portrait fallback failed for',reciter.name,error);
+    return '';
+  }
+}
 async function loadQuranReciterPhotos(reciters,grid){
   await Promise.all(reciters.map(async reciter=>{
     const card=grid.querySelector(`[data-reciter-id="${Number(reciter.id)}"]`);
     const avatar=card?.querySelector('.quran-reciter-avatar');
     if(!avatar)return;
-    const url=await findQuranReciterPhoto(reciter);
-    if(!url||!avatar.isConnected)return;
     const img=document.createElement('img');
-    img.alt='';
+    img.alt='صورة '+String(reciter.name||'القارئ');
     img.loading='eager';
-    img.src=url;
+    img.decoding='async';
+    img.referrerPolicy='no-referrer';
+    let triedCommonsFallback=false;
     img.onload=()=>{avatar.classList.add('has-photo');};
-    img.onerror=()=>img.remove();
+    img.onerror=async()=>{
+      if(triedCommonsFallback)return;
+      triedCommonsFallback=true;
+      const fallback=await findQuranReciterPhotoOnCommons(reciter);
+      if(fallback&&avatar.isConnected){img.src=fallback;return;}
+      img.remove();
+    };
     avatar.appendChild(img);
+    const knownPhoto=await findQuranReciterPhoto(reciter);
+    if(!avatar.isConnected)return;
+    if(knownPhoto)img.src=knownPhoto;
+    else img.onerror();
   }));
 }
 function closeQuranReciters(){
