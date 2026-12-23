@@ -3006,3 +3006,35 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .quran-reciter-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .2s}
 .quran-reciter-avatar.has-photo>img{opacity:1}
 .quran-reciter-avatar.has-photo>span{opacity:0}
+
+
+/* Elegant Hilal Al-Deen audio progress rail: luminous gold on deep emerald. */
+#quranMiniSeek.quran-mini-seek{
+  direction:ltr!important;
+  height:6px!important;
+  min-height:6px!important;
+  border:1px solid rgba(226,198,126,.24)!important;
+  border-radius:999px!important;
+  background:linear-gradient(90deg,#d8b96e 0 var(--progress,0%),rgba(238,239,226,.20) var(--progress,0%) 100%)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.42),0 0 0 1px rgba(4,35,24,.28)!important;
+  overflow:visible!important;
+  transition:background .12s linear,box-shadow .2s ease!important;
+}
+#quranMiniSeek.quran-mini-seek::-webkit-slider-thumb{
+  -webkit-appearance:none!important;
+  width:14px!important;height:14px!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#fff4d2 0 12%,#f3d995 38%,#c49a4f 100%)!important;
+  border:2px solid #174b35!important;
+  box-shadow:0 0 0 3px rgba(226,198,126,.20),0 0 11px rgba(235,201,119,.65)!important;
+}
+#quranMiniSeek.quran-mini-seek::-moz-range-thumb{
+  width:10px!important;height:10px!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#fff4d2 0 12%,#f3d995 38%,#c49a4f 100%)!important;
+  border:2px solid #174b35!important;
+  box-shadow:0 0 0 3px rgba(226,198,126,.20),0 0 11px rgba(235,201,119,.65)!important;
+}
+#quranMiniSeek.quran-mini-seek:focus-visible{
+  box-shadow:0 0 0 3px rgba(226,198,126,.22),inset 0 1px 2px rgba(0,0,0,.42)!important;
+}
