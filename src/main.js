@@ -179,6 +179,46 @@ async function getQuranReciters(){
   if(quranRecitersCache.length<10)quranRecitersCache=all.slice(0,20);
   return quranRecitersCache;
 }
+const quranReciterPhotoCache=new Map();
+async function findQuranReciterPhoto(reciter){
+  const key=String(reciter.id);
+  if(quranReciterPhotoCache.has(key))return quranReciterPhotoCache.get(key);
+  const name=reciter.name||reciter.translated_name?.name||'';
+  const task=(async()=>{
+    try{
+      const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:bitmap ${name} reciter`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url',iiurlwidth:'180',format:'json',origin:'*'});
+      const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
+      if(!response.ok)return '';
+      const data=await response.json();
+      const pages=Object.values(data.query?.pages||{});
+      const tokens=normalizeReciterName(name).match(/[a-z]{3,}/g)||[];
+      const ranked=pages.map(page=>{
+        const title=normalizeReciterName(page.title||'');
+        const score=tokens.reduce((sum,token)=>sum+(title.includes(token)?(token.length>4?3:1):0),0);
+        return {page,score};
+      }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+      return ranked[0]?.page?.imageinfo?.[0]?.thumburl||'';
+    }catch(error){return ''}
+  })();
+  quranReciterPhotoCache.set(key,task);
+  return task;
+}
+async function loadQuranReciterPhotos(reciters,grid){
+  await Promise.all(reciters.map(async reciter=>{
+    const card=grid.querySelector(`[data-reciter-id="${Number(reciter.id)}"]`);
+    const avatar=card?.querySelector('.quran-reciter-avatar');
+    if(!avatar)return;
+    const url=await findQuranReciterPhoto(reciter);
+    if(!url||!avatar.isConnected)return;
+    const img=document.createElement('img');
+    img.alt='';
+    img.loading='lazy';
+    img.src=url;
+    img.onload=()=>{avatar.classList.add('has-photo');};
+    img.onerror=()=>img.remove();
+    avatar.appendChild(img);
+  }));
+}
 function closeQuranReciters(){
   document.getElementById('quranRecitersModal')?.remove();
 }
@@ -209,8 +249,9 @@ async function openQuranReciters(){
     grid.innerHTML=reciters.map((r,i)=>{
       const label=r.translated_name?.name||r.name||'قارئ';
       const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
-      return `<button type="button" class="quran-reciter-card" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar">${escapeQuranText(initials||'۞')}</span><span><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><i>▶</i></button>`;
+      return `<button type="button" class="quran-reciter-card" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar"><span>${escapeQuranText(initials||'۞')}</span></span><span><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><i>▶</i></button>`;
     }).join('');
+    loadQuranReciterPhotos(reciters,grid);
     // Keep the previously selected reciter visibly highlighted whenever the picker opens.
     grid.querySelectorAll('[data-reciter-id]').forEach(btn=>{
       btn.classList.toggle('is-selected',Number(btn.dataset.reciterId)===Number(quranCurrentReciterId));
