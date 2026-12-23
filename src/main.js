@@ -377,7 +377,20 @@ function ensureQuranFloatingPlayer(){
   quranFloatingAudio.addEventListener('loadedmetadata',()=>{
     quranFloatingPlayer.querySelector('#quranMiniDuration').textContent=clock(quranFloatingAudio.duration);
   });
-  quranFloatingAudio.addEventListener('ended',()=>{playButton.textContent='↻';});
+  quranFloatingAudio.addEventListener('ended',()=>{
+    const finishedChapter=Number(quranFloatingPlayer?.dataset.chapter||quranAudioChapter||1);
+    if(finishedChapter<114){
+      playButton.textContent='▶';
+      quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='انتهت السورة — جارٍ تشغيل السورة التالية';
+      playSurahFromIndex(finishedChapter+1).catch(error=>{
+        console.error('Could not autoplay the next surah:',error);
+        if(quranFloatingPlayer?.isConnected)quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='انتهت السورة؛ تعذّر تشغيل السورة التالية';
+      });
+    }else{
+      playButton.textContent='↻';
+      quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='اكتمل ختم السور';
+    }
+  });
   seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
   quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>stopAndCloseQuranPlayer();
   quranFloatingPlayer.querySelector('#quranStopButton').onclick=()=>{quranFloatingAudio.pause();quranFloatingAudio.currentTime=0;playButton.textContent='▶';quranLastTrackedVerse='';try{localStorage.removeItem(`hilal-quran-resume-${quranCurrentReciterId||'default'}-${quranAudioChapter}`)}catch(error){}};
