@@ -1096,7 +1096,6 @@ function openPrayerLocationPicker(){
         <button type="button" class="city-picker-close" aria-label="إغلاق">×</button>
       </header>
       <label class="city-search-box"><span aria-hidden="true">⌕</span><input id="locationCitySearch" type="search" placeholder="ابحث عن المدينة أو المحافظة" autocomplete="off"><button type="button" id="clearCitySearch" aria-label="مسح البحث">×</button></label>
-      <label class="city-region-filter-label">المحافظة / الولاية / الإقليم<select id="locationRegionFilter"><option value="">كل المحافظات والمناطق</option></select></label>
       <section class="city-current-block">
         <div><h3>الموقع الحالي</h3><button type="button" class="city-current-chip" id="currentLocationChip"><span>●</span><b id="currentLocationName"></b></button></div>
         <button type="button" class="city-reset-location" id="resetCityLocation">إعادة تحديد الموقع</button>
@@ -1112,7 +1111,6 @@ function openPrayerLocationPicker(){
   document.body.appendChild(modal);
   const country=document.getElementById('locationCountry');
   const search=document.getElementById('locationCitySearch');
-  const regionFilter=document.getElementById('locationRegionFilter');
   const resultsBox=document.getElementById('cityResults');
   const count=document.getElementById('cityResultCount');
   const hint=document.getElementById('locationSearchHint');
@@ -1212,22 +1210,16 @@ function openPrayerLocationPicker(){
     const a=item.address||{};
     return String(a.region||a.province||a.state||a.state_district||a.county||a.district||a.admin||'').trim();
   };
-  const renderRegionOptions=record=>{
-    const regions=[...new Set((record.regions||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
-    regionFilter.innerHTML='<option value="">كل المحافظات والمناطق ('+regions.length+')</option>'+regions.map(name=>'<option value="'+escapeCityHtml(name)+'">'+escapeCityHtml(name)+'</option>').join('');
-  };
   const renderCityResults=(items,record)=>{
     lastResults=items;
-    const selectedRegion=regionFilter.value;
     const query=normalizeCityName(search.value);
     const filtered=items.filter(item=>{
       const region=getCityRegion(item);
-      const matchesRegion=!selectedRegion||normalizeCityName(region)===normalizeCityName(selectedRegion)||normalizeCityName(region).includes(normalizeCityName(selectedRegion))||normalizeCityName(selectedRegion).includes(normalizeCityName(region));
       const matchesSearch=!query||normalizeCityName(item._cityName).includes(query)||normalizeCityName(region).includes(query);
-      return matchesRegion&&matchesSearch;
+      return matchesSearch;
     });
     if(!filtered.length){
-      resultsBox.innerHTML='<div class="city-empty-state">'+(selectedRegion?'لا توجد مدن مرتبطة بهذه المحافظة في بيانات الخريطة حالياً.':'لا توجد مدن مطابقة لهذا البحث.')+'</div>';
+      resultsBox.innerHTML='<div class="city-empty-state">لا توجد مدن أو محافظات مطابقة لهذا البحث.</div>';
       count.textContent='0 نتيجة';return;
     }
     const groups=new Map();
@@ -1257,12 +1249,10 @@ function openPrayerLocationPicker(){
     const signal=activeController.signal;
     if(allCitiesByCountry[record.code]){
       const cached=allCitiesByCountry[record.code];
-      renderRegionOptions(record);
       renderCityResults(cached,record);
       hint.textContent='تظهر المدن والبلدات المسجلة لهذا البلد، ويمكنك تضييق القائمة بالبحث.';
       return;
     }
-    renderRegionOptions(record);
     resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المحافظات والمدن لهذا البلد…</div>';
     count.textContent='جارٍ التحميل';
     const query='[out:json][timeout:90];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(node(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];way(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];relation(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];);out center tags;';
@@ -1349,12 +1339,10 @@ function openPrayerLocationPicker(){
     }
   };
   search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchCities,250)});
-  regionFilter.addEventListener('change',()=>{const record=countryRecord();if(record&&allCitiesByCountry[record.code])renderCityResults(allCitiesByCountry[record.code],record)});
   document.getElementById('clearCitySearch').onclick=()=>{search.value='';searchCities();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
     drawPopular();search.value='';lastResults=[];
-    regionFilter.innerHTML='<option value="">كل المحافظات والمناطق</option>';
     resultsBox.innerHTML='<div class="city-empty-state">جارٍ تحميل قائمة المدن والمحافظات…</div>';
     count.textContent='';hint.textContent='يتم تحميل المحافظات والمدن للبلد المحدد.';
     document.getElementById('openCountryPicker').querySelector('span').textContent=countryRecord()?.arabic||'البلد';
