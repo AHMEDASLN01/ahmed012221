@@ -197,6 +197,17 @@ const quranReciterPhotoCache=new Map();
 // Fixed, verified Wikimedia Commons portraits. Use file-path redirects instead
 // of runtime search APIs so every supported reciter loads the same known image.
 const quranReciterPortraitFiles=[
+  // Newly matched portraits for the nine reciters reported without photos.
+  {keys:['ibrahim al akhdar','ibrahim alakhdar','alakhdar'],url:'https://storage.googleapis.com/way2quran_storage/imgs/ibrahim-al-akhdar.png'},
+  {keys:['akram alalaqmi','akram al aalakmi','alalaqmi','al aalakmi'],url:'https://i.pinimg.com/564x/55/f8/5e/55f85edd52f17e70e357842a9179cf26.jpg'},
+  {keys:['majed al enezi','majid al enezi','al enezi'],url:'https://i1.sndcdn.com/artworks-000228408415-047e5f-t500x500.jpg'},
+  {keys:['mohammad al airawy','mohammed al airawy','mohamed el iraoui','al airawy','iraoui'],url:'https://www.assajda.com/media/person/square/mohamed-el-iraoui.jpg'},
+  {keys:['mohammad al tablaway','mohammed al tablaway','tablaway','tablawi'],url:'https://www.soutquran.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fsout-al-quran.firebasestorage.app%2Fo%2Fcdn%252Fimages%252Freciters%252F106%252F1783593033943-muhammad_mahmoud_al_tablawi.jpg%3Falt%3Dmedia%26token%3Daf2a909d-42da-41b3-8dc8-0f1084496984&w=3840'},
+  {keys:['mohammed al lohaidan','mohammad al lohaidan','lohaidan'],url:'https://www.soutquran.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fsout-al-quran.firebasestorage.app%2Fo%2Fcdn%252Fimages%252Freciters%252F107%252F1783593342788-mohamed_ellhidan.jpg%3Falt%3Dmedia%26token%3D55adce0b-b1ca-42b0-8726-1e4672f7c06a&w=3840'},
+  {keys:['mohammed al muhasny','muhammad al muhasny','muhasny','muhaisni'],url:'https://surah.me/uploads/reciters/2023_04_29_03_24_40_572883.jpg'},
+  {keys:['mohammed ayyub','muhammad ayyub','mohamed ayoub'],url:'https://tvquran.com/uploads/authors/images/%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D9%8A%D9%88%D8%A8.jpg'},
+  {keys:['mohammad saleh alim shah','mohammed salih aalam shah','saleh alim shah','alim shah'],url:'https://bayanquran.com/img/256/images/b3cfbdf968945be712758f7f0df3549b.jpg'},
+
   {keys:['abdulbaset','abdul basit','abdulbasit'],file:'Abdul Basit Abd us-Samad in South Africa in 1966 (3) (cropped).jpg'},
   {keys:['sudais','sudays','abdur rahman as sudais'],file:'Abdul-Rahman Al-Sudais (Cropped, 2011).jpg'},
   {keys:['ajmy','ajmi','ajamy'],file:'Ahmad bin Ali Al-Ajmi.png'},
@@ -231,7 +242,7 @@ async function findQuranReciterPhoto(reciter){
     item.keys.some(token=>name.includes(normalizePortraitKey(token)))
   );
   let url=match
-    ?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(match.file)+'?width=240'
+    ?(match.url||('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(match.file)+'?width=240'))
     :'';
   // For newly added reciters, ask Commons for a portrait matching the full name.
   if(!url && reciter.name){
