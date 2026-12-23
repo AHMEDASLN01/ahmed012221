@@ -4541,3 +4541,79 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 .country-picker-alphabet button{border:0!important;background:transparent!important;color:#737d82!important;font:600 10px Arial,sans-serif!important;padding:2px!important}
 .country-picker-empty{padding:30px!important;text-align:center!important;color:#8b9296!important}
 @media(max-width:650px){.country-picker-header{padding-inline:16px!important}.country-picker-recommended{padding-inline:16px!important}.country-picker-row,.country-recommended-row{padding-inline:18px!important;min-height:73px!important}}
+
+
+/* Refined finish: softer surfaces, clearer hierarchy and polished tap targets */
+.city-picker-screen{background:linear-gradient(180deg,#ffffff 0%,#fbfcfc 100%)!important}
+.city-picker-header{min-height:62px!important;margin-bottom:19px!important}
+.city-picker-header h2{font-size:24px!important;letter-spacing:-.35px!important}
+.city-picker-close{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border-radius:14px!important;background:#f4f6f6!important;font-size:29px!important;transition:background .18s,transform .18s!important}
+.city-picker-close:active,.country-picker-back:active{transform:scale(.94)!important}
+.city-country-control{padding:8px 12px!important;border:1px solid #e9eeee!important;border-radius:14px!important;background:#fff!important;box-shadow:0 3px 12px #162a2208!important;font-size:15px!important}
+.city-country-control b{display:grid!important;place-items:center!important;width:29px!important;height:29px!important;border-radius:10px!important;background:#edf7f1!important;color:#239965!important;font-size:18px!important}
+.city-search-box{height:56px!important;flex-basis:56px!important;border:1px solid #edf0f0!important;border-radius:18px!important;background:#f5f7f7!important;box-shadow:inset 0 1px 2px #17251a05!important;transition:border-color .2s,box-shadow .2s!important}
+.city-search-box:focus-within{border-color:#9bd4b7!important;box-shadow:0 0 0 4px #219b6810!important}
+.city-search-box>span{font-size:27px!important;color:#84918b!important}
+.city-current-block{padding:15px 15px!important;margin-bottom:20px!important;border:1px solid #eaf1ed!important;border-radius:18px!important;background:linear-gradient(120deg,#f7fbf8,#fff)!important;box-shadow:0 5px 18px #183c2808!important}
+.city-current-block h3,.city-popular-block h3{font-size:16px!important;margin-bottom:9px!important}
+.city-current-chip{min-height:42px!important;border:1px solid #e7efea!important;border-radius:12px!important;background:#fff!important;box-shadow:0 2px 8px #102d1d08!important}
+.city-current-chip span{display:grid!important;place-items:center!important;width:25px!important;height:25px!important;border-radius:50%!important;background:#e9f7ef!important;font-size:13px!important}
+.city-reset-location{padding:9px 12px!important;border-radius:12px!important;background:#eaf6ef!important;font-size:13px!important;transition:background .2s!important}
+.city-popular-block{padding:0 2px!important;margin-bottom:17px!important}
+.city-popular-list{gap:8px!important}
+.city-popular-chip{min-height:39px!important;padding:0 14px!important;border:1px solid #e9eeee!important;border-radius:13px!important;background:#fff!important;color:#58635e!important;font-size:14px!important;box-shadow:0 2px 7px #15271e06!important;transition:all .18s ease!important}
+.city-popular-chip:active{background:#eaf7ef!important;border-color:#b7dfc7!important;color:#168653!important;transform:scale(.97)!important}
+.city-list-heading{padding:10px 3px 11px!important;border-bottom:1px solid #e9eeee!important}
+.city-list-heading>span{font-size:17px!important}
+.city-results{padding-left:27px!important}
+.city-letter-group h4{position:sticky!important;top:0!important;z-index:1!important;padding:9px 13px!important;border-radius:10px!important;background:#f1f5f3!important;color:#26865a!important;font-size:14px!important}
+.city-result-row{min-height:62px!important;padding:8px 13px!important;border-bottom:1px solid #f0f2f1!important;transition:background .18s!important}
+.city-result-row:active{background:#f0f8f3!important}
+.city-result-row span{font-size:18px!important;font-weight:600!important}
+.city-result-row small{font-size:11px!important}
+.city-alphabet button{min-width:17px!important;min-height:16px!important;border-radius:6px!important}
+.city-alphabet button.active{background:#eaf6ef!important}
+.city-picker-footnote{padding:6px 10px!important;border-radius:10px!important;background:#f7f9f8!important}
+
+/* Country list as a modern searchable sheet */
+.country-picker-overlay{background:#fbfcfc!important}
+.country-picker-header{flex-basis:66px!important;gap:13px!important;padding-inline:20px!important;border-bottom:1px solid #edf1ef!important;box-shadow:0 5px 18px #15271e08!important;background:#fff!important}
+.country-picker-back{display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;border-radius:13px!important;background:#f2f6f3!important;color:#208b59!important;font-size:34px!important}
+.country-picker-search{height:45px!important;padding:0 16px!important;border:1px solid #e9efeb!important;border-radius:15px!important;background:#f7f9f8!important;font-size:17px!important;transition:border-color .2s,box-shadow .2s!important}
+.country-picker-search:focus{border-color:#a5d6b9!important;box-shadow:0 0 0 4px #239b6810!important;background:#fff!important}
+.country-picker-recommended{padding:17px 18px 15px!important;border:0!important;background:#fff!important}
+.country-picker-recommended h3{display:flex!important;align-items:center!important;gap:8px!important;margin-bottom:11px!important;font-size:16px!important}
+.country-picker-recommended h3:before{content:"✦";display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#eaf6ef;color:#21965e;font-size:13px}
+.country-recommended-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.country-recommended-row{
+ min-height:66px!important;justify-content:space-between!important;gap:8px!important;padding:9px 13px!important;
+ border:1px solid #e8efea!important;border-radius:15px!important;background:linear-gradient(145deg,#fff,#f8fbf9)!important;
+ box-shadow:0 3px 12px #142c1c08!important;transition:transform .18s,border-color .18s,background .18s!important;
+}
+.country-recommended-row:active,.country-picker-row:active{transform:scale(.985)!important;background:#eef8f2!important}
+.country-recommended-row span,.country-picker-row span{font-size:17px!important;font-weight:650!important}
+.country-recommended-row b,.country-picker-row b{display:grid!important;place-items:center!important;width:39px!important;height:29px!important;border-radius:7px!important;overflow:hidden!important;font-size:25px!important;box-shadow:0 1px 4px #1112!important}
+.country-picker-list-wrap{padding-top:8px!important;background:#fbfcfc!important}
+.country-picker-list{padding:0 12px 18px 0!important}
+.country-letter-group h4{position:sticky!important;top:0!important;z-index:1!important;margin:0 0 4px!important;padding:9px 13px!important;border-radius:10px!important;background:#f0f5f2!important;color:#218653!important;font-size:14px!important}
+.country-picker-row{
+ min-height:67px!important;justify-content:flex-end!important;gap:14px!important;padding:8px 14px!important;
+ margin:0 0 5px!important;border:1px solid #edf1ee!important;border-radius:14px!important;
+ background:#fff!important;box-shadow:0 2px 8px #142c1c05!important;direction:ltr!important;
+}
+.country-picker-row span{direction:rtl!important;text-align:right!important}
+.country-picker-row b{flex:0 0 39px!important}
+.country-picker-alphabet{flex-basis:25px!important;padding-block:8px!important}
+.country-picker-alphabet button{min-width:20px!important;min-height:19px!important;border-radius:6px!important;font-size:10px!important}
+.country-picker-alphabet button:active{background:#e9f5ee!important;color:#168653!important}
+.country-picker-empty{margin:18px!important;border-radius:14px!important;background:#fff!important}
+@media(max-width:650px){
+ .city-picker-screen{padding-inline:15px!important}
+ .city-current-block{padding:13px!important}
+ .city-reset-location{font-size:12px!important;padding:8px 9px!important}
+ .country-picker-recommended{padding-inline:15px!important}
+ .country-picker-row{min-height:64px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .city-picker-screen *, .country-picker-overlay *{transition:none!important;scroll-behavior:auto!important}
+}
