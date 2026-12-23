@@ -566,8 +566,8 @@ function ensureQuranFloatingPlayer(){
   playButton.onclick=async()=>{
     if(quranFloatingAudio.paused){try{quranFloatingAudio.playbackRate=quranPlaybackRate;await quranFloatingAudio.play()}catch(error){quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='تعذّر التشغيل، حاول مرة أخرى'}}else quranFloatingAudio.pause();
   };
-  quranFloatingAudio.addEventListener('play',()=>{playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
-  quranFloatingAudio.addEventListener('pause',()=>{playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل')});
+  quranFloatingAudio.addEventListener('play',()=>{quranFloatingPlayer.classList.add('is-playing');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
+  quranFloatingAudio.addEventListener('pause',()=>{quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل')});
   quranFloatingAudio.addEventListener('timeupdate',()=>{
     quranFloatingPlayer.querySelector('#quranMiniCurrent').textContent=clock(quranFloatingAudio.currentTime);
     if(Number.isFinite(quranFloatingAudio.duration)&&quranFloatingAudio.duration>0&&!seek.matches(':active'))seek.value=String(Math.round(quranFloatingAudio.currentTime/quranFloatingAudio.duration*1000));
