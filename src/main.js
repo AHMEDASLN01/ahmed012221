@@ -150,7 +150,8 @@ let quranReciterAudio=null;
 const preferredQuranReciters=[
   'Mishary','Alafasy','Abdul Basit','Abdulbaset','Husary','Hussary','Minshawi','Minshawy',
   'Sudais','Shuraim','Maher','Ghamdi','Dossary','Dussary','Qatami','Shatri','Hudhaify',
-  'Ajamy','Ajmi','Tablawi','Ayyub','Basfar','Idris Abkar','Salah Bukhatir','Fares Abbad'
+  'Ajamy','Ajmi','Tablawi','Ayyub','Basfar','Idris Abkar','Salah Bukhatir','Fares Abbad',
+  'Abdul Bari Ath-Thubaity','Abdullah Al-Matrood','Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
@@ -163,10 +164,8 @@ async function getQuranReciters(){
   const seen=new Set();
   for(const r of all){
     const name=normalizeReciterName(r.name);
-    const style=normalizeReciterName(r.style?.name);
     const key=normalizeReciterName(r.translated_name?.name||r.name);
     if(seen.has(key))continue;
-    if(style && !['murattal','hafs',''].includes(style))continue;
     seen.add(key);unique.push(r);
   }
   unique.sort((a,b)=>{
@@ -196,7 +195,13 @@ const quranReciterPortraitFiles=[
   {keys:['saad al ghamdi','al ghamdi','ghamdi'],file:'Saad al Ghamdi.jpg'},
   {keys:['shuraim','shuraym'],file:'Saud Shuraim doing the Khutbah.png'},
   {keys:['yasser','dossari','dosari','dussary'],file:'Yasser Al-Dosari (cropped).jpg'},
-  {keys:['ali jaber','abdullah ali jabir','abdullah ali jaber'],file:'Ali Abdullah Jaber.jpg'}
+  {keys:['ali jaber','abdullah ali jabir','abdullah ali jaber'],file:'Ali Abdullah Jaber.jpg'},
+  {keys:['abdul bari','ath thubaity','thubaity','thubaiti','subaiti'],file:'Abdulbari ath-Thubaity delivering sermon at Prophet\'s Mosque Medina.jpg'},
+  {keys:['abdullah al matrood','abdullah matrood','matrood'],file:'Abdullah Al Matroud.jpg'},
+  {keys:['abdullah awad al juhani','al juhani','juhany','juhani'],file:'Abdullah Al Juhany (Cropped).png'},
+  {keys:['adel al kalbani','adel kalbani','kalbani'],file:'Kalbani.jpg'},
+  {keys:['ali al hudhaifi','al hudhaifi','hudhaify','huthaify'],file:'Huthaify.jpg'},
+  {keys:['raad al kurdi','raad kurdi','al kurdi'],file:'Raad Mohammad Al Kurdi.png'}
 ];
 function normalizePortraitKey(value){
   return String(value||'').toLowerCase().normalize('NFD')
