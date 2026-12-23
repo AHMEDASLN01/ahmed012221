@@ -4369,3 +4369,32 @@ body:has(#prayerLocationModal) .bottom-nav{
  .location-world-panel .location-panel-head h2{font-size:22px!important}
  .location-world-step{margin:12px 0;padding:11px}
 }
+
+
+/* Premium world location selector with country flags */
+.location-world-panel{isolation:isolate}
+.location-world-panel .location-panel-head h2{font-weight:850!important}
+.location-world-panel .location-eyebrow{font-weight:750;letter-spacing:.35px}
+.location-world-step{transition:border-color .22s ease,background .22s ease,transform .22s ease}
+.location-world-step:focus-within{
+ border-color:rgba(226,199,137,.52)!important;
+ background:linear-gradient(135deg,rgba(218,192,132,.12),rgba(255,255,255,.035))!important;
+ transform:translateY(-1px)
+}
+.location-country-control{grid-column:2;display:flex;align-items:center;gap:10px;min-width:0}
+.location-country-control>span{
+ flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;
+ border-radius:12px;background:rgba(231,211,160,.12);font-size:23px;
+ box-shadow:inset 0 0 0 1px rgba(231,211,160,.18)
+}
+.location-world-step .location-country-control select{flex:1;min-width:0}
+.location-world-step .location-field-help{
+ grid-column:2;margin-top:7px;color:rgba(229,232,219,.48);font-size:10px;line-height:1.6
+}
+.location-world-panel .location-save{letter-spacing:.1px}
+.location-world-panel .location-save span:last-child{font-size:20px;transition:transform .2s ease}
+.location-world-panel .location-save:hover span:last-child{transform:translateX(-4px)}
+@media(max-width:650px){
+ .location-country-control>span{flex-basis:34px;width:34px;height:34px;font-size:21px}
+ .location-world-step .location-field-help{font-size:10px}
+}
