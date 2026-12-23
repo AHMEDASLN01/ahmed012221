@@ -4398,3 +4398,110 @@ body:has(#prayerLocationModal) .bottom-nav{
  .location-country-control>span{flex-basis:34px;width:34px;height:34px;font-size:21px}
  .location-world-step .location-field-help{font-size:10px}
 }
+
+
+/* City picker redesign — clean white, mobile-first layout inspired by the supplied reference. */
+.prayer-location-modal.city-picker-modal{
+  position:fixed!important;inset:0!important;z-index:10080!important;
+  display:block!important;padding:0!important;margin:0!important;
+  background:#fff!important;color:#15191d!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.city-picker-screen{
+  position:relative!important;width:100%!important;height:100%!important;max-height:100dvh!important;
+  overflow:hidden!important;display:flex!important;flex-direction:column!important;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) 22px calc(env(safe-area-inset-bottom,0px) + 14px)!important;
+  box-sizing:border-box!important;background:#fff!important;color:#171a1d!important;
+  font-family:'IBM Plex Sans Arabic',sans-serif!important;
+}
+.city-picker-header{
+  min-height:58px!important;display:grid!important;grid-template-columns:1fr auto 1fr!important;
+  align-items:center!important;gap:8px!important;margin-bottom:22px!important;
+}
+.city-picker-header h2{grid-column:2!important;grid-row:1!important;margin:0!important;font-size:23px!important;font-weight:700!important;color:#15191d!important;white-space:nowrap}
+.city-picker-close{
+  grid-column:3!important;grid-row:1!important;justify-self:end!important;
+  width:42px!important;height:42px!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:#171a1d!important;font-size:32px!important;font-weight:300!important;cursor:pointer!important;
+}
+.city-country-control{
+  grid-column:1!important;grid-row:1!important;justify-self:start!important;
+  display:flex!important;align-items:center!important;gap:7px!important;
+  margin:0!important;color:#171a1d!important;font-size:17px!important;font-weight:650!important;white-space:nowrap!important;
+}
+.city-country-control b{font-size:22px!important}
+.city-country-control select{
+  position:absolute!important;inset-inline-start:0!important;top:0!important;width:118px!important;height:58px!important;
+  opacity:0!important;cursor:pointer!important;
+}
+.city-search-box{
+  flex:0 0 58px!important;display:flex!important;align-items:center!important;gap:10px!important;
+  padding:0 18px!important;margin:0 0 30px!important;border:0!important;border-radius:22px!important;
+  background:#f2f4f5!important;color:#a4aaad!important;box-sizing:border-box!important;
+}
+.city-search-box>span{font-size:31px!important;line-height:1!important;font-family:Arial,sans-serif!important}
+.city-search-box input{
+  width:100%!important;min-width:0!important;height:100%!important;border:0!important;outline:0!important;
+  background:transparent!important;color:#20252a!important;font:inherit!important;font-size:18px!important;
+}
+.city-search-box input::placeholder{color:#a2a8ab!important}
+.city-search-box button{border:0!important;background:transparent!important;color:#9aa1a4!important;font-size:24px!important}
+.city-current-block{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 24px!important}
+.city-current-block h3,.city-popular-block h3{
+  margin:0 0 12px!important;color:#252a2e!important;font-size:18px!important;font-weight:650!important;
+}
+.city-current-chip{
+  display:inline-flex!important;align-items:center!important;gap:9px!important;
+  min-height:44px!important;padding:0 14px!important;border:0!important;border-radius:10px!important;
+  background:#f3f5f5!important;color:#252a2e!important;font:inherit!important;font-size:15px!important;
+}
+.city-current-chip span{color:#20a36b!important;font-size:18px!important}
+.city-reset-location{border:0!important;background:transparent!important;color:#269b68!important;font:inherit!important;font-size:15px!important;font-weight:650!important;white-space:nowrap!important}
+.city-popular-block{margin:0 0 19px!important}
+.city-popular-list{display:flex!important;flex-wrap:wrap!important;gap:9px!important}
+.city-popular-chip{
+  min-height:42px!important;padding:0 14px!important;border:0!important;border-radius:9px!important;
+  background:#f2f4f5!important;color:#687176!important;font:inherit!important;font-size:15px!important;
+}
+.city-list-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 2px 9px!important;border-bottom:1px solid #eceff0!important}
+.city-list-heading>span{font-size:18px!important;font-weight:700!important;color:#202529!important}
+.city-list-heading small{font-size:12px!important;color:#8b9397!important}
+.city-results-layout{position:relative!important;display:flex!important;flex:1 1 auto!important;min-height:90px!important;overflow:hidden!important;direction:ltr!important}
+.city-results{
+  flex:1!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  padding:0 0 20px 24px!important;direction:rtl!important;scrollbar-width:thin!important;scrollbar-color:#d8dddf transparent!important;
+}
+.city-letter-group h4{
+  margin:0!important;padding:12px 8px!important;background:#f3f5f6!important;
+  color:#242a2e!important;font-size:16px!important;font-weight:650!important;
+}
+.city-result-row{
+  width:100%!important;min-height:65px!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:3px!important;
+  padding:8px 10px!important;border:0!important;border-bottom:1px solid #edf0f1!important;
+  background:#fff!important;color:#171b1e!important;text-align:right!important;font:inherit!important;
+}
+.city-result-row span{font-size:19px!important;font-weight:500!important}
+.city-result-row small{font-size:12px!important;color:#899195!important}
+.city-result-row.selected{color:#219b68!important}
+.city-alphabet{
+  flex:0 0 19px!important;display:flex!important;flex-direction:column!important;justify-content:space-around!important;
+  align-items:center!important;padding:4px 0!important;overflow:auto!important;direction:ltr!important;
+}
+.city-alphabet button{padding:1px!important;border:0!important;background:transparent!important;color:#7c858a!important;font:600 10px Arial,sans-serif!important}
+.city-alphabet button.active{color:#1b9a68!important;font-weight:900!important}
+.city-empty-state,.city-loading{
+  display:grid!important;place-items:center!important;min-height:150px!important;padding:20px!important;
+  color:#8a9296!important;text-align:center!important;font-size:14px!important;
+}
+.city-picker-footnote{margin:8px 2px 0!important;color:#9aa1a4!important;font-size:11px!important;line-height:1.6!important}
+body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!important}
+@media(max-width:650px){
+  .city-picker-screen{padding-inline:16px!important}
+  .city-picker-header{margin-bottom:18px!important}
+  .city-picker-header h2{font-size:21px!important}
+  .city-search-box{margin-bottom:25px!important}
+  .city-current-block{margin-bottom:21px!important}
+  .city-popular-chip{min-height:40px!important;padding-inline:12px!important;font-size:14px!important}
+  .city-result-row{min-height:61px!important}
+}
