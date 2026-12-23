@@ -3276,3 +3276,114 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  .prayer-card-time{font-size:27px!important}
  .prayer-action-bell,.prayer-action-lock{width:32px!important;height:32px!important;border-radius:11px!important}
 }
+
+
+/* Royal prayer cards: midnight enamel, ivory typography and restrained gold filigree. */
+.prayer-times-list{
+  gap:18px!important;
+  margin:22px 0 30px!important;
+}
+.prayer-time-row{
+  min-height:184px!important;
+  padding:18px 18px 15px!important;
+  border:1px solid rgba(231,202,145,.38)!important;
+  border-radius:25px!important;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(221,184,112,.18),transparent 42%),
+    radial-gradient(circle at 0% 100%,rgba(106,130,165,.20),transparent 48%),
+    linear-gradient(145deg,#202d43 0%,#172337 52%,#111c2d 100%)!important;
+  box-shadow:0 17px 32px rgba(12,17,32,.30),inset 0 1px 0 rgba(255,244,215,.16),inset 0 -2px 0 rgba(5,11,22,.35)!important;
+}
+.prayer-time-row::before{
+  inset:7px!important;
+  border:1px solid rgba(224,194,139,.22)!important;
+  border-radius:19px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.035),transparent 48%)!important;
+}
+.prayer-time-row::after{
+  width:130px!important;height:130px!important;
+  left:-48px!important;top:-55px!important;
+  border:1px solid rgba(231,202,145,.22)!important;
+  box-shadow:0 0 0 9px rgba(231,202,145,.035),0 0 0 20px rgba(231,202,145,.025),0 0 0 33px rgba(231,202,145,.018)!important;
+}
+.prayer-time-row.current{
+  border-color:rgba(255,224,166,.88)!important;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(255,239,199,.35),transparent 48%),
+    radial-gradient(circle at 0% 100%,rgba(255,209,142,.22),transparent 50%),
+    linear-gradient(145deg,#66533c 0%,#463c39 48%,#292d3d 100%)!important;
+  box-shadow:0 18px 36px rgba(12,17,32,.34),0 0 0 1px rgba(255,224,166,.14),inset 0 1px 0 rgba(255,248,222,.27)!important;
+}
+.prayer-row-icon{
+  width:43px!important;height:43px!important;
+  border-radius:14px!important;
+  color:#f4d9a2!important;
+  border:1px solid rgba(235,204,145,.40)!important;
+  background:linear-gradient(145deg,rgba(238,207,151,.20),rgba(238,207,151,.055))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.18),0 6px 15px rgba(5,10,20,.22)!important;
+}
+.prayer-row-icon svg{stroke:#f4d9a2!important}
+.prayer-row-name{
+  color:#fff9eb!important;
+  font-size:clamp(19px,2.4vw,25px)!important;
+  font-weight:850!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.28)!important;
+}
+.prayer-card-time{
+  color:#fff5df!important;
+  font-size:clamp(28px,3.2vw,37px)!important;
+  letter-spacing:.7px!important;
+  text-shadow:0 3px 14px rgba(0,0,0,.32)!important;
+}
+.prayer-card-time small{color:#e5c994!important}
+.prayer-time-row.current .prayer-row-name,
+.prayer-time-row.current .prayer-card-time{color:#ffe2a9!important}
+.prayer-time-row.current .prayer-row-icon{
+  color:#ffe2a9!important;border-color:rgba(255,226,169,.55)!important;
+}
+.prayer-card-actions{gap:9px!important}
+.prayer-action-bell,.prayer-action-lock{
+  width:37px!important;height:37px!important;
+  border-radius:12px!important;
+  color:#eadfc9!important;
+  border:1px solid rgba(235,211,169,.28)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.18)!important;
+}
+.prayer-action-bell.is-active{
+  color:#ffe0a2!important;
+  border-color:rgba(255,221,157,.78)!important;
+  background:linear-gradient(145deg,rgba(255,211,130,.30),rgba(255,211,130,.09))!important;
+  box-shadow:0 0 0 3px rgba(255,215,145,.10),0 5px 14px rgba(0,0,0,.18)!important;
+}
+.prayer-action-lock.is-active{
+  color:#ffe0a2!important;
+  border-color:rgba(255,221,157,.70)!important;
+  background:linear-gradient(145deg,rgba(255,211,130,.24),rgba(255,211,130,.07))!important;
+}
+.prayer-time-row.current::marker{color:#f4d9a2}
+@media(hover:hover){
+ .prayer-time-row:hover{
+   transform:translateY(-4px)!important;
+   border-color:rgba(255,224,166,.68)!important;
+   box-shadow:0 22px 38px rgba(8,13,25,.38),inset 0 1px 0 rgba(255,244,215,.2)!important;
+ }
+}
+@media(max-width:650px){
+ .prayer-times-list{gap:12px!important;margin:16px 0 24px!important}
+ .prayer-time-row{min-height:158px!important;padding:14px 12px 12px!important;border-radius:22px!important}
+ .prayer-time-row::before{inset:6px!important;border-radius:16px!important}
+ .prayer-row-icon{width:35px!important;height:35px!important;border-radius:12px!important}
+ .prayer-row-name{font-size:19px!important}
+ .prayer-card-time{font-size:26px!important}
+ .prayer-card-actions{gap:7px!important}
+ .prayer-action-bell,.prayer-action-lock{width:32px!important;height:32px!important;border-radius:10px!important}
+}
+.prayer-times-list .prayer-time-row:last-child{
+  grid-column:1 / -1!important;
+  width:calc(50% - 9px)!important;
+  justify-self:center!important;
+}
+@media(max-width:650px){
+ .prayer-times-list .prayer-time-row:last-child{width:calc(50% - 6px)!important}
+}
