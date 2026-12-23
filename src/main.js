@@ -1044,6 +1044,7 @@ function renderMushafPage(page){
 
 function render() {
   if(activeTab==='quran'){renderQuran();return;}
+  if(activeTab==='prayer'){renderPrayer();return;}
   app.innerHTML = `
     <main class="shell">
       <header class="topbar">
@@ -1070,11 +1071,44 @@ function render() {
     <div class="toast" aria-live="polite"></div>`;
   bind();
 }
+function renderPrayer(){
+  app.innerHTML = `
+    <main class="prayer-screen">
+      <header class="prayer-header">
+        <div class="prayer-header-actions">
+          <button class="prayer-header-icon" data-action="qibla" aria-label="القبلة">◎</button>
+          <button class="prayer-header-icon" data-action="calendar" aria-label="التقويم">▦</button>
+        </div>
+        <div class="prayer-heading"><h1>مواقيت الصلاة</h1><p>٧ رجب ١٤٤٨ هـ</p></div>
+      </header>
+
+      <section class="prayer-next-card">
+        <div class="prayer-next-image"></div><div class="prayer-next-overlay"></div>
+        <div class="prayer-next-copy">
+          <div class="prayer-location">الموصل <span>●</span></div>
+          <div class="prayer-next-name">العشاء القادمة</div>
+          <strong id="prayerFeatureTime">06:21 <small>م</small></strong>
+          <div class="prayer-next-remaining" id="prayerFeatureRemaining">بعد ٥٢ دقيقة</div>
+        </div>
+      </section>
+
+      <section class="prayer-times-list" aria-label="مواقيت الصلاة">
+        ${prayers.map((p,i)=>`<button class="prayer-time-row ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-row-alert">♧</span><b>${p.time} <small>${i<2?'ص':'م'}</small></b><span class="prayer-row-name">${p.name}</span><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-check">${i===4?'▣':'○'}</span></button>`).join('')}
+      </section>
+
+      <section class="prayer-extra-times"><div><b>الشروق</b><strong>07:13 <small>ص</small></strong></div><div><b>منتصف الليل</b><strong>11:17 <small>م</small></strong></div></section>
+      <section class="prayer-log-heading"><h2>سجل الصلاة</h2><button data-action="calendar" aria-label="سجل الصلاة">▣</button></section>
+      <div class="prayer-screen-space"></div>
+    </main>
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
+    <div class="toast" aria-live="polite"></div>`;
+  bind();
+}
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 function bind(){
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab!=='quran')stopAndCloseQuranPlayer();if(activeTab==='quran')renderQuran();else render()});
   document.querySelectorAll('[data-prayer]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.prayer-item').forEach(x=>x.classList.remove('current'));btn.classList.add('current');toast(`تم اختيار صلاة ${btn.dataset.prayer}`)});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='calendar'){toast('سجل الصلاة قيد التجهيز')}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
 // Keep the complete app (including its bottom navigation) hidden until the intro finishes.
