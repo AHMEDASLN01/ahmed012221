@@ -1101,8 +1101,8 @@ function openPrayerLocationPicker(){
         <button type="button" class="city-reset-location" id="resetCityLocation">إعادة تحديد الموقع</button>
       </section>
       <section class="city-popular-block"><h3>مدن مشهورة</h3><div class="city-popular-list" id="popularCityList"></div></section>
-      <div class="city-list-heading"><span>المدن والمحافظات</span><small id="cityResultCount">اختر مدينة أو محافظة</small></div>
-      <section class="city-inline-regions" id="cityInlineRegions" aria-label="المحافظات والولايات"><div class="city-inline-regions-title">المحافظات والولايات</div><div class="city-inline-regions-list"></div></section>
+      <div class="city-list-heading"><span>المحافظات والمدن</span><small id="cityResultCount">اختر المحافظة أولاً</small></div>
+      <section class="city-inline-regions" id="cityInlineRegions" aria-label="قائمة المحافظات والولايات"><div class="city-inline-regions-head"><div><b>المحافظات والولايات</b><small>اختر منطقة لعرض المدن التابعة لها</small></div><span class="city-regions-count"></span></div><div class="city-inline-regions-list"></div></section>
       <div class="city-results-layout">
         <nav class="city-alphabet" aria-label="التنقل الأبجدي" id="cityAlphabet"></nav>
         <div class="city-results" id="cityResults"><div class="city-empty-state">اكتب اسم المدينة لعرض النتائج</div></div>
@@ -1215,10 +1215,14 @@ function openPrayerLocationPicker(){
   const renderInlineRegions=record=>{
     const regions=[...new Set((record?.regions||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
     const list=inlineRegions?.querySelector('.city-inline-regions-list');
+    const total=inlineRegions?.querySelector('.city-regions-count');
     if(!list)return;
+    if(!record){inlineRegions.hidden=true;return}
+    inlineRegions.hidden=false;
+    if(total)total.textContent=regions.length?regions.length.toLocaleString('ar')+' منطقة':'';
     list.innerHTML=regions.length
-      ?regions.map(name=>'<button type="button" class="city-inline-region" data-region="'+escapeCityHtml(name)+'">'+escapeCityHtml(name)+'</button>').join('')
-      :'<span class="city-inline-regions-empty">لا توجد محافظات مسجلة لهذا البلد في الملف.</span>';
+      ?regions.map((name,index)=>'<button type="button" class="city-inline-region" data-region="'+escapeCityHtml(name)+'"><span class="city-region-index">'+String(index+1).padStart(2,'0')+'</span><span class="city-region-name">'+escapeCityHtml(name)+'</span><span class="city-region-arrow" aria-hidden="true">‹</span></button>').join('')
+      :'<div class="city-inline-regions-empty">لا تتوفر قائمة محافظات لهذا البلد في ملف البيانات. يمكنك البحث عن المدينة مباشرة.</div>';
     inlineRegions.querySelectorAll('[data-region]').forEach(btn=>btn.onclick=()=>{
       search.value=btn.dataset.region;
       clearTimeout(searchTimer);
