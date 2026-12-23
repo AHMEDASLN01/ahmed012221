@@ -3520,42 +3520,16 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 @media(prefers-reduced-motion:reduce){.prayer-time-row{animation:none!important}}
 
 
-/* Make the leaves visibly drift and fall over the prayer cards. */
-.prayer-time-row{
-  position:relative!important;
-  isolation:isolate;
-  overflow:hidden!important;
-}
-.prayer-time-row > *{
-  position:relative;
-  z-index:2;
-}
-.prayer-time-row::before,
-.prayer-time-row::after{
-  content:"";
-  position:absolute;
-  inset:-55% -8%;
-  z-index:1;
-  pointer-events:none;
-  background-repeat:repeat;
-  will-change:transform;
-}
-.prayer-time-row::before{
-  opacity:.48;
-  background-size:115px 105px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='115' height='105' viewBox='0 0 115 105'%3E%3Cg fill='%23f1d49a' fill-opacity='.78' stroke='%23fff0c7' stroke-opacity='.65' stroke-width='1'%3E%3Cpath d='M22 17C8 10 7 1 9 0c12 1 21 7 19 17-2 4-4 4-6 0Z'/%3E%3Cpath d='M84 72C70 64 69 54 72 52c12 2 20 8 17 18-2 4-4 4-5 2Z'/%3E%3C/g%3E%3C/svg%3E");
-  animation:prayer-leaf-drift 8s linear infinite;
-}
-.prayer-time-row::after{
-  opacity:.28;
-  background-size:175px 145px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='175' height='145' viewBox='0 0 175 145'%3E%3Cg fill='%23ffe6b1' fill-opacity='.8' stroke='%23fff4d9' stroke-opacity='.5'%3E%3Cpath d='M130 25C112 16 111 4 115 2c15 3 24 12 20 23-2 4-4 4-5 0Z'/%3E%3Cpath d='M42 111C26 102 25 91 29 89c14 3 22 11 18 21-2 4-4 4-5 1Z'/%3E%3C/g%3E%3C/svg%3E");
-  animation:prayer-leaf-drift 13s linear infinite reverse;
-}
-@keyframes prayer-leaf-drift{
-  from{transform:translate3d(-12px,-48%,0) rotate(-3deg)}
-  to{transform:translate3d(20px,48%,0) rotate(9deg)}
-}
-@media(prefers-reduced-motion:reduce){
-  .prayer-time-row::before,.prayer-time-row::after{animation:none!important}
-}
+/* Actual falling leaf elements; preserve the card's decorative pseudo-elements. */
+.prayer-time-row{position:relative!important;overflow:hidden!important;isolation:isolate}
+.prayer-falling-leaves{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.prayer-falling-leaves .falling-leaf{position:absolute;top:-28px;display:block;font-size:21px;line-height:1;opacity:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:prayer-leaf-drop var(--fall-duration,5.8s) linear var(--fall-delay,0s) infinite;will-change:transform,opacity}
+.prayer-falling-leaves .falling-leaf:nth-child(1){left:8%;--fall-duration:5.4s;--fall-delay:-2.1s;font-size:19px}
+.prayer-falling-leaves .falling-leaf:nth-child(2){left:24%;--fall-duration:6.8s;--fall-delay:-4.6s;font-size:16px}
+.prayer-falling-leaves .falling-leaf:nth-child(3){left:43%;--fall-duration:5.9s;--fall-delay:-1.4s;font-size:22px}
+.prayer-falling-leaves .falling-leaf:nth-child(4){left:61%;--fall-duration:7.1s;--fall-delay:-5.2s;font-size:17px}
+.prayer-falling-leaves .falling-leaf:nth-child(5){left:77%;--fall-duration:5.7s;--fall-delay:-3.3s;font-size:20px}
+.prayer-falling-leaves .falling-leaf:nth-child(6){left:92%;--fall-duration:6.5s;--fall-delay:-.8s;font-size:16px}
+@keyframes prayer-leaf-drop{0%{transform:translate3d(-8px,-18px,0) rotate(-35deg);opacity:0}10%{opacity:.95}35%{transform:translate3d(17px,55px,0) rotate(95deg)}65%{transform:translate3d(-13px,112px,0) rotate(205deg);opacity:.9}90%{opacity:.75}100%{transform:translate3d(12px,185px,0) rotate(330deg);opacity:0}}
+.prayer-card-top,.prayer-card-time,.prayer-card-actions{position:relative!important;z-index:2!important}
+@media(prefers-reduced-motion:reduce){.prayer-falling-leaves .falling-leaf{animation:none!important;opacity:.65;top:45%}}
