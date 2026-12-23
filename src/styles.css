@@ -4074,3 +4074,30 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
     linear-gradient(145deg,#102719 0%,#123a25 58%,#185033 100%)!important;
   background-color:#102719!important;
 }
+
+
+/* Frosted-glass split treatment: navy on one half, forest green on the other. */
+.prayer-screen .prayer-time-row{
+  position:relative!important;
+  overflow:hidden!important;
+  background-image:
+    linear-gradient(90deg,rgba(24,55,86,.82) 0%,rgba(24,55,86,.82) 49.35%,rgba(218,199,151,.38) 49.7%,rgba(218,199,151,.38) 50.3%,rgba(20,67,45,.84) 50.65%,rgba(20,67,45,.84) 100%),
+    linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.035) 38%,rgba(255,255,255,.075) 70%,rgba(255,255,255,.015))!important;
+  background-color:rgba(13,35,48,.78)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(135%)!important;
+  backdrop-filter:blur(16px) saturate(135%)!important;
+  border:1px solid rgba(206,220,207,.34)!important;
+  box-shadow:0 15px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(5,15,20,.28)!important;
+}
+.prayer-screen .prayer-time-row.current{
+  background-image:
+    linear-gradient(90deg,rgba(34,73,108,.88) 0%,rgba(34,73,108,.88) 49.35%,rgba(239,211,151,.68) 49.7%,rgba(239,211,151,.68) 50.3%,rgba(27,86,55,.90) 50.65%,rgba(27,86,55,.90) 100%),
+    linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.045) 42%,rgba(255,255,255,.11) 72%,rgba(255,255,255,.025))!important;
+  background-color:rgba(17,48,55,.84)!important;
+  border-color:rgba(231,211,160,.68)!important;
+  box-shadow:0 17px 34px rgba(0,0,0,.43),0 0 0 1px rgba(224,202,146,.14),inset 0 1px 0 rgba(255,255,255,.31),inset 0 -1px 0 rgba(5,15,20,.25)!important;
+}
+.prayer-screen .prayer-time-row .prayer-row-name,
+.prayer-screen .prayer-time-row .prayer-card-time{
+  text-shadow:0 1px 8px rgba(0,0,0,.35)!important;
+}
