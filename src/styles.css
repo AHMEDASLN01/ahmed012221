@@ -2601,3 +2601,69 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .mushaf-reader.reader-dark .mushaf-page-verse-number::after{
   border-color:#e0c47c!important;
 }
+
+
+/* Final unified Mushaf ayah badge: ornament and digit share one centered frame. */
+.mushaf-reader .mushaf-page-verse-number{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  vertical-align:middle!important;
+  width:2.05em!important;
+  min-width:2.05em!important;
+  height:2.05em!important;
+  margin:0 .16em!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  isolation:isolate!important;
+  color:#075331!important;
+  font-size:.9em!important;
+  font-weight:800!important;
+  line-height:1!important;
+  text-shadow:none!important;
+}
+.mushaf-reader .mushaf-page-verse-number::before,
+.mushaf-reader .mushaf-page-verse-number::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:1.48em!important;
+  height:1.48em!important;
+  inset:auto!important;
+  border:1.5px solid #b58b50!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+.mushaf-reader .mushaf-page-verse-number::before{
+  transform:translate(-50%,-50%) rotate(45deg)!important;
+}
+.mushaf-reader .mushaf-page-verse-number::after{
+  transform:translate(-50%,-50%)!important;
+}
+.mushaf-reader .mushaf-page-verse-digit{
+  position:relative!important;
+  z-index:1!important;
+  display:inline-block!important;
+  color:#075331!important;
+  font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif!important;
+  font-size:1em!important;
+  font-weight:900!important;
+  line-height:1!important;
+  text-shadow:0 0 2px #fff!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-number::before,
+.mushaf-reader.reader-dark .mushaf-page-verse-number::after{
+  border-color:#e0c47c!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-digit{
+  color:#f6e6b8!important;
+  text-shadow:0 1px 2px #00190f!important;
+}
