@@ -1171,24 +1171,14 @@ function openPrayerLocationPicker(){
     input.focus();
   };
   document.getElementById('openCountryPicker').onclick=openCountryPicker;
-  const loadRegions=async()=>{
-    if(regionsController)regionsController.abort();
+  const loadRegions=()=>{
     const record=countryRecord();
     countryRegions=[];selectedRegion='';regionSearch.value='';regionOptions.innerHTML='';
     if(!record){regionHint.textContent='اختر البلد أولاً لتحميل المحافظات والمناطق المتاحة.';return}
-    regionsController=new AbortController();
-    regionHint.textContent='جارٍ تحميل المحافظات والمناطق…';
-    try{
-      const response=await fetch('https://countriesnow.space/api/v0.1/countries/states/q?country='+encodeURIComponent(record.english),{signal:regionsController.signal});
-      if(!response.ok)throw new Error('regions');
-      const payload=await response.json();
-      const raw=Array.isArray(payload.data)?payload.data:(payload.data?.states||payload.data?.state||[]);
-      countryRegions=[...new Set(raw.map(item=>typeof item==='string'?item:item?.name||'').map(x=>x.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
-      regionOptions.innerHTML=countryRegions.map(name=>'<option value="'+name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></option>').join('');
-      regionHint.textContent=countryRegions.length?countryRegions.length+' محافظة أو منطقة متاحة. اختر واحدة لتضييق بحث المدن.':'لا توجد تقسيمات إدارية مسجلة لهذا البلد؛ يمكنك البحث عن المدينة مباشرة.';
-    }catch(error){
-      if(error.name!=='AbortError')regionHint.textContent='تعذر تحميل قائمة المحافظات الآن؛ يمكنك البحث عن المدينة مباشرة.';
-    }
+    countryRegions=[...new Set((record.regions||[]).map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+    const esc=value=>String(value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    regionOptions.innerHTML=countryRegions.map(name=>'<option value="'+esc(name)+'"></option>').join('');
+    regionHint.textContent=countryRegions.length?countryRegions.length+' محافظة أو منطقة من الملف. اختر واحدة لتضييق بحث المدن.':'لا توجد تقسيمات فرعية مسجلة لهذا البلد في ISO 3166-2؛ يمكنك البحث عن المدينة مباشرة.';
   };
   regionSearch.addEventListener('input',()=>{
     const value=regionSearch.value.trim();
@@ -1210,21 +1200,28 @@ function openPrayerLocationPicker(){
   };
   const loadCountries=async()=>{
     try{
-      const response=await fetch('https://restcountries.com/v3.1/all?fields=name,translations,cca2');
-      if(!response.ok)throw new Error('countries');
+      const response=await fetch('/data/country-regions.json');
+      if(!response.ok)throw new Error('country-data');
       const data=await response.json();
-      prayerWorldCountries=data.map(item=>({code:item.cca2,english:item.name?.common||'',arabic:item.translations?.ara?.common||item.name?.common||''})).filter(x=>x.code&&x.english).sort((a,b)=>a.arabic.localeCompare(b.arabic,'ar'));
+      let englishNames={};
+      try{
+        const namesResponse=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2');
+        if(namesResponse.ok){
+          const names=await namesResponse.json();
+          englishNames=Object.fromEntries(names.map(item=>[item.cca2,item.name?.common||'']));
+        }
+      }catch(error){}
+      prayerWorldCountries=data.map(item=>({code:item.code,arabic:item.name,english:englishNames[item.code]||item.name,regions:Array.isArray(item.regions)?item.regions:[]})).filter(x=>x.code&&x.arabic).sort((a,b)=>a.arabic.localeCompare(b.arabic,'ar'));
       country.innerHTML='<option value="">اختر البلد</option>'+prayerWorldCountries.map(x=>'<option value="'+x.code+'">'+prayerFlag(x.code)+' '+x.arabic+(x.arabic!==x.english?' · '+x.english:'')+'</option>').join('');
       const match=prayerWorldCountries.find(x=>x.arabic===saved.countryName||x.english===saved.countryName||x.code===saved.countryCode);
       country.value=match?.code||(prayerWorldCountries.some(x=>x.code==='TR')?'TR':'');
       document.getElementById('openCountryPicker').querySelector('span').textContent=prayerWorldCountries.find(x=>x.code===country.value)?.arabic||'البلد';
       drawPopular();
       loadRegions();
-      hint.textContent='اختر المحافظة إن رغبت، ثم ابحث عن المدينة.';
-
+      hint.textContent='اختر المحافظة من بيانات الملف، ثم ابحث عن المدينة بالاسم العربي أو الإنجليزي.';
     }catch(error){
       country.innerHTML='<option value="">تعذر تحميل البلدان</option>';
-      hint.textContent='تعذر تحميل قائمة البلدان. تحقق من الاتصال بالإنترنت.';
+      hint.textContent='تعذر تحميل ملف البلدان. حدّث الصفحة وحاول مرة أخرى.';
     }
   };
   let searchTimer,activeController=null,lastResults=[];
