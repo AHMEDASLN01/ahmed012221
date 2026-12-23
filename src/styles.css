@@ -2884,3 +2884,94 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 }
 .mushaf-reader.reader-dark .mushaf-page-verse-number::after{border-color:rgba(224,196,124,.9)!important;}
 .mushaf-reader.reader-dark .mushaf-page-verse-digit{color:#f6e6b8!important;text-shadow:0 1px 2px #00190f!important;}
+
+
+/* Final correction: keep the ayah numeral in normal flex layout at the medallion center. */
+.mushaf-reader .mushaf-page-ayah > .mushaf-page-verse-number{
+  display:inline-flex!important;
+  flex:0 0 2.25em!important;
+  align-items:center!important;
+  justify-content:center!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:2.25em!important;
+  min-width:2.25em!important;
+  max-width:2.25em!important;
+  height:2.25em!important;
+  margin:0 .18em!important;
+  padding:0!important;
+  vertical-align:middle!important;
+  line-height:1!important;
+  font-size:.62em!important;
+  color:transparent!important;
+  direction:ltr!important;
+  unicode-bidi:isolate!important;
+  overflow:visible!important;
+  isolation:isolate!important;
+}
+.mushaf-reader .mushaf-page-ayah > .mushaf-page-verse-number::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:7%!important;
+  width:auto!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  border:1.6px solid #b58b50!important;
+  border-radius:50%!important;
+  background:
+    radial-gradient(circle at 50% 0%,#075331 0 1.5px,transparent 2px),
+    radial-gradient(circle at 50% 100%,#075331 0 1.5px,transparent 2px),
+    radial-gradient(circle at 0% 50%,#075331 0 1.5px,transparent 2px),
+    radial-gradient(circle at 100% 50%,#075331 0 1.5px,transparent 2px),
+    transparent!important;
+  box-shadow:0 0 0 1px rgba(7,83,49,.35),inset 0 0 0 2px rgba(181,139,80,.18)!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+.mushaf-reader .mushaf-page-ayah > .mushaf-page-verse-number::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:17%!important;
+  width:auto!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  border:1px dotted rgba(181,139,80,.95)!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+.mushaf-reader .mushaf-page-ayah > .mushaf-page-verse-number > .mushaf-page-verse-digit{
+  display:block!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:center!important;
+  z-index:1!important;
+  color:#075331!important;
+  font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif!important;
+  font-size:1em!important;
+  font-weight:900!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  text-shadow:none!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-ayah > .mushaf-page-verse-number::before{
+  border-color:#e0c47c!important;
+  background:
+    radial-gradient(circle at 50% 0%,#e0c47c 0 1.5px,transparent 2px),
+    radial-gradient(circle at 50% 100%,#e0c47c 0 1.5px,transparent 2px),
+    radial-gradient(circle at 0% 50%,#e0c47c 0 1.5px,transparent 2px),
+    radial-gradient(circle at 100% 50%,#e0c47c 0 1.5px,transparent 2px),
+    transparent!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-ayah > .mushaf-page-verse-number::after{border-color:rgba(224,196,124,.9)!important}
+.mushaf-reader.reader-dark .mushaf-page-ayah > .mushaf-page-verse-number > .mushaf-page-verse-digit{color:#f6e6b8!important}
