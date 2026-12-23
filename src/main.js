@@ -1073,6 +1073,9 @@ function render() {
 }
 
 let prayerWorldCountries=[];
+function prayerFlag(code){
+  return String(code||'').toUpperCase().replace(/[A-Z]/g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
+}
 function fillLocationSelect(select,items,placeholder){
   select.innerHTML='<option value="">'+placeholder+'</option>'+items.map(v=>'<option value="'+String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
 }
@@ -1083,61 +1086,65 @@ function openPrayerLocationPicker(){
   modal.id='prayerLocationModal';modal.className='prayer-location-modal';modal.dir='rtl';
   modal.innerHTML=`
     <div class="prayer-location-panel location-world-panel" role="dialog" aria-modal="true" aria-labelledby="locationPickerTitle">
-      <div class="location-panel-head"><div><span class="location-eyebrow">تخصيص مواقيت الصلاة</span><h2 id="locationPickerTitle">حدد موقعك حول العالم</h2></div><button type="button" class="location-close" aria-label="إغلاق">×</button></div>
-      <p class="location-panel-note">اختر أي دولة، ثم اكتب المحافظة والمدينة. ستظهر اقتراحات من خريطة العالم.</p>
-      <div class="location-world-step"><span class="location-step-number">١</span><label for="locationCountry">الدولة</label><select id="locationCountry"><option value="">جارٍ تحميل جميع الدول…</option></select></div>
-      <div class="location-world-step"><span class="location-step-number">٢</span><label for="locationProvince">المحافظة / الولاية / المنطقة</label><input id="locationProvince" list="locationProvinceOptions" autocomplete="off" placeholder="اكتب اسم المحافظة"><datalist id="locationProvinceOptions"></datalist></div>
-      <div class="location-world-step"><span class="location-step-number">٣</span><label for="locationCity">المدينة</label><input id="locationCity" list="locationCityOptions" autocomplete="off" placeholder="اكتب اسم المدينة"><datalist id="locationCityOptions"></datalist></div>
-      <div class="location-world-hint" id="locationSearchHint"><span>✦</span> قاعدة بيانات عالمية — ابحث باسم مدينتك أو منطقتك</div>
-      <button type="button" class="location-save" id="savePrayerLocation"><span>اعتماد الموقع</span><span aria-hidden="true">←</span></button>
+      <div class="location-panel-head"><div><span class="location-eyebrow">تخصيص مواقيت الصلاة</span><h2 id="locationPickerTitle">موقعك… أينما كنت</h2></div><button type="button" class="location-close" aria-label="إغلاق">×</button></div>
+      <p class="location-panel-note">اختر الدولة من القائمة العالمية مع علمها، ثم ابحث عن المحافظة والمدينة. الاقتراحات تُجلب من بيانات الخرائط.</p>
+      <div class="location-world-step"><span class="location-step-number">١</span><label for="locationCountry">الدولة</label><div class="location-country-control"><span id="locationCountryFlag" aria-hidden="true">🌍</span><select id="locationCountry"><option value="">جارٍ تحميل دول العالم…</option></select></div></div>
+      <div class="location-world-step"><span class="location-step-number">٢</span><label for="locationProvince">المحافظة / الولاية / المنطقة</label><input id="locationProvince" list="locationProvinceOptions" autocomplete="off" placeholder="ابحث باسم المحافظة"><datalist id="locationProvinceOptions"></datalist><small class="location-field-help">اكتب أول حرفين لعرض اقتراحات المناطق.</small></div>
+      <div class="location-world-step"><span class="location-step-number">٣</span><label for="locationCity">المدينة</label><input id="locationCity" list="locationCityOptions" autocomplete="off" placeholder="ابحث باسم المدينة"><datalist id="locationCityOptions"></datalist><small class="location-field-help">يمكنك اختيار اقتراح أو كتابة اسم المدينة مباشرة.</small></div>
+      <div class="location-world-hint" id="locationSearchHint"><span>✦</span> أكثر من ٢٥٠ دولة وإقليماً — بحث عالمي للمناطق والمدن</div>
+      <button type="button" class="location-save" id="savePrayerLocation"><span>اعتماد الموقع وتحديث المواقيت</span><span aria-hidden="true">←</span></button>
     </div>`;
   document.body.appendChild(modal);
-  const country=document.getElementById('locationCountry'),province=document.getElementById('locationProvince'),city=document.getElementById('locationCity');
+  const country=document.getElementById('locationCountry'),flag=document.getElementById('locationCountryFlag'),province=document.getElementById('locationProvince'),city=document.getElementById('locationCity');
   const provinceList=document.getElementById('locationProvinceOptions'),cityList=document.getElementById('locationCityOptions'),hint=document.getElementById('locationSearchHint');
   const close=()=>modal.remove();
   modal.querySelector('.location-close').onclick=close;
   modal.addEventListener('click',e=>{if(e.target===modal)close()});
+  const countryRecord=()=>prayerWorldCountries.find(x=>x.code===country.value);
+  const updateFlag=()=>{const c=countryRecord();flag.textContent=c?prayerFlag(c.code):'🌍';flag.title=c?.arabic||'العالم'};
   const loadCountries=async()=>{
     try{
       const response=await fetch('https://restcountries.com/v3.1/all?fields=name,translations,cca2');
       if(!response.ok)throw new Error('countries');
       const data=await response.json();
       prayerWorldCountries=data.map(item=>({code:item.cca2,english:item.name?.common||'',arabic:item.translations?.ara?.common||item.name?.common||''})).filter(x=>x.code&&x.english).sort((a,b)=>a.arabic.localeCompare(b.arabic,'ar'));
-      country.innerHTML='<option value="">اختر الدولة من جميع دول العالم</option>'+prayerWorldCountries.map(x=>'<option value="'+x.code+'">'+x.arabic+(x.arabic!==x.english?' — '+x.english:'')+'</option>').join('');
+      country.innerHTML='<option value="">اختر الدولة</option>'+prayerWorldCountries.map(x=>'<option value="'+x.code+'">'+prayerFlag(x.code)+'　'+x.arabic+(x.arabic!==x.english?' · '+x.english:'')+'</option>').join('');
       const match=prayerWorldCountries.find(x=>x.arabic===saved.countryName||x.english===saved.countryName||x.code===saved.countryCode);
       if(match)country.value=match.code;
       else if(prayerWorldCountries.some(x=>x.code==='TR'))country.value='TR';
+      updateFlag();
       if(saved.province)province.value=saved.province;
       if(saved.city)city.value=saved.city;
     }catch(error){
-      country.innerHTML='<option value="">تعذر تحميل الدول — أعد فتح الإعدادات</option>';
-      hint.textContent='تحقق من اتصال الإنترنت لتحميل قائمة الدول.';
+      country.innerHTML='<option value="">تعذر تحميل قائمة الدول</option>';
+      hint.textContent='تعذر تحميل الدول. تحقق من الإنترنت ثم أعد فتح إعدادات الموقع.';
     }
   };
-  let provinceTimer,cityTimer;
-  const countryRecord=()=>prayerWorldCountries.find(x=>x.code===country.value);
+  let provinceTimer,cityTimer,searchController;
   const suggest=async(kind)=>{
-    const value=kind==='province'?province.value.trim():city.value.trim();
+    const value=(kind==='province'?province.value:city.value).trim();
     const record=countryRecord();
     if(value.length<2||!record)return;
-    const context=kind==='province'?record.english:[value,province.value.trim(),record.english].filter(Boolean).join(', ');
-    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&q='+encodeURIComponent(context);
+    if(searchController)searchController.abort();
+    searchController=new AbortController();
+    const context=kind==='province'?[value,record.english].join(', '):[value,province.value.trim(),record.english].filter(Boolean).join(', ');
+    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&dedupe=1&q='+encodeURIComponent(context);
     try{
-      const response=await fetch(url,{headers:{'Accept-Language':'ar,en'}});
+      const response=await fetch(url,{signal:searchController.signal,headers:{'Accept-Language':'ar,en'}});
       if(!response.ok)return;
       const results=await response.json();
-      const values=[...new Set(results.map(item=>{
+      const values=[...new Set(results.filter(item=>item.address?.country_code?.toUpperCase()===record.code).map(item=>{
         const a=item.address||{};
         return kind==='province'?(a.state||a.province||a.region||a.county||''):(a.city||a.town||a.village||a.municipality||a.hamlet||item.name||'');
       }).filter(Boolean))];
       const list=kind==='province'?provinceList:cityList;
       list.innerHTML=values.map(v=>'<option value="'+String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></option>').join('');
-      hint.textContent=values.length?'اختر اقتراحاً أو أكمل كتابة الاسم.':'لم تظهر اقتراحات؛ يمكنك كتابة الاسم يدوياً.';
-    }catch(error){}
+      hint.textContent=values.length?'اختر من الاقتراحات أو اكتب الاسم كاملاً.':'لا توجد اقتراحات مطابقة حالياً؛ يمكنك إدخال الاسم يدوياً.';
+    }catch(error){if(error.name!=='AbortError')hint.textContent='تعذر جلب الاقتراحات الآن؛ يمكنك متابعة كتابة الاسم.'}
   };
-  province.addEventListener('input',()=>{clearTimeout(provinceTimer);provinceTimer=setTimeout(()=>suggest('province'),650);city.value='';cityList.innerHTML=''});
-  city.addEventListener('input',()=>{clearTimeout(cityTimer);cityTimer=setTimeout(()=>suggest('city'),650)});
-  country.onchange=()=>{province.value='';city.value='';provinceList.innerHTML='';cityList.innerHTML='';hint.textContent='اكتب اسم المحافظة أو المنطقة لتظهر اقتراحات.'};
+  province.addEventListener('input',()=>{clearTimeout(provinceTimer);provinceTimer=setTimeout(()=>suggest('province'),750);city.value='';cityList.innerHTML=''});
+  city.addEventListener('input',()=>{clearTimeout(cityTimer);cityTimer=setTimeout(()=>suggest('city'),750)});
+  country.onchange=()=>{updateFlag();province.value='';city.value='';provinceList.innerHTML='';cityList.innerHTML='';hint.textContent='اكتب اسم المحافظة أو المنطقة لتظهر اقتراحات من الخريطة.'};
   loadCountries();
   document.getElementById('savePrayerLocation').onclick=async()=>{
     const record=countryRecord(),provinceName=province.value.trim(),cityName=city.value.trim();
@@ -1146,14 +1153,14 @@ function openPrayerLocationPicker(){
     save.disabled=true;save.innerHTML='<span>جارٍ تحديد الموقع…</span><span>⌛</span>';
     try{
       const q=encodeURIComponent([cityName,provinceName,record.english].join(', '));
-      const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q='+q,{headers:{'Accept-Language':'ar,en'}});
+      const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q='+q,{headers:{'Accept-Language':'ar,en'}});
       if(!response.ok)throw new Error('geocoding');
       const results=await response.json();
-      const exact=results.find(item=>item.address?.country_code?.toUpperCase()===record.code)||results[0];
-      if(!exact)throw new Error('not found');
+      const exact=results.find(item=>item.address?.country_code?.toUpperCase()===record.code);
+      if(!exact)throw new Error('not found in selected country');
       await applyPrayerLocation({countryName:record.arabic,countryCode:record.code,province:provinceName,city:cityName,lat:Number(exact.lat),lon:Number(exact.lon)});
       close();
-    }catch(error){save.disabled=false;save.innerHTML='<span>اعتماد الموقع</span><span aria-hidden="true">←</span>';toast('لم نعثر على الموقع، تأكد من كتابة المدينة والمحافظة بشكل صحيح');}
+    }catch(error){save.disabled=false;save.innerHTML='<span>اعتماد الموقع وتحديث المواقيت</span><span aria-hidden="true">←</span>';toast('لم نعثر على المدينة داخل الدولة المختارة، تحقق من الاسم وحاول مجدداً');}
   };
 }
 async function applyPrayerLocation(location){
