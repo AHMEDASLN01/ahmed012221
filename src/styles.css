@@ -1004,7 +1004,7 @@ body.intro-active #app{
 .mushaf-page-surah-title span{font-size:.72em;color:#eee8f2}
 .mushaf-page-basmalah{
   margin:0 auto 12px;
-  color:#fff;font-size:1.18em;line-height:1.6;
+  color:#fff;font-size:1.14em;line-height:1.6;
 }
 .mushaf-page-verses{
   direction:rtl;text-align:center;
@@ -1240,7 +1240,7 @@ body.intro-active #app{
 }
 .mushaf-page-surah-title{
   font-family:'Amiri Quran','Amiri',serif!important;
-  font-size:1.18em!important;
+  font-size:1.14em!important;
   line-height:1.35!important;
   font-weight:400!important;
   margin-bottom:clamp(140px,26vw,225px)!important;
@@ -1278,7 +1278,7 @@ body.intro-active #app{
     line-height:1.55!important;
   }
   .mushaf-page-surah-title{
-    font-size:1.18em!important;
+    font-size:1.14em!important;
     margin-bottom:clamp(130px,34vw,180px)!important;
   }
   .mushaf-page-basmalah{font-size:1.02em!important}
@@ -2188,7 +2188,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  min-height:64px!important;margin:0 auto 26px!important;background:linear-gradient(90deg,#075331,#1a8b50 50%,#075331)!important;
  border:4px double #d7b66d!important;font-size:1.2em!important;
 }
-.mushaf-reader.mushaf-fatiha-page .mushaf-page-basmalah{font-size:1.18em!important;margin:0 auto 16px!important}
+.mushaf-reader.mushaf-fatiha-page .mushaf-page-basmalah{font-size:1.14em!important;margin:0 auto 16px!important}
 .mushaf-reader.mushaf-fatiha-page .mushaf-page-verses{font-size:1.06em!important;line-height:2.12!important;text-align:center!important}
 .mushaf-reader.mushaf-fatiha-page .mushaf-page-bottom-ornament{height:clamp(22px,4vw,38px)!important;margin:22px -12px 0!important}
 .mushaf-reader .mushaf-page-number{color:#47704e!important}
@@ -2565,8 +2565,8 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   position:absolute!important;
   left:50%!important;
   top:50%!important;
-  width:1.18em!important;
-  height:1.18em!important;
+  width:1.14em!important;
+  height:1.14em!important;
   inset:auto!important;
   transform:translate(-50%,-50%) rotate(45deg)!important;
   border:1.5px solid #b58b50!important;
@@ -2583,8 +2583,8 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   position:absolute!important;
   left:50%!important;
   top:50%!important;
-  width:1.18em!important;
-  height:1.18em!important;
+  width:1.14em!important;
+  height:1.14em!important;
   inset:auto!important;
   transform:translate(-50%,-50%)!important;
   border:1.5px solid #b58b50!important;
@@ -2980,9 +2980,9 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 /* SVG medallion: the verse numeral is drawn inside the same vector as its frame. */
 .mushaf-reader .mushaf-verse-medallion{
   display:inline-block!important;
-  width:1.18em!important;
-  height:1.18em!important;
-  max-width:1.18em!important;
+  width:1.14em!important;
+  height:1.14em!important;
+  max-width:1.14em!important;
   vertical-align:middle!important;
   margin:0 .08em!important;
   overflow:visible!important;
