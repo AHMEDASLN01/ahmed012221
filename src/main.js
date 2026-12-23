@@ -152,8 +152,9 @@ const preferredQuranReciters=[
   'Husary','Minshawi','Muhammad Jibreel','Nasser Al-Qatami','Saad Al-Ghamdi',
   'Yasser Al-Dossari','Ali Jaber','Abdul Bari Ath-Thubaity','Abdullah Al-Matrood',
   'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi',
-  // Calm, measured voices replacing the previous four additions.
-  'Hani Ar-Rifai','Abdullah Basfar','Idris Abkar','Abu Bakr Al-Shatri','Muhammad Ayyub'
+  // Calm, measured voices.
+  'Hani Ar-Rifai','Abdullah Basfar','Idris Abkar','Abu Bakr Al-Shatri','Muhammad Ayyub',
+  'Ahmad Al-Nufais'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
@@ -163,7 +164,12 @@ async function getQuranReciters(){
   const response=await fetch('https://www.mp3quran.net/api/v3/reciters?language=eng');
   if(!response.ok)throw new Error('تعذر تحميل قائمة القراء');
   const payload=await response.json();
-  const all=(payload.reciters||[]).filter(r=>r&&Array.isArray(r.moshaf)&&r.moshaf.length);
+  const excludedNames=['mohammadalabdullah','mohammedalabdullah'];
+  const all=(payload.reciters||[]).filter(r=>{
+    if(!r||!Array.isArray(r.moshaf)||!r.moshaf.length)return false;
+    const name=normalizeReciterName(r.name);
+    return !excludedNames.some(excluded=>name.includes(excluded));
+  });
   const unique=[];
   const seen=new Set();
   for(const person of all){
@@ -566,11 +572,22 @@ async function playSurahFromIndex(chapter,options={}){
   try{
     let url='';
     if(reciter.source==='mp3quran'){
+      // Use the clean digital studio recording of Hani Al-Rifai's Al-Fatihah
+      // only; all his other surahs continue using his existing full mushaf.
+      const isHani=normalizeReciterName(reciter.name).includes('haniarrifai');
+      if(isHani&&Number(chapter)===1){
+        const cleanFatihah=await fetch('https://api.quran.com/api/v4/chapter_recitations/5/1?segments=true');
+        if(cleanFatihah.ok){
+          const cleanPayload=await cleanFatihah.json();
+          url=cleanPayload.audio_file?.audio_url||'';
+          quranAudioTimestamps=Array.isArray(cleanPayload.audio_file?.timestamps)?cleanPayload.audio_file.timestamps:[];
+        }
+      }
       // Resolve the exact recitation from MP3Quran v4. The v3 moshaf id is
       // not guaranteed to be the ayah-timing read id, which caused silent
       // timing failures for newly added reciters.
-      quranAudioTimestamps=[];
-      let v4Loaded=false;
+      let v4Loaded=!!url;
+      if(!v4Loaded)quranAudioTimestamps=[];
       try{
         const recitersResponse=await fetch('https://api.mp3quran.net/v4/reciters?q='+encodeURIComponent(reciter.name));
         if(recitersResponse.ok){
