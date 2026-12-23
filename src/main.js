@@ -1093,7 +1093,7 @@ function renderPrayer(){
       </section>
 
       <section class="prayer-times-list" aria-label="مواقيت الصلاة">
-        ${prayers.map((p,i)=>`<button class="prayer-time-row ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-row-alert">♧</span><b>${p.time} <small>${i<2?'ص':'م'}</small></b><span class="prayer-row-name">${p.name}</span><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-check">${i===4?'▣':'○'}</span></button>`).join('')}
+        ${prayers.map((p,i)=>`<button class="prayer-time-row ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-row-alert" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 22h18l-2.5-3.5v-6a6.5 6.5 0 0 0-13 0v6L7 22Z"/><path d="M13 26a3 3 0 0 0 6 0"/></svg></span><b>${p.time} <small>${i<2?'ص':'م'}</small></b><span class="prayer-row-name">${p.name}</span><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-check">${i===4?'<svg viewBox="0 0 24 24" aria-label="مكتملة"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'○'}</span></button>`).join('')}
       </section>
 
       <section class="prayer-extra-times"><div><b>الشروق</b><strong>07:13 <small>ص</small></strong></div><div><b>منتصف الليل</b><strong>11:17 <small>م</small></strong></div></section>
