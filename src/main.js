@@ -1071,6 +1071,29 @@ function render() {
     <div class="toast" aria-live="polite"></div>`;
   bind();
 }
+function updatePrayerCardStates(){
+  const rows=document.querySelectorAll('.prayer-time-row[data-prayer-card]');
+  if(!rows.length)return;
+  const schedule=[
+    {name:'الفجر',h:5,m:40},{name:'الظهر',h:12,m:5},
+    {name:'العصر',h:14,m:36},{name:'المغرب',h:16,m:54},
+    {name:'العشاء',h:18,m:21}
+  ];
+  const now=new Date();
+  const starts=schedule.map(p=>{const d=new Date(now);d.setHours(p.h,p.m,0,0);return d;});
+  let activeIndex=-1;
+  for(let i=0;i<schedule.length;i++){
+    const end=i===schedule.length-1?new Date(starts[0].getTime()+86400000):starts[i+1];
+    if(now>=starts[i]&&now<end){activeIndex=i;break;}
+  }
+  if(activeIndex<0)activeIndex=4;
+  rows.forEach((row,index)=>{
+    row.classList.toggle('current',index===activeIndex);
+    row.classList.toggle('completed',index<activeIndex);
+    row.classList.toggle('upcoming',index>activeIndex);
+    row.setAttribute('data-prayer-state',index===activeIndex?'active':index<activeIndex?'completed':'upcoming');
+  });
+}
 function renderPrayer(){
   app.innerHTML = `
     <main class="prayer-screen">
@@ -1093,7 +1116,7 @@ function renderPrayer(){
       </section>
 
       <section class="prayer-times-list" aria-label="مواقيت الصلاة">
-        ${prayers.map((p,i)=>`<article class="prayer-time-row ${i===4?'current':''}" data-prayer-card="${p.name}">
+        ${prayers.map((p,i)=>`<article class="prayer-time-row" data-prayer-card="${p.name}">
           <div class="prayer-falling-leaves" aria-hidden="true"><span class="falling-leaf">🍂</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍁</span><span class="falling-leaf">🍂</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍁</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍂</span></div>
           <div class="prayer-card-top"><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-name">${p.name}</span></div>
           <b class="prayer-card-time">${p.time} <small>${i<2?'ص':'م'}</small></b>
@@ -1110,6 +1133,7 @@ function renderPrayer(){
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
     <div class="toast" aria-live="polite"></div>`;
   bind();
+  updatePrayerCardStates();
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 const prayerReminderTimers = window.__hilalPrayerTimers || (window.__hilalPrayerTimers = {});
@@ -1207,6 +1231,9 @@ function updatePrayerClock(){
 updatePrayerClock();
 setInterval(updatePrayerClock,1000);
 
+
+// Refresh prayer-card lighting automatically as each prayer window ends.
+setInterval(updatePrayerCardStates,15000);
 
 // Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
 let lastScrollY = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
