@@ -4233,3 +4233,17 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   content:none!important;
   display:none!important;
 }
+
+
+/* Reliable CDN photo fallback for the next-prayer feature card. */
+.prayer-next-image{
+  background-color:#17352d!important;
+  background-image:
+    linear-gradient(100deg,rgba(7,24,29,.16),rgba(7,24,29,.34) 48%,rgba(7,20,28,.66)),
+    url("https://d3fphkxyf5o5bm.cloudfront.net/image-resize/format%3Dwebp%2Cw%3D1200/QwRY54Li1HMwD7oNfpdhuQdEQV118ENvVKVKgwIdFh")!important;
+  background-size:cover!important;
+  background-position:center 46%!important;
+  background-repeat:no-repeat!important;
+  filter:saturate(.98) brightness(.91)!important;
+}
+.prayer-next-image::after{display:none!important;content:none!important}
