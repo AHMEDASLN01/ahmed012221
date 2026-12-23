@@ -4159,7 +4159,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   border-color:rgba(235,231,220,.42)!important;
 }
 .prayer-screen .prayer-time-row:nth-child(1){
-  background-image:linear-gradient(110deg,rgba(14,25,47,.62),rgba(39,43,72,.48)),url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=80")!important;
+  background-image:linear-gradient(110deg,rgba(14,25,47,.62),rgba(39,43,72,.48)),url("https://images.unsplash.com/photo-1595495745827-85bcc5c9a028?auto=format&fit=crop&w=1000&q=80")!important;
 }
 .prayer-screen .prayer-time-row:nth-child(2){
   background-image:linear-gradient(110deg,rgba(15,39,61,.66),rgba(24,66,85,.46)),url("https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=80")!important;
@@ -4171,7 +4171,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   background-image:linear-gradient(110deg,rgba(45,30,53,.68),rgba(105,49,54,.48)),url("https://images.unsplash.com/photo-1501973801540-537f08ccae7b?auto=format&fit=crop&w=1000&q=80")!important;
 }
 .prayer-screen .prayer-time-row:nth-child(5){
-  background-image:linear-gradient(110deg,rgba(9,19,43,.72),rgba(31,37,76,.52)),url("https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1000&q=80")!important;
+  background-image:linear-gradient(110deg,rgba(9,19,43,.72),rgba(31,37,76,.52)),url("https://images.unsplash.com/photo-1672965562420-5b3632e1a59e?auto=format&fit=crop&w=1000&q=80")!important;
 }
 .prayer-screen .prayer-time-row.current{
   border-color:rgba(255,224,169,.82)!important;
