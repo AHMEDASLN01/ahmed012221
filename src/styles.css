@@ -4291,3 +4291,9 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   .prayer-location-modal{padding-bottom:150px!important}
   .prayer-location-panel{max-height:calc(100dvh - 180px)!important}
 }
+
+
+/* Hide the prayer screen bottom navigation while location settings are open. */
+body:has(#prayerLocationModal) .bottom-nav{
+  display:none!important;
+}
