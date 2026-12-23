@@ -3139,3 +3139,47 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   .prayer-row-alert svg{width:22px;height:22px}
   .prayer-row-check svg{width:19px;height:19px}
 }
+
+
+/* Prayer time rows: polished bell and lock details on every prayer card. */
+.prayer-time-row{
+  grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 42px 34px;
+  column-gap:5px;
+  padding:0 8px;
+  transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.prayer-time-row:not(.current):hover{
+  background:rgba(255,255,255,.055);
+  border-radius:18px;
+}
+.prayer-row-alert{
+  width:38px;height:38px;margin:auto;
+  border-radius:13px;
+  background:rgba(255,255,255,.075);
+  color:#f4d9dc;
+  transform:none!important;
+}
+.prayer-row-alert svg{width:22px;height:22px;stroke-width:1.9}
+.prayer-row-check{
+  display:grid;place-items:center;
+  width:30px;height:30px;margin:auto;
+  border:1px solid rgba(239,224,244,.22);
+  border-radius:10px;
+  color:#c7b9d0;
+  background:rgba(255,255,255,.045);
+}
+.prayer-row-check svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none}
+.prayer-time-row.current .prayer-row-alert{
+  color:#ffd1c4;background:rgba(255,203,190,.13)
+}
+.prayer-time-row.current .prayer-row-check{
+  color:#f5b6a8;border-color:rgba(245,182,168,.25);
+  background:rgba(245,182,168,.10)
+}
+@media(max-width:650px){
+ .prayer-time-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 25px 25px;column-gap:2px;padding:0 3px}
+ .prayer-row-alert{width:27px;height:27px;border-radius:9px}
+ .prayer-row-alert svg{width:17px;height:17px}
+ .prayer-row-check{width:23px;height:23px;border-radius:8px}
+ .prayer-row-check svg{width:14px;height:14px}
+}
