@@ -148,10 +148,10 @@ async function loadCompleteQuran(){
 let quranRecitersCache=null;
 let quranReciterAudio=null;
 const preferredQuranReciters=[
-  'Mishary','Alafasy','Abdul Basit','Abdulbaset','Husary','Hussary','Minshawi','Minshawy',
-  'Sudais','Shuraim','Maher','Ghamdi','Dossary','Dussary','Qatami','Shatri','Hudhaify',
-  'Ajamy','Ajmi','Tablawi','Ayyub','Basfar','Idris Abkar','Salah Bukhatir','Fares Abbad',
-  'Abdul Bari Ath-Thubaity','Abdullah Al-Matrood','Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi'
+  'Mishary','Abdul Basit','Sudais','Shuraim','Maher','Ahmed Al-Ajmi','Bandar Baleela',
+  'Husary','Minshawi','Muhammad Jibreel','Nasser Al-Qatami','Saad Al-Ghamdi',
+  'Yasser Al-Dossari','Ali Jaber','Abdul Bari Ath-Thubaity','Abdullah Al-Matrood',
+  'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
