@@ -154,7 +154,7 @@ const preferredQuranReciters=[
   'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi',
   // Calm, measured voices.
   'Hani Ar-Rifai','Abdullah Basfar','Idris Abkar','Abu Bakr Al-Shatri','Muhammad Ayyub',
-  'Ahmad Al-Nufais'
+  'Mansour Al-Salmi','Abdulrahman Musaad'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
@@ -164,7 +164,12 @@ async function getQuranReciters(){
   const response=await fetch('https://www.mp3quran.net/api/v3/reciters?language=eng');
   if(!response.ok)throw new Error('تعذر تحميل قائمة القراء');
   const payload=await response.json();
-  const excludedNames=['mohammadalabdullah','mohammedalabdullah'];
+  const excludedNames=[
+    'mohammadalabdullah','mohammedalabdullah',
+    'ahmadalnufais','ahmedalnufais',
+    'mohammadabdullkarem','mohammedabdullkarem',
+    'mohammadabdulkareem','mohammedabdulkareem'
+  ];
   const all=(payload.reciters||[]).filter(r=>{
     if(!r||!Array.isArray(r.moshaf)||!r.moshaf.length)return false;
     const name=normalizeReciterName(r.name);
