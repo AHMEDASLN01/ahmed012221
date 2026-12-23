@@ -4635,3 +4635,24 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 .city-region-block input::placeholder{color:#a0aaa4!important}
 .city-region-block small{font-size:11px!important;line-height:1.6!important;color:#89958e!important}
 @media(max-width:650px){.city-region-block{margin-bottom:15px!important;padding:11px 12px!important}}
+
+/* Refined country governorate selector */
+.city-region-filter-label{
+ display:flex!important;flex-direction:column!important;gap:7px!important;
+ margin:0 0 13px!important;padding:12px 14px!important;
+ border:1px solid #e4ece7!important;border-radius:15px!important;
+ background:linear-gradient(135deg,#f7fbf8,#fff)!important;
+ color:#34443a!important;font-size:13px!important;font-weight:750!important;
+}
+.city-region-filter-label select{
+ width:100%!important;min-height:45px!important;padding:0 13px!important;
+ border:1px solid #dfe9e2!important;border-radius:11px!important;
+ background:#fff!important;color:#26372d!important;font:inherit!important;
+ outline:none!important;
+}
+.city-region-filter-label select:focus{border-color:#83bd98!important;box-shadow:0 0 0 3px #27975b14!important}
+.city-governorate-group{margin:0 0 12px!important;padding:8px!important;border:1px solid #e8eee9!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 12px #142c1c08!important}
+.city-governorate-group>h4{position:sticky!important;top:0!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 7px!important;padding:11px 13px!important;border-radius:11px!important;background:linear-gradient(120deg,#edf6ef,#f7faf8)!important;color:#28734a!important;font-size:14px!important;font-weight:800!important}
+.city-governorate-group>h4 small{font-size:11px!important;font-weight:650!important;color:#6b8273!important}
+.city-governorate-group .city-result-row{border-radius:10px!important}
+@media(max-width:650px){.city-region-filter-label{margin-bottom:10px!important;padding:10px 11px!important}.city-governorate-group{padding:6px!important}}
