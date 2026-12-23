@@ -1128,7 +1128,8 @@ function bind(){
     if(enabled && 'Notification' in window && Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
     if(enabled && 'Notification' in window && Notification.permission==='denied'){toast('فعّل إشعارات الموقع من إعدادات المتصفح أولاً');return}
     localStorage.setItem(key,enabled?'1':'0');btn.setAttribute('aria-pressed',String(enabled));btn.classList.toggle('is-active',enabled);
-    if(enabled)schedulePrayerReminder(name);else if(prayerReminderTimers[name]){clearTimeout(prayerReminderTimers[name]);delete prayerReminderTimers[name]}\n    toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
+    if(enabled)schedulePrayerReminder(name);else if(prayerReminderTimers[name]){clearTimeout(prayerReminderTimers[name]);delete prayerReminderTimers[name]}
+    toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
   });
   document.querySelectorAll('[data-lock]').forEach(btn=>btn.onclick=()=>{
     const name=btn.dataset.lock,key='hilal-prayer-lock-'+name,locked=btn.getAttribute('aria-pressed')!=='true';
