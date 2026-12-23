@@ -3922,3 +3922,53 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   .prayer-screen .prayer-header-actions,
   .prayer-screen .prayer-heading{transform:translateY(4px)!important}
 }
+
+
+/* Final header edge alignment: tree photography touches the top and both side edges. */
+.prayer-screen .prayer-header{
+  margin-top:-18px!important;
+  padding-top:0!important;
+  min-height:132px!important;
+  width:100%!important;
+}
+.prayer-screen .prayer-header::before,
+.prayer-screen .prayer-header::after{
+  top:0!important;
+  bottom:auto!important;
+  width:min(42vw,250px)!important;
+  height:132px!important;
+  opacity:.56!important;
+  background-size:cover!important;
+  background-position:center top!important;
+}
+.prayer-screen .prayer-header::before{
+  left:0!important;
+  right:auto!important;
+  mask-image:linear-gradient(90deg,#000 0%,#000 24%,rgba(0,0,0,.82) 68%,transparent 100%)!important;
+  mask-composite:initial!important;
+}
+.prayer-screen .prayer-header::after{
+  right:0!important;
+  left:auto!important;
+  transform:scaleX(-1)!important;
+  mask-image:linear-gradient(90deg,#000 0%,#000 24%,rgba(0,0,0,.82) 68%,transparent 100%)!important;
+  mask-composite:initial!important;
+}
+.prayer-screen .prayer-header-actions,
+.prayer-screen .prayer-heading{transform:translateY(2px)!important}
+@media(max-width:650px){
+  .prayer-screen .prayer-header{
+    margin-top:-14px!important;
+    min-height:116px!important;
+    padding:0 5px 10px!important;
+  }
+  .prayer-screen .prayer-header::before,
+  .prayer-screen .prayer-header::after{
+    width:44vw!important;
+    max-width:170px!important;
+    height:116px!important;
+    opacity:.52!important;
+  }
+  .prayer-screen .prayer-header-actions,
+  .prayer-screen .prayer-heading{transform:translateY(1px)!important}
+}
