@@ -152,8 +152,8 @@ const preferredQuranReciters=[
   'Husary','Minshawi','Muhammad Jibreel','Nasser Al-Qatami','Saad Al-Ghamdi',
   'Yasser Al-Dossari','Ali Jaber','Abdul Bari Ath-Thubaity','Abdullah Al-Matrood',
   'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi',
-  // Five additional gentle, unhurried recitations.
-  'Hani Ar-Rifai','Salah Bukhatir','Khalid Al-Jalil','Fares Abbad','Tawfeeq As-Sayegh'
+  // Calm, measured voices replacing the previous four additions.
+  'Hani Ar-Rifai','Abdullah Basfar','Idris Abkar','Abu Bakr Al-Shatri','Muhammad Ayyub'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
@@ -181,6 +181,9 @@ async function getQuranReciters(){
       translated_name:{name:person.name},
       source:'mp3quran',
       audioServer:String(edition.server).replace(/[/]+$/,'')+'/',
+      // Hani Al-Rifai full-surah audio is served from an independent mirror,
+      // rather than the previous MP3Quran host.
+      audioUrlTemplate:normalizeReciterName(person.name).includes('haniar rifai'.replace(/ /g,''))?'https://github.com/The-Quran-Project/Quran-Audio-Chapters/raw/refs/heads/main/Data/5/{surah}.mp3':null,
       editionName:edition.name||'رواية حفص',
       surahList:String(edition.surah_list||'')
     });
@@ -565,7 +568,9 @@ async function playSurahFromIndex(chapter,options={}){
     if(reciter.source==='mp3quran'){
       const available=reciter.surahList.split(',').map(Number);
       if(available.length&&!available.includes(Number(chapter)))throw new Error('هذه السورة غير متاحة لهذا القارئ');
-      url=reciter.audioServer+String(chapter).padStart(3,'0')+'.mp3';
+      url=reciter.audioUrlTemplate
+        ?reciter.audioUrlTemplate.replace('{surah}',String(chapter))
+        :reciter.audioServer+String(chapter).padStart(3,'0')+'.mp3';
       quranAudioTimestamps=[];
       try{
         const timingResponse=await fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+Number(chapter)+'&read='+Number(reciter.audioEditionId));
