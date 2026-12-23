@@ -154,7 +154,7 @@ const preferredQuranReciters=[
   'Abdullah Awad Al-Juhani','Adel Al-Kalbani','Ali Al-Hudhaifi','Raad Al-Kurdi',
   // Calm, measured voices.
   'Hani Ar-Rifai','Abdullah Basfar','Idris Abkar','Abu Bakr Al-Shatri','Muhammad Ayyub',
-  'Islam Sobhi'
+  'Mansour Al-Salmi','Muhammad Al-Luhaidan'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
