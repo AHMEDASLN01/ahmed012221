@@ -165,7 +165,7 @@ async function getQuranReciters(){
   const unique=[];
   const seen=new Set();
   for(const person of all){
-    const personKey=normalizeReciterName(person.name);
+    const personKey=String(person.id||normalizeReciterName(person.name));
     if(!personKey||seen.has(personKey))continue;
     const editions=person.moshaf.filter(m=>m&&m.server&&Number(m.surah_total)>=100);
     const edition=editions.find(m=>/hafs/i.test(m.name||''))||editions[0];
@@ -521,6 +521,14 @@ async function playSurahFromIndex(chapter,options={}){
       if(available.length&&!available.includes(Number(chapter)))throw new Error('هذه السورة غير متاحة لهذا القارئ');
       url=reciter.audioServer+String(chapter).padStart(3,'0')+'.mp3';
       quranAudioTimestamps=[];
+      try{
+        const timingResponse=await fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+Number(chapter)+'&read='+Number(reciter.audioEditionId));
+        if(timingResponse.ok){
+          const timingPayload=await timingResponse.json();
+          const timings=Array.isArray(timingPayload)?timingPayload:(timingPayload.ayat_timing||timingPayload.data||[]);
+          quranAudioTimestamps=timings.map(item=>({verse_key:Number(chapter)+':'+Number(item.ayah),timestamp_from:Number(item.start_time),timestamp_to:Number(item.end_time)})).filter(item=>Number.isFinite(item.timestamp_from)&&Number.isFinite(item.timestamp_to));
+        }
+      }catch(error){console.warn('Ayah timing unavailable for this reciter',error)}
     }else{
       const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}?segments=true`);
       if(!response.ok)throw new Error('تعذر جلب التلاوة');
