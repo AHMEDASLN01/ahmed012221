@@ -1094,6 +1094,7 @@ function renderPrayer(){
 
       <section class="prayer-times-list" aria-label="مواقيت الصلاة">
         ${prayers.map((p,i)=>`<article class="prayer-time-row ${i===4?'current':''}" data-prayer-card="${p.name}">
+          <div class="prayer-falling-leaves" aria-hidden="true"><span class="falling-leaf">🍂</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍁</span><span class="falling-leaf">🍂</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍁</span></div>
           <div class="prayer-card-top"><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-name">${p.name}</span></div>
           <b class="prayer-card-time">${p.time} <small>${i<2?'ص':'م'}</small></b>
           <div class="prayer-card-actions">
