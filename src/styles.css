@@ -3387,3 +3387,109 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 @media(max-width:650px){
  .prayer-times-list .prayer-time-row:last-child{width:calc(50% - 6px)!important}
 }
+
+
+/* Royal midnight-and-gold prayer cards: final visual direction */
+.prayer-times-list{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:18px!important;
+  margin:24px 0 30px!important;
+}
+.prayer-time-row{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  min-width:0!important;
+  min-height:184px!important;
+  height:auto!important;
+  padding:19px 19px 16px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  direction:rtl!important;
+  text-align:right!important;
+  border:1px solid rgba(226,190,112,.48)!important;
+  border-radius:25px!important;
+  color:#fff8e9!important;
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(218,178,99,.20),transparent 38%),
+    radial-gradient(ellipse at 100% 100%,rgba(33,77,111,.55),transparent 52%),
+    linear-gradient(145deg,#142b43 0%,#0b1b2d 56%,#10263b 100%)!important;
+  box-shadow:0 16px 30px rgba(2,10,20,.34),inset 0 1px 0 rgba(255,244,211,.15),inset 0 0 0 4px rgba(211,174,99,.055)!important;
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease!important;
+}
+.prayer-time-row::before{
+  content:"";position:absolute;z-index:-1;inset:7px;border:1px solid rgba(221,187,119,.25);
+  border-radius:19px;pointer-events:none;
+  background:repeating-conic-gradient(from 22.5deg at 50% 50%,rgba(222,187,119,.045) 0deg 1deg,transparent 1deg 45deg);
+  mask-image:linear-gradient(135deg,transparent 4%,#000 48%,transparent 96%);
+}
+.prayer-time-row::after{
+  content:"✦";position:absolute;z-index:0;left:16px;top:10px;
+  color:rgba(239,205,139,.52);font-size:22px;line-height:1;
+  text-shadow:0 0 14px rgba(234,192,112,.35);pointer-events:none;
+}
+.prayer-time-row.current{
+  border-color:rgba(255,220,145,.92)!important;
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(255,224,158,.27),transparent 40%),
+    radial-gradient(ellipse at 100% 100%,rgba(43,91,126,.65),transparent 54%),
+    linear-gradient(145deg,#24445a 0%,#112a40 58%,#17374d 100%)!important;
+  box-shadow:0 18px 36px rgba(2,10,20,.42),0 0 0 1px rgba(237,198,121,.26),inset 0 1px 0 rgba(255,247,221,.24),inset 0 0 0 4px rgba(255,218,144,.09)!important;
+}
+.prayer-card-top,.prayer-card-time,.prayer-card-actions{position:relative!important;z-index:1!important}
+.prayer-card-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.prayer-row-name{color:#fff7e8!important;font-size:clamp(19px,2.6vw,26px)!important;font-weight:850!important;letter-spacing:.1px!important;text-shadow:0 2px 12px rgba(0,0,0,.32)!important}
+.prayer-row-icon{
+  width:44px!important;height:44px!important;display:grid!important;place-items:center!important;
+  border-radius:15px!important;color:#f4d99e!important;
+  border:1px solid rgba(232,198,126,.45)!important;
+  background:linear-gradient(145deg,rgba(232,198,126,.19),rgba(255,255,255,.035))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.16),0 6px 13px rgba(0,0,0,.2)!important;
+}
+.prayer-row-icon svg{width:26px!important;height:26px!important}
+.prayer-card-time{
+  color:#f8e7c3!important;font-size:clamp(28px,3.2vw,37px)!important;
+  font-weight:900!important;letter-spacing:.4px!important;
+  text-shadow:0 3px 13px rgba(0,0,0,.35)!important;
+}
+.prayer-card-time small{color:#d8bd83!important;font-size:.52em!important}
+.prayer-time-row.current .prayer-row-name,.prayer-time-row.current .prayer-card-time{color:#ffe3a5!important}
+.prayer-time-row.current .prayer-row-icon{color:#ffe3a5!important;border-color:rgba(255,224,157,.72)!important}
+.prayer-card-actions{display:flex!important;align-items:center!important;gap:9px!important}
+.prayer-action-bell,.prayer-action-lock{
+  width:38px!important;height:38px!important;border-radius:13px!important;
+  display:grid!important;place-items:center!important;
+  color:#f2dfb9!important;border:1px solid rgba(231,199,136,.36)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.13),0 5px 12px rgba(0,0,0,.18)!important;
+}
+.prayer-action-bell.is-active,.prayer-action-lock.is-active{
+  color:#ffe3a5!important;border-color:rgba(255,221,145,.86)!important;
+  background:linear-gradient(145deg,rgba(230,183,95,.32),rgba(230,183,95,.10))!important;
+  box-shadow:0 0 0 3px rgba(255,215,137,.10),0 5px 14px rgba(0,0,0,.2)!important;
+}
+.prayer-action-bell svg,.prayer-action-lock svg{width:19px!important;height:19px!important}
+.prayer-times-list .prayer-time-row:last-child{
+  grid-column:1 / -1!important;width:calc(50% - 9px)!important;justify-self:center!important;
+}
+@media(hover:hover){
+ .prayer-time-row:hover{transform:translateY(-4px)!important;border-color:rgba(255,222,157,.8)!important;box-shadow:0 22px 38px rgba(2,10,20,.42),0 0 22px rgba(219,178,100,.12),inset 0 1px 0 rgba(255,244,211,.2)!important}
+}
+@media(max-width:650px){
+ .prayer-times-list{gap:11px!important;margin:17px 0 23px!important}
+ .prayer-time-row{min-height:151px!important;padding:13px 12px 12px!important;border-radius:21px!important;gap:9px!important}
+ .prayer-time-row::before{inset:5px;border-radius:16px}
+ .prayer-time-row::after{left:11px;top:8px;font-size:17px}
+ .prayer-row-name{font-size:clamp(16px,4.5vw,20px)!important}
+ .prayer-row-icon{width:35px!important;height:35px!important;border-radius:12px!important}
+ .prayer-row-icon svg{width:21px!important;height:21px!important}
+ .prayer-card-time{font-size:clamp(23px,6vw,29px)!important}
+ .prayer-card-actions{gap:7px!important}
+ .prayer-action-bell,.prayer-action-lock{width:32px!important;height:32px!important;border-radius:11px!important}
+ .prayer-action-bell svg,.prayer-action-lock svg{width:16px!important;height:16px!important}
+ .prayer-times-list .prayer-time-row:last-child{width:calc(50% - 6px)!important}
+}
