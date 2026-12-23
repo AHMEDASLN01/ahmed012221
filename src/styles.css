@@ -2489,3 +2489,41 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   border-color:#d7b66d!important;
   box-shadow:0 0 0 1px rgba(7,83,49,.9),inset 0 0 0 1px rgba(215,182,109,.45)!important;
 }
+
+
+/* Improve ayah-number legibility: larger digits, foreground layer, strong contrast. */
+.mushaf-reader .mushaf-page-verse-number{
+  position:relative!important;
+  z-index:2!important;
+  width:2.15em!important;
+  min-width:2.15em!important;
+  height:2.15em!important;
+  font-size:.9em!important;
+  font-weight:800!important;
+  line-height:1!important;
+  color:#075331!important;
+  text-shadow:0 0 1px #fff8!important;
+  vertical-align:middle!important;
+}
+.mushaf-reader .mushaf-page-verse-number::before{
+  z-index:-1!important;
+  font-size:2.3em!important;
+  color:#b58b50!important;
+  opacity:1!important;
+}
+.mushaf-reader .mushaf-page-verse-number::after{
+  inset:17%!important;
+  border:1.5px solid #b58b50!important;
+  box-shadow:0 0 0 1px #075331,inset 0 0 0 1px #d7b66d!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-number{
+  color:#f6e6b8!important;
+  text-shadow:0 1px 2px #00190f!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-number::before{
+  color:#e0c47c!important;
+}
+.mushaf-reader.reader-dark .mushaf-page-verse-number::after{
+  border-color:#e0c47c!important;
+  box-shadow:0 0 0 1px #075331,inset 0 0 0 1px #f0d99a!important;
+}
