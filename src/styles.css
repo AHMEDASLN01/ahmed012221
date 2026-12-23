@@ -3493,3 +3493,28 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
  .prayer-action-bell svg,.prayer-action-lock svg{width:16px!important;height:16px!important}
  .prayer-times-list .prayer-time-row:last-child{width:calc(50% - 6px)!important}
 }
+
+
+/* Gentle falling leaves inside each prayer card */
+@keyframes prayer-leaves-fall{
+  from{background-position:0 -170px,8% 4%,100% 100%,0 0}
+  to{background-position:38px 210px,8% 4%,100% 100%,0 0}
+}
+.prayer-time-row{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='190' viewBox='0 0 170 190'%3E%3Cg fill='%23e7c47e' fill-opacity='.34' stroke='%23f3d99e' stroke-opacity='.34' stroke-width='1'%3E%3Cpath d='M27 30C12 20 8 8 10 4c15 1 25 9 25 22-2 5-5 7-8 4Z'/%3E%3Cpath d='M112 82c-3-17 4-29 9-31 9 12 10 25-2 35-4 2-7 1-7-4Z'/%3E%3Cpath d='M54 151c-16-7-22-19-20-24 15-2 27 5 29 20-1 5-5 7-9 4Z'/%3E%3Cpath d='M148 164c-13-11-15-24-11-28 14 3 23 13 19 27-2 4-5 5-8 1Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23f3d99e' stroke-opacity='.28' stroke-width='1'%3E%3Cpath d='m13 7 17 20m89 28-5 26m-78 47 24 22m80 6-8 10'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 8% 4%,rgba(218,178,99,.20),transparent 38%),
+    radial-gradient(ellipse at 100% 100%,rgba(33,77,111,.55),transparent 52%),
+    linear-gradient(145deg,#142b43 0%,#0b1b2d 56%,#10263b 100%)!important;
+  background-size:170px 190px,auto,auto,auto!important;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat!important;
+  animation:prayer-leaves-fall 17s linear infinite!important;
+}
+.prayer-time-row.current{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='190' viewBox='0 0 170 190'%3E%3Cg fill='%23ffe0a0' fill-opacity='.43' stroke='%23fff0c5' stroke-opacity='.40' stroke-width='1'%3E%3Cpath d='M27 30C12 20 8 8 10 4c15 1 25 9 25 22-2 5-5 7-8 4Z'/%3E%3Cpath d='M112 82c-3-17 4-29 9-31 9 12 10 25-2 35-4 2-7 1-7-4Z'/%3E%3Cpath d='M54 151c-16-7-22-19-20-24 15-2 27 5 29 20-1 5-5 7-9 4Z'/%3E%3Cpath d='M148 164c-13-11-15-24-11-28 14 3 23 13 19 27-2 4-5 5-8 1Z'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 8% 4%,rgba(255,224,158,.27),transparent 40%),
+    radial-gradient(ellipse at 100% 100%,rgba(43,91,126,.65),transparent 54%),
+    linear-gradient(145deg,#24445a 0%,#112a40 58%,#17374d 100%)!important;
+}
+@media(prefers-reduced-motion:reduce){.prayer-time-row{animation:none!important}}
