@@ -1101,7 +1101,8 @@ function openPrayerLocationPicker(){
         <button type="button" class="city-reset-location" id="resetCityLocation">إعادة تحديد الموقع</button>
       </section>
       <section class="city-popular-block"><h3>مدن مشهورة</h3><div class="city-popular-list" id="popularCityList"></div></section>
-      <div class="city-list-heading"><span>المدن</span><small id="cityResultCount">اختر مدينة أو ابحث عنها</small></div>
+      <div class="city-list-heading"><span>المدن والمحافظات</span><small id="cityResultCount">اختر مدينة أو محافظة</small></div>
+      <section class="city-inline-regions" id="cityInlineRegions" aria-label="المحافظات والولايات"><div class="city-inline-regions-title">المحافظات والولايات</div><div class="city-inline-regions-list"></div></section>
       <div class="city-results-layout">
         <nav class="city-alphabet" aria-label="التنقل الأبجدي" id="cityAlphabet"></nav>
         <div class="city-results" id="cityResults"><div class="city-empty-state">اكتب اسم المدينة لعرض النتائج</div></div>
@@ -1115,6 +1116,7 @@ function openPrayerLocationPicker(){
   const count=document.getElementById('cityResultCount');
   const hint=document.getElementById('locationSearchHint');
   const currentName=document.getElementById('currentLocationName');
+  const inlineRegions=document.getElementById('cityInlineRegions');
   const alphabet=document.getElementById('cityAlphabet');
   const close=()=>modal.remove();
   modal.querySelector('.city-picker-close').onclick=close;
@@ -1210,6 +1212,20 @@ function openPrayerLocationPicker(){
     const a=item.address||{};
     return String(a.region||a.province||a.state||a.state_district||a.county||a.district||a.admin||'').trim();
   };
+  const renderInlineRegions=record=>{
+    const regions=[...new Set((record?.regions||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+    const list=inlineRegions?.querySelector('.city-inline-regions-list');
+    if(!list)return;
+    list.innerHTML=regions.length
+      ?regions.map(name=>'<button type="button" class="city-inline-region" data-region="'+escapeCityHtml(name)+'">'+escapeCityHtml(name)+'</button>').join('')
+      :'<span class="city-inline-regions-empty">لا توجد محافظات مسجلة لهذا البلد في الملف.</span>';
+    inlineRegions.querySelectorAll('[data-region]').forEach(btn=>btn.onclick=()=>{
+      search.value=btn.dataset.region;
+      clearTimeout(searchTimer);
+      searchCities();
+      search.focus();
+    });
+  };
   const renderCityResults=(items,record)=>{
     lastResults=items;
     const query=normalizeCityName(search.value);
@@ -1244,6 +1260,7 @@ function openPrayerLocationPicker(){
   const loadAllCities=async()=>{
     const record=countryRecord();
     if(!record)return;
+    renderInlineRegions(record);
     if(activeController)activeController.abort();
     activeController=new AbortController();
     const signal=activeController.signal;
@@ -1343,6 +1360,7 @@ function openPrayerLocationPicker(){
   country.onchange=()=>{
     if(activeController)activeController.abort();
     drawPopular();search.value='';lastResults=[];
+    renderInlineRegions(countryRecord());
     resultsBox.innerHTML='<div class="city-empty-state">جارٍ تحميل قائمة المدن والمحافظات…</div>';
     count.textContent='';hint.textContent='يتم تحميل المحافظات والمدن للبلد المحدد.';
     document.getElementById('openCountryPicker').querySelector('span').textContent=countryRecord()?.arabic||'البلد';
