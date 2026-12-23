@@ -539,7 +539,7 @@ function renderMushafPage(page){
         if(a.surahNumber!==1&&a.surahNumber!==9)intro+='<div class="mushaf-page-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
       }
     }
-    return intro+`<span class="mushaf-page-ayah" data-verse-key="${a.surahNumber}:${a.numberInSurah}"><span class="mushaf-ayah-text">${escapeQuranText(a.displayText??a.text)}</span> <span class="mushaf-page-verse-number">۞</span></span>`;
+    return intro+`<span class="mushaf-page-ayah" data-verse-key="${a.surahNumber}:${a.numberInSurah}"><span class="mushaf-ayah-text">${escapeQuranText(a.displayText??a.text)}</span> <span class="mushaf-page-verse-number" aria-label="الآية ${a.numberInSurah}">${Number(a.numberInSurah).toLocaleString("ar-EG")}</span></span>`;
   }).join(' ');
   app.innerHTML=`
     <main class="mushaf-reader ${selectedPage===1?'mushaf-fatiha-page':'mushaf-standard-page'}" dir="rtl">
