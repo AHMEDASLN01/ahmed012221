@@ -1210,7 +1210,7 @@ function openPrayerLocationPicker(){
   };
   const getCityRegion=item=>{
     const a=item.address||{};
-    return String(a.region||a.province||a.state||a.state_district||a.county||a.admin||'').trim();
+    return String(a.region||a.province||a.state||a.state_district||a.county||a.district||a.admin||'').trim();
   };
   const renderRegionOptions=record=>{
     const regions=[...new Set((record.regions||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
@@ -1288,7 +1288,7 @@ function openPrayerLocationPicker(){
       if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))continue;
       const key=normalizeCityName(name);
       if(!unique.has(key)){
-        unique.set(key,{_cityName:name,lat,lon,address:{state:tags['addr:state']||tags['is_in:state']||tags['addr:province']||tags['is_in:province']||'',province:tags['addr:province']||tags['is_in:province']||'',region:tags['addr:region']||tags['is_in:region']||'',state_district:tags['addr:state_district']||'',county:tags['addr:county']||'',country:record.arabic,country_code:record.code.toLowerCase()}});
+        unique.set(key,{_cityName:name,lat,lon,address:{state:tags['addr:state']||tags['is_in:state']||tags['addr:province']||tags['is_in:province']||'',province:tags['addr:province']||tags['is_in:province']||'',region:tags['addr:region']||tags['is_in:region']||'',state_district:tags['addr:state_district']||'',county:tags['addr:county']||tags['is_in:county']||'',district:tags['addr:district']||tags['is_in:district']||'',country:record.arabic,country_code:record.code.toLowerCase()}});
       }
     }
     const cities=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
@@ -1303,7 +1303,7 @@ function openPrayerLocationPicker(){
     if(!record){hint.textContent='اختر البلد أولاً.';return}
     if(allCitiesByCountry[record.code]){
       const q=normalizeCityName(term);
-      const filtered=allCitiesByCountry[record.code].filter(item=>!q||normalizeCityName(item._cityName).includes(q));
+      const filtered=allCitiesByCountry[record.code].filter(item=>!q||normalizeCityName(item._cityName).includes(q)||normalizeCityName(getCityRegion(item)).includes(q));
       renderCityResults(filtered,record);
       hint.textContent='يمكنك مسح البحث لعرض جميع المدن المحمّلة.';
       return;
