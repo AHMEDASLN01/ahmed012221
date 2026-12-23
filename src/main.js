@@ -195,7 +195,8 @@ const quranReciterPortraitFiles=[
   {keys:['nasser','qatami','qattami'],file:'صورة شخصية الشيخ ناصر القطامي.jpg'},
   {keys:['saad al ghamdi','al ghamdi','ghamdi'],file:'Saad al Ghamdi.jpg'},
   {keys:['shuraim','shuraym'],file:'Saud Shuraim doing the Khutbah.png'},
-  {keys:['yasser','dossari','dosari','dussary'],file:'Yasser Al-Dosari (cropped).jpg'}
+  {keys:['yasser','dossari','dosari','dussary'],file:'Yasser Al-Dosari (cropped).jpg'},
+  {keys:['ali jaber','abdullah ali jabir','abdullah ali jaber'],file:'Ali Abdullah Jaber.jpg'}
 ];
 function normalizePortraitKey(value){
   return String(value||'').toLowerCase().normalize('NFD')
@@ -224,7 +225,7 @@ async function loadQuranReciterPhotos(reciters,grid){
     if(!url||!avatar.isConnected)return;
     const img=document.createElement('img');
     img.alt='';
-    img.loading='lazy';
+    img.loading='eager';
     img.src=url;
     img.onload=()=>{avatar.classList.add('has-photo');};
     img.onerror=()=>img.remove();
