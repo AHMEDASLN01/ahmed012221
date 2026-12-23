@@ -310,6 +310,11 @@ function stopAndCloseQuranPlayer(){
   if(quranFloatingAudio){saveQuranPlaybackPosition();quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
   if(quranResumeLifecycleHandler){window.removeEventListener('pagehide',quranResumeLifecycleHandler);document.removeEventListener('visibilitychange',quranResumeLifecycleHandler);quranResumeLifecycleHandler=null;}
   if(quranFloatingScrollHandler)window.removeEventListener('scroll',quranFloatingScrollHandler);
+  // Closing the player also disables ayah-follow tracking and clears its highlight.
+  document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));
+  quranLastTrackedVerse='';
+  quranAudioTimestamps=[];
+  quranAudioChapter=null;
   quranFloatingPlayer?.remove();
   quranFloatingPlayer=null;
   quranFloatingAudio=null;
