@@ -223,13 +223,17 @@ async function openQuranReciters(){
         }catch(error){}
         grid.querySelectorAll('[data-reciter-id]').forEach(card=>card.classList.remove('is-selected'));
         btn.classList.add('is-selected');
-        // Show the selection glow briefly, then close without starting audio.
+        // Switch the active recitation in-place; keep the mini player alive.
+        const currentChapter=Number(quranFloatingPlayer?.dataset.chapter||quranAudioChapter||selectedSurah||1);
+        const resumeSeconds=quranFloatingAudio&&!quranFloatingAudio.paused?Number(quranFloatingAudio.currentTime)||0:0;
         setTimeout(()=>{
           closeQuranReciters();
-          if(quranFloatingAudio)quranFloatingAudio.pause();
-          quranFloatingPlayer?.remove();
-          quranFloatingPlayer=null;
-          quranFloatingAudio=null;
+          if(quranFloatingPlayer?.isConnected){
+            playSurahFromIndex(currentChapter,{resumeSeconds}).catch(error=>{
+              console.error('Could not switch Quran reciter:',error);
+              if(quranFloatingPlayer?.isConnected)quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='تعذّر تبديل القارئ؛ حاول مرة أخرى';
+            });
+          }
         },220);
       });
     });
@@ -437,8 +441,8 @@ async function playSurahFromIndex(chapter,options={}){
     quranFloatingAudio.load();
     quranFloatingAudio.playbackRate=quranPlaybackRate;
     const startVerse=Number(options.startVerse)||1;
-    let resumeAt=0;
-    if(startVerse===1){try{resumeAt=Number(localStorage.getItem(`hilal-quran-resume-${reciter.id}-${chapter}`))||0}catch(error){}}
+    let resumeAt=Number.isFinite(Number(options.resumeSeconds))?Math.max(0,Number(options.resumeSeconds)):0;
+    if(startVerse===1&&resumeAt===0){try{resumeAt=Number(localStorage.getItem(`hilal-quran-resume-${reciter.id}-${chapter}`))||0}catch(error){}}
     if(startVerse>1){
       const startTiming=quranAudioTimestamps.find(item=>String(item.verse_key)===`${chapter}:${startVerse}`);
       if(startTiming){
