@@ -2995,3 +2995,11 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 .mushaf-reader .mushaf-page-ayah{
   white-space:normal!important;
 }
+
+
+/* Reciter portraits inside the round gold avatar frames */
+.quran-reciter-avatar{position:relative;overflow:hidden}
+.quran-reciter-avatar>span{position:relative;z-index:0}
+.quran-reciter-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .2s}
+.quran-reciter-avatar.has-photo>img{opacity:1}
+.quran-reciter-avatar.has-photo>span{opacity:0}
