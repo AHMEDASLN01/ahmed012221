@@ -3683,3 +3683,92 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   .prayer-screen::before,.prayer-screen::after{width:132px;height:150px;opacity:.25}
   .prayer-screen::after{bottom:95px}
 }
+
+
+/* Prayer heading: mirrored layout with translucent jasmine branches. */
+.prayer-screen .prayer-header{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  direction:ltr!important;
+  min-height:158px;
+  padding:20px 12px 26px!important;
+  margin:0 -4px 18px!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border-radius:0 0 30px 30px!important;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 85%),
+    radial-gradient(ellipse at 50% 0%,rgba(210,190,148,.10),transparent 72%)!important;
+}
+.prayer-screen .prayer-header::before,
+.prayer-screen .prayer-header::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-12px;
+  width:205px;
+  height:180px;
+  pointer-events:none;
+  opacity:.25;
+  background-repeat:no-repeat;
+  background-size:contain;
+}
+.prayer-screen .prayer-header::before{
+  left:-8px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 205 180'%3E%3Cg fill='none' stroke='%23b9c6a0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-10 10C35 24 32 68 70 81S115 119 138 185M8 38Q42 18 51 49Q30 65 8 38ZM39 72Q72 51 81 84Q59 101 39 72ZM77 104Q107 84 117 116Q96 132 77 104ZM20 24Q4 52 33 62Q50 41 20 24ZM58 91Q42 119 72 130Q88 109 58 91Z'/%3E%3C/g%3E%3Cg fill='%23f0e8d7' fill-opacity='.9' stroke='%23e5d7b8' stroke-width='1'%3E%3Ccircle cx='50' cy='31' r='5'/%3E%3Ccircle cx='50' cy='21' r='7'/%3E%3Ccircle cx='60' cy='29' r='7'/%3E%3Ccircle cx='56' cy='41' r='7'/%3E%3Ccircle cx='44' cy='41' r='7'/%3E%3Ccircle cx='40' cy='29' r='7'/%3E%3Ccircle cx='50' cy='31' r='3' fill='%23d8bd82'/%3E%3Ccircle cx='117' cy='99' r='4'/%3E%3Ccircle cx='117' cy='90' r='6'/%3E%3Ccircle cx='126' cy='98' r='6'/%3E%3Ccircle cx='121' cy='108' r='6'/%3E%3Ccircle cx='111' cy='108' r='6'/%3E%3Ccircle cx='108' cy='98' r='6'/%3E%3Ccircle cx='117' cy='99' r='2.8' fill='%23d8bd82'/%3E%3C/g%3E%3C/svg%3E");
+}
+.prayer-screen .prayer-header::after{
+  right:-8px;
+  transform:scaleX(-1);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 205 180'%3E%3Cg fill='none' stroke='%23b9c6a0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M-10 10C35 24 32 68 70 81S115 119 138 185M8 38Q42 18 51 49Q30 65 8 38ZM39 72Q72 51 81 84Q59 101 39 72ZM77 104Q107 84 117 116Q96 132 77 104ZM20 24Q4 52 33 62Q50 41 20 24ZM58 91Q42 119 72 130Q88 109 58 91Z'/%3E%3C/g%3E%3Cg fill='%23f0e8d7' fill-opacity='.9' stroke='%23e5d7b8' stroke-width='1'%3E%3Ccircle cx='50' cy='31' r='5'/%3E%3Ccircle cx='50' cy='21' r='7'/%3E%3Ccircle cx='60' cy='29' r='7'/%3E%3Ccircle cx='56' cy='41' r='7'/%3E%3Ccircle cx='44' cy='41' r='7'/%3E%3Ccircle cx='40' cy='29' r='7'/%3E%3Ccircle cx='50' cy='31' r='3' fill='%23d8bd82'/%3E%3Ccircle cx='117' cy='99' r='4'/%3E%3Ccircle cx='117' cy='90' r='6'/%3E%3Ccircle cx='126' cy='98' r='6'/%3E%3Ccircle cx='121' cy='108' r='6'/%3E%3Ccircle cx='111' cy='108' r='6'/%3E%3Ccircle cx='108' cy='98' r='6'/%3E%3Ccircle cx='117' cy='99' r='2.8' fill='%23d8bd82'/%3E%3C/g%3E%3C/svg%3E");
+}
+.prayer-screen .prayer-header-actions{
+  order:1!important;
+  position:relative!important;
+  z-index:1!important;
+  direction:ltr!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:18px!important;
+  padding:0!important;
+  flex:0 0 auto!important;
+}
+.prayer-screen .prayer-heading{
+  order:2!important;
+  position:relative!important;
+  z-index:1!important;
+  flex:1 1 auto!important;
+  text-align:right!important;
+  direction:rtl!important;
+  padding-right:6px!important;
+}
+.prayer-screen .prayer-heading h1{
+  color:#fff8e9!important;
+  text-shadow:0 2px 14px rgba(0,0,0,.22)!important;
+}
+.prayer-screen .prayer-heading p{
+  color:#e6cf9e!important;
+  font-weight:750!important;
+}
+@media(max-width:650px){
+  .prayer-screen .prayer-header{
+    min-height:112px!important;
+    padding:12px 5px 19px!important;
+    margin:0 -3px 14px!important;
+    border-radius:0 0 23px 23px!important;
+  }
+  .prayer-screen .prayer-header::before,
+  .prayer-screen .prayer-header::after{
+    width:135px!important;
+    height:124px!important;
+    opacity:.22!important;
+  }
+  .prayer-screen .prayer-header-actions{gap:10px!important}
+  .prayer-screen .prayer-header-icon{width:43px!important;height:43px!important}
+  .prayer-screen .prayer-heading{padding-right:3px!important}
+  .prayer-screen .prayer-heading h1{font-size:clamp(23px,6vw,30px)!important;letter-spacing:-.7px!important}
+  .prayer-screen .prayer-heading p{font-size:14px!important;margin-top:7px!important}
+}
