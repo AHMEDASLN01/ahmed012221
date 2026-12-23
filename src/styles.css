@@ -4218,3 +4218,18 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
     opacity:.27;
   }
 }
+
+
+/* Updated next-prayer card: real mosque framed by flowering white jasmine-like branches. */
+.prayer-next-image{
+  background-image:
+    linear-gradient(90deg,rgba(5,22,27,.18),rgba(7,24,31,.34) 48%,rgba(5,19,29,.70)),
+    url("https://cosmosgroup.ru/files/directions/69ca5bf4ecfc5.webp")!important;
+  background-size:cover!important;
+  background-position:center 48%!important;
+  filter:saturate(.96) brightness(.88)!important;
+}
+.prayer-next-image::after{
+  content:none!important;
+  display:none!important;
+}
