@@ -386,7 +386,7 @@ async function openQuranReciters(){
       <div class="quran-reciter-status" id="quranReciterStatus">جارٍ تحميل أشهر القراء...</div>
       <div class="quran-reciter-grid" id="quranReciterGrid"></div>
       <p class="quran-reciter-status">اختر بطاقة الشيخ فقط؛ تشغيل صوته يكون من زر التشغيل بجانب السورة.</p>
-      <small class="quran-reciter-credit">التلاوات الصوتية عبر Quran.com / Quran Foundation</small>
+      <small class="quran-reciter-credit">التلاوات الصوتية من هلال الدين</small>
     </div>`;
   document.body.appendChild(modal);
   modal.addEventListener('click',e=>{if(e.target===modal)closeQuranReciters()});
