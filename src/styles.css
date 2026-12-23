@@ -2975,3 +2975,23 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 }
 .mushaf-reader.reader-dark .mushaf-page-ayah > .mushaf-page-verse-number::after{border-color:rgba(224,196,124,.9)!important}
 .mushaf-reader.reader-dark .mushaf-page-ayah > .mushaf-page-verse-number > .mushaf-page-verse-digit{color:#f6e6b8!important}
+
+
+/* SVG medallion: the verse numeral is drawn inside the same vector as its frame. */
+.mushaf-reader .mushaf-verse-medallion{
+  display:inline-block!important;
+  width:1.78em!important;
+  height:1.78em!important;
+  max-width:1.78em!important;
+  vertical-align:middle!important;
+  margin:0 .08em!important;
+  overflow:visible!important;
+  color:#075331!important;
+  flex:none!important;
+}
+.mushaf-reader.reader-dark .mushaf-verse-medallion{
+  color:#f0d99a!important;
+}
+.mushaf-reader .mushaf-page-ayah{
+  white-space:normal!important;
+}
