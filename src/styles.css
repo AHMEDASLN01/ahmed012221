@@ -4247,3 +4247,11 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
   filter:saturate(.98) brightness(.91)!important;
 }
 .prayer-next-image::after{display:none!important;content:none!important}
+
+
+/* Prayer card states: illuminate the current prayer; dim completed prayers. */
+.prayer-screen .prayer-time-row{transition:filter .55s ease,opacity .55s ease,box-shadow .55s ease,border-color .55s ease,transform .55s ease!important}
+.prayer-screen .prayer-time-row.current{opacity:1!important;filter:saturate(1.12) brightness(1.12)!important;border-color:rgba(255,225,166,.9)!important;box-shadow:0 0 0 1px rgba(255,225,166,.24),0 0 25px rgba(255,202,121,.24),0 16px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.prayer-screen .prayer-time-row.completed{opacity:.42!important;filter:saturate(.28) brightness(.58)!important;border-color:rgba(150,160,170,.18)!important;box-shadow:0 5px 14px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.06)!important}
+.prayer-screen .prayer-time-row.completed .prayer-row-name,.prayer-screen .prayer-time-row.completed .prayer-card-time,.prayer-screen .prayer-time-row.completed .prayer-row-icon{color:rgba(225,230,235,.62)!important;text-shadow:none!important}
+.prayer-screen .prayer-time-row.upcoming{opacity:.82!important;filter:saturate(.78) brightness(.86)!important}
