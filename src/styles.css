@@ -4626,3 +4626,12 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
  box-shadow:0 1px 4px #10182020!important;font-size:24px!important;
 }
 .country-flag-image{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+
+/* Country-specific administrative region selector */
+.city-region-block{display:flex!important;flex-direction:column!important;gap:8px!important;margin:0 0 18px!important;padding:13px 14px!important;border:1px solid #e8efea!important;border-radius:16px!important;background:linear-gradient(135deg,#f8fbf9,#fff)!important;box-shadow:0 3px 12px #142c1c06!important}
+.city-region-block label{font-size:15px!important;font-weight:700!important;color:#2c3932!important}
+.city-region-block input{width:100%!important;min-height:44px!important;box-sizing:border-box!important;padding:0 13px!important;border:1px solid #e7eeea!important;border-radius:12px!important;outline:0!important;background:#fff!important;color:#26332c!important;font:inherit!important;font-size:14px!important}
+.city-region-block input:focus{border-color:#9bcfb0!important;box-shadow:0 0 0 3px #24985f12!important}
+.city-region-block input::placeholder{color:#a0aaa4!important}
+.city-region-block small{font-size:11px!important;line-height:1.6!important;color:#89958e!important}
+@media(max-width:650px){.city-region-block{margin-bottom:15px!important;padding:11px 12px!important}}
