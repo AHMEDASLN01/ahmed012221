@@ -1071,14 +1071,140 @@ function render() {
     <div class="toast" aria-live="polite"></div>`;
   bind();
 }
+
+const prayerLocationCatalog={
+  "تركيا":{country:"Turkey",provinces:{
+    "أضنة":["أضنة","جَيْهان","كوزان"],"إسطنبول":["إسطنبول"],"أنقرة":["أنقرة"],"إزمير":["إزمير"],"مرسين":["مرسين","طرسوس"],"غازي عنتاب":["غازي عنتاب"],"أنطاليا":["أنطاليا"],"بورصة":["بورصة"],"قونية":["قونية"],"ديار بكر":["ديار بكر"]
+  }},
+  "سوريا":{country:"Syria",provinces:{
+    "دمشق":["دمشق"],"حلب":["حلب","منبج"],"حمص":["حمص"],"حماة":["حماة"],"اللاذقية":["اللاذقية"],"إدلب":["إدلب"],"طرطوس":["طرطوس"],"درعا":["درعا"]
+  }},
+  "العراق":{country:"Iraq",provinces:{
+    "نينوى":["الموصل","تلعفر"],"بغداد":["بغداد"],"أربيل":["أربيل"],"البصرة":["البصرة"],"دهوك":["دهوك"],"كركوك":["كركوك"],"السليمانية":["السليمانية"],"الأنبار":["الرمادي"]
+  }},
+  "السعودية":{country:"Saudi Arabia",provinces:{
+    "منطقة الرياض":["الرياض"],"منطقة مكة":["مكة المكرمة","جدة","الطائف"],"المدينة المنورة":["المدينة المنورة"],"المنطقة الشرقية":["الدمام","الخبر"],"عسير":["أبها"]
+  }},
+  "الأردن":{country:"Jordan",provinces:{
+    "عمّان":["عمّان"],"إربد":["إربد"],"الزرقاء":["الزرقاء"],"العقبة":["العقبة"]
+  }},
+  "لبنان":{country:"Lebanon",provinces:{
+    "بيروت":["بيروت"],"جبل لبنان":["جونية","بعبدا"],"الشمال":["طرابلس"],"البقاع":["زحلة"],"الجنوب":["صيدا","صور"]
+  }},
+  "مصر":{country:"Egypt",provinces:{
+    "القاهرة":["القاهرة"],"الإسكندرية":["الإسكندرية"],"الجيزة":["الجيزة"],"أسوان":["أسوان"],"الدقهلية":["المنصورة"]
+  }}
+};
+function fillLocationSelect(select,items,placeholder){
+  select.innerHTML='<option value="">'+placeholder+'</option>'+items.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+}
+function openPrayerLocationPicker(){
+  document.getElementById('prayerLocationModal')?.remove();
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem('hilal-prayer-location')||'null')}catch(e){return null}})()||{countryName:'العراق',province:'نينوى',city:'الموصل'};
+  const modal=document.createElement('div');
+  modal.id='prayerLocationModal';modal.className='prayer-location-modal';modal.dir='rtl';
+  modal.innerHTML=`
+    <div class="prayer-location-panel" role="dialog" aria-modal="true" aria-labelledby="locationPickerTitle">
+      <div class="location-panel-head"><div><span>إعدادات الموقع</span><h2 id="locationPickerTitle">اختر موقعك</h2></div><button type="button" class="location-close" aria-label="إغلاق">×</button></div>
+      <p class="location-panel-note">حدد البلد ثم المحافظة ثم المدينة لضبط مواقيت الصلاة.</p>
+      <label>البلد<select id="locationCountry"></select></label>
+      <label>المحافظة<select id="locationProvince"></select></label>
+      <label>المدينة<select id="locationCity"></select></label>
+      <button type="button" class="location-save" id="savePrayerLocation">اعتماد الموقع</button>
+    </div>`;
+  document.body.appendChild(modal);
+  const country=document.getElementById('locationCountry'),province=document.getElementById('locationProvince'),city=document.getElementById('locationCity');
+  const countries=Object.keys(prayerLocationCatalog);
+  fillLocationSelect(country,countries,'اختر البلد');
+  country.value=prayerLocationCatalog[saved.countryName]?saved.countryName:'تركيا';
+  const fillProvinces=()=>{
+    const data=prayerLocationCatalog[country.value];
+    fillLocationSelect(province,data?Object.keys(data.provinces):[],'اختر المحافظة');
+    province.value=data?.provinces[saved.province]?saved.province:(Object.keys(data?.provinces||{})[0]||'');
+    fillCities();
+  };
+  const fillCities=()=>{
+    const data=prayerLocationCatalog[country.value],cities=data?.provinces[province.value]||[];
+    fillLocationSelect(city,cities,'اختر المدينة');
+    city.value=cities.includes(saved.city)?saved.city:(cities[0]||'');
+  };
+  country.onchange=()=>{saved.province='';saved.city='';fillProvinces()};
+  province.onchange=()=>{saved.city='';fillCities()};
+  fillProvinces();
+  modal.querySelector('.location-close').onclick=()=>modal.remove();
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+  document.getElementById('savePrayerLocation').onclick=async()=>{
+    const data=prayerLocationCatalog[country.value],cityName=city.value,provinceName=province.value;
+    if(!data||!provinceName||!cityName){toast('اختر البلد والمحافظة والمدينة أولاً');return}
+    const save=document.getElementById('savePrayerLocation');save.disabled=true;save.textContent='جارٍ تحديد الموقع…';
+    try{
+      const q=encodeURIComponent(cityName+', '+provinceName+', '+data.country);
+      const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+q,{headers:{'Accept-Language':'ar'}});
+      const results=await response.json();
+      if(!results.length)throw new Error('لم يتم العثور على الموقع');
+      await applyPrayerLocation({countryName:country.value,province:provinceName,city:cityName,lat:Number(results[0].lat),lon:Number(results[0].lon)});
+      modal.remove();
+    }catch(error){save.disabled=false;save.textContent='اعتماد الموقع';toast('تعذر تحديد المدينة، جرّب مدينة أخرى');}
+  };
+}
+async function applyPrayerLocation(location){
+  localStorage.setItem('hilal-prayer-location',JSON.stringify(location));
+  const label=document.getElementById('prayerLocationLabel');
+  if(label)label.innerHTML=location.city+' <span>●</span>';
+  if(Number.isFinite(location.lat)&&Number.isFinite(location.lon))await loadPrayerTimings(location.lat,location.lon);
+  toast('تم تحديث موقع الصلاة إلى '+location.city);
+}
+async function loadPrayerTimings(lat,lon){
+  try{
+    const now=new Date(),date=[String(now.getDate()).padStart(2,'0'),String(now.getMonth()+1).padStart(2,'0'),now.getFullYear()].join('-');
+    const response=await fetch('https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=13');
+    const payload=await response.json();
+    if(payload.code!==200||!payload.data?.timings)throw new Error('Prayer timings unavailable');
+    const t=payload.data.timings;
+    const values=[t.Fajr,t.Dhuhr,t.Asr,t.Maghrib,t.Isha].map(v=>String(v).slice(0,5));
+    prayers.forEach((p,i)=>p.time=values[i]);
+    document.querySelectorAll('.prayer-time-row[data-prayer-card]').forEach((row,i)=>{
+      const p=prayers[i],time=row.querySelector('.prayer-card-time');
+      if(!p||!time)return;
+      const [hour,minute]=p.time.split(':').map(Number),suffix=hour<12?'ص':'م',displayHour=hour%12||12;
+      time.innerHTML=String(displayHour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+' <small>'+suffix+'</small>';
+    });
+    updatePrayerCardStates();updatePrayerClock();
+  }catch(error){toast('تم حفظ الموقع، لكن تعذر تحميل المواقيت الآن');}
+}
+async function locatePrayerByGPS(){
+  if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}
+  toast('جارٍ تحديد موقعك…');
+  navigator.geolocation.getCurrentPosition(async position=>{
+    const {latitude,longitude}=position.coords;
+    try{
+      const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+latitude+'&lon='+longitude,{headers:{'Accept-Language':'ar'}});
+      const result=await response.json(),a=result.address||{};
+      const city=a.city||a.town||a.village||a.municipality||a.county||'موقعي الحالي';
+      const province=a.state||a.region||a.province||'';
+      const country=a.country||'';
+      await applyPrayerLocation({countryName:country,province,city,lat:latitude,lon:longitude});
+    }catch(error){
+      await applyPrayerLocation({countryName:'موقعي الحالي',province:'',city:'موقعي الحالي',lat:latitude,lon:longitude});
+    }
+  },error=>{
+    toast(error.code===1?'اسمح للموقع بالوصول إلى GPS من المتصفح':'تعذر تحديد موقعك، تحقق من GPS');
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
+}
+function restorePrayerLocation(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('hilal-prayer-location')||'null');
+    if(!saved)return;
+    const label=document.getElementById('prayerLocationLabel');
+    if(label)label.innerHTML=(saved.city||'موقعي')+' <span>●</span>';
+    if(Number.isFinite(saved.lat)&&Number.isFinite(saved.lon))loadPrayerTimings(saved.lat,saved.lon);
+  }catch(e){}
+}
+
 function updatePrayerCardStates(){
   const rows=document.querySelectorAll('.prayer-time-row[data-prayer-card]');
   if(!rows.length)return;
-  const schedule=[
-    {name:'الفجر',h:5,m:40},{name:'الظهر',h:12,m:5},
-    {name:'العصر',h:14,m:36},{name:'المغرب',h:16,m:54},
-    {name:'العشاء',h:18,m:21}
-  ];
+  const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m};});
   const now=new Date();
   const starts=schedule.map(p=>{const d=new Date(now);d.setHours(p.h,p.m,0,0);return d;});
   let activeIndex=-1;
@@ -1099,8 +1225,8 @@ function renderPrayer(){
     <main class="prayer-screen">
       <header class="prayer-header">
         <div class="prayer-header-actions">
-          <button class="prayer-header-icon" data-action="qibla" aria-label="القبلة">◎</button>
-          <button class="prayer-header-icon" data-action="calendar" aria-label="التقويم">▦</button>
+          <button class="prayer-header-icon" data-action="gps" aria-label="تحديد موقعي تلقائياً" title="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/><path d="M12 2V0M12 24v-2M2 9H0M24 9h-2"/></svg></button>
+          <button class="prayer-header-icon" data-action="location-picker" aria-label="اختيار البلد والمحافظة والمدينة" title="اختيار البلد والمحافظة والمدينة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></svg></button>
         </div>
         <div class="prayer-heading"><h1>مواقيت الصلاة</h1><p>٧ رجب ١٤٤٨ هـ</p></div>
       </header>
@@ -1108,7 +1234,7 @@ function renderPrayer(){
       <section class="prayer-next-card">
         <div class="prayer-next-image"></div><div class="prayer-next-overlay"></div>
         <div class="prayer-next-copy">
-          <div class="prayer-location">الموصل <span>●</span></div>
+          <div class="prayer-location" id="prayerLocationLabel">الموصل <span>●</span></div>
           <div class="prayer-next-name">العشاء القادمة</div>
           <strong id="prayerFeatureTime">06:21 <small>م</small></strong>
           <div class="prayer-next-remaining" id="prayerFeatureRemaining">بعد ٥٢ دقيقة</div>
@@ -1134,6 +1260,7 @@ function renderPrayer(){
     <div class="toast" aria-live="polite"></div>`;
   bind();
   updatePrayerCardStates();
+  restorePrayerLocation();
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 const prayerReminderTimers = window.__hilalPrayerTimers || (window.__hilalPrayerTimers = {});
@@ -1142,7 +1269,7 @@ function schedulePrayerReminder(name){
   if(localStorage.getItem('hilal-prayer-reminder-'+name)!=='1'||!('Notification' in window)||Notification.permission!=='granted')return;
   const prayer=prayers.find(p=>p.name===name);if(!prayer)return;
   const index=prayers.indexOf(prayer),parts=prayer.time.split(':').map(Number);
-  let hour=parts[0]%12;if(index>=2)hour+=12;
+  let hour=parts[0];
   const now=new Date(),target=new Date();target.setHours(hour,parts[1],0,0);if(target<=now)target.setDate(target.getDate()+1);
   prayerReminderTimers[name]=setTimeout(()=>{new Notification('حان وقت صلاة '+name,{body:'مواقيت الصلاة - هلال الدين'});schedulePrayerReminder(name)},target-now);
 }
@@ -1164,7 +1291,7 @@ function bind(){
   });
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='calendar'){toast('سجل الصلاة قيد التجهيز')}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='calendar'){toast('سجل الصلاة قيد التجهيز')}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
 // Keep the complete app (including its bottom navigation) hidden until the intro finishes.
@@ -1209,13 +1336,7 @@ function updatePrayerClock(){
   const countdown = document.getElementById('prayerCountdown');
   if(!clock || !name || !countdown) return;
   clock.textContent = new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
-  const schedule = [
-    {name:'الفجر',h:5,m:40},
-    {name:'الظهر',h:12,m:5},
-    {name:'العصر',h:14,m:36},
-    {name:'المغرب',h:16,m:54},
-    {name:'العشاء',h:18,m:21}
-  ];
+  const schedule = prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m};});
   const current = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
   let next = schedule.find(p => p.h*3600+p.m*60 > current);
   const target = new Date(now);
