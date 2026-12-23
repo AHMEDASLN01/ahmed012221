@@ -1076,6 +1076,10 @@ let prayerWorldCountries=[];
 function prayerFlag(code){
   return String(code||'').toUpperCase().replace(/[A-Z]/g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
 }
+function prayerFlagImage(code){
+  const safe=String(code||'').toLowerCase().replace(/[^a-z]/g,'');
+  return safe?'<img class="country-flag-image" src="https://flagcdn.com/w80/'+safe+'.png" srcset="https://flagcdn.com/w160/'+safe+'.png 2x" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\''+prayerFlag(code)+'\'))">':prayerFlag(code);
+}
 function fillLocationSelect(select,items,placeholder){
   select.innerHTML='<option value="">'+placeholder+'</option>'+items.map(v=>'<option value="'+String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>').join('');
 }
@@ -1146,7 +1150,7 @@ function openPrayerLocationPicker(){
       const groups=new Map();
       items.forEach(x=>{const letter=(x.arabic[0]||'#').toLocaleUpperCase('ar');if(!groups.has(letter))groups.set(letter,[]);groups.get(letter).push(x)});
       const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar'));
-      list.innerHTML=sorted.map(([letter,rows])=>'<section class="country-letter-group" data-country-letter="'+esc(letter)+'"><h4>'+esc(letter)+'</h4>'+rows.map(x=>'<button type="button" class="country-picker-row" data-code="'+x.code+'"><span>'+esc(x.arabic)+'</span><b>'+prayerFlag(x.code)+'</b></button>').join('')+'</section>').join('')||'<p class="country-picker-empty">لا توجد دولة مطابقة</p>';
+      list.innerHTML=sorted.map(([letter,rows])=>'<section class="country-letter-group" data-country-letter="'+esc(letter)+'"><h4>'+esc(letter)+'</h4>'+rows.map(x=>'<button type="button" class="country-picker-row" data-code="'+x.code+'"><span>'+esc(x.arabic)+'</span><b>'+prayerFlagImage(x.code)+'</b></button>').join('')+'</section>').join('')||'<p class="country-picker-empty">لا توجد دولة مطابقة</p>';
       lettersNav.innerHTML=[...new Set(prayerWorldCountries.map(x=>x.arabic[0]?.toLocaleUpperCase('ar')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')).map(l=>'<button type="button" data-letter="'+esc(l)+'">'+esc(l)+'</button>').join('');
       list.querySelectorAll('[data-code]').forEach(btn=>btn.onclick=()=>{const item=prayerWorldCountries.find(x=>x.code===btn.dataset.code);if(item)selectCountry(item)});
       lettersNav.querySelectorAll('[data-letter]').forEach(btn=>btn.onclick=()=>{const group=[...list.querySelectorAll('[data-country-letter]')].find(el=>el.dataset.countryLetter===btn.dataset.letter);group?.scrollIntoView({behavior:'smooth',block:'start'})});
