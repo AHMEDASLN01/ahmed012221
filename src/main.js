@@ -243,6 +243,13 @@ const quranReciterPhotoCache=new Map();
 // Fixed, verified Wikimedia Commons portraits. Use file-path redirects instead
 // of runtime search APIs so every supported reciter loads the same known image.
 const quranReciterPortraitFiles=[
+  // Portraits added for reciters whose cards previously showed initials only.
+  {keys:['hani ar rifai','hani al rifai','haniarrifai','rifai'],url:'https://www.islamicity.org/quran/quranrecitersimages/24.jpg'},
+  {keys:['abdullah basfar','abdallah basfar','basfar','basfer'],url:'https://media.way2quran.com/imgs/abdullah-basfar.jpg'},
+  {keys:['idris abkar','idrisabkar','abkar'],url:'https://media.way2quran.com/imgs/idris-abkar.jpg'},
+  {keys:['abu bakr al shatri','abu bakr shatri','abubakrshatri','shatri','shatery'],url:'https://www.alwatan.com.sa/uploads/images/2019/05/26/319823.jpg'},
+  {keys:['mansour al salmi','mansur al salmi','mansour alsalmi','mansoral salmi','salmi'],url:'https://media.way2quran.com/imgs/mansour-al-salmi.jpg?v=1780521415377'},
+  {keys:['muhammad al luhaidan','mohammad al luhaidan','mohammed al luhaidan','muhammad al lohaidan','mohammad al lohaidan','mohammed al lohaidan','luhaidan','lohaidan'],url:'https://quranx-app.ru/public/media/reciters/luhaidan.jpg'},
   // Newly matched portraits for the nine reciters reported without photos.
   {keys:['ibrahim al akhdar','ibrahim alakhdar','alakhdar'],url:'https://storage.googleapis.com/way2quran_storage/imgs/ibrahim-al-akhdar.png'},
   {keys:['akram alalaqmi','akram al aalakmi','alalaqmi','al aalakmi'],url:'https://i.pinimg.com/564x/55/f8/5e/55f85edd52f17e70e357842a9179cf26.jpg'},
