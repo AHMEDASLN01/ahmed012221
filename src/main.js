@@ -1190,7 +1190,8 @@ function openPrayerLocationPicker(){
       country.value=match?.code||(prayerWorldCountries.some(x=>x.code==='TR')?'TR':'');
       document.getElementById('openCountryPicker').querySelector('span').textContent=prayerWorldCountries.find(x=>x.code===country.value)?.arabic||'البلد';
       drawPopular();
-      hint.textContent='اختر البلد ثم اكتب اسم المدينة بالعربية أو بالإنجليزية. يتم البحث في أكثر من مصدر للعثور على نتائج إضافية.';
+      hint.textContent='جارٍ تحميل المحافظات والمدن لهذا البلد…';
+      loadAllCities();
     }catch(error){
       country.innerHTML='<option value="">تعذر تحميل البلدان</option>';
       hint.textContent='تعذر تحميل ملف البلدان. حدّث الصفحة وحاول مرة أخرى.';
@@ -1261,7 +1262,8 @@ function openPrayerLocationPicker(){
       hint.textContent='تظهر المدن والبلدات المسجلة لهذا البلد، ويمكنك تضييق القائمة بالبحث.';
       return;
     }
-    resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل قائمة مدن البلد بالكامل…</div>';
+    renderRegionOptions(record);
+    resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المحافظات والمدن لهذا البلد…</div>';
     count.textContent='جارٍ التحميل';
     const query='[out:json][timeout:90];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(node(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];way(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];relation(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];);out center tags;';
     const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
