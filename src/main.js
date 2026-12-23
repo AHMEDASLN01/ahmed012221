@@ -587,8 +587,9 @@ async function playSurahFromIndex(chapter,options={}){
       // not guaranteed to be the ayah-timing read id, which caused silent
       // timing failures for newly added reciters.
       let v4Loaded=!!url;
-      if(!v4Loaded)quranAudioTimestamps=[];
-      try{
+      if(!v4Loaded){
+        quranAudioTimestamps=[];
+        try{
         const recitersResponse=await fetch('https://api.mp3quran.net/v4/reciters?q='+encodeURIComponent(reciter.name));
         if(recitersResponse.ok){
           const recitersPayload=await recitersResponse.json();
@@ -623,7 +624,8 @@ async function playSurahFromIndex(chapter,options={}){
             }
           }
         }
-      }catch(error){console.warn('MP3Quran v4 audio/timing unavailable; trying legacy source',error)}
+        }catch(error){console.warn('MP3Quran v4 audio/timing unavailable; trying legacy source',error)}
+      }
       if(!v4Loaded){
         const available=reciter.surahList.split(',').map(Number);
         if(available.length&&!available.includes(Number(chapter)))throw new Error('هذه السورة غير متاحة لهذا القارئ');
