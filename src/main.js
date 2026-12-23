@@ -717,10 +717,12 @@ function renderMushafPage(page){
     dialog.querySelector('#quranTafsirClose').onclick=close;
     dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
     try{
-      const response=await fetch('https://api.quran.com/api/v4/tafsirs/169/by_ayah/'+encodeURIComponent(verseKey)+'?language=ar');
+      const response=await fetch('https://api.alquran.cloud/v1/ayah/'+encodeURIComponent(verseKey)+'/ar.muyassar');
       if(!response.ok)throw new Error('Tafsir unavailable');
       const data=await response.json();
-      const raw=data.tafsir?.text||data.tafsir?.resource_name||'';\n      const target=dialog.querySelector('#quranTafsirText');\n      if(target)target.innerHTML=raw?raw.replace(/<\\/?(?:script|style)[^>]*>/gi,''):'لم يتوفر نص التفسير لهذه الآية.';
+      const raw=data.data?.text||'';
+      const target=dialog.querySelector('#quranTafsirText');
+      if(target)target.textContent=raw||'لم يتوفر نص التفسير لهذه الآية.';
     }catch(error){
       const target=dialog.querySelector('#quranTafsirText');
       if(target)target.textContent='تعذّر تحميل التفسير حالياً. تحقق من اتصال الإنترنت وحاول مرة أخرى.';
