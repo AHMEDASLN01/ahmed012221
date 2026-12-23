@@ -1093,9 +1093,15 @@ function renderPrayer(){
       </section>
 
       <section class="prayer-times-list" aria-label="مواقيت الصلاة">
-        ${prayers.map((p,i)=>`<button class="prayer-time-row ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-row-alert" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 22h18l-2.5-3.5v-6a6.5 6.5 0 0 0-13 0v6L7 22Z"/><path d="M13 26a3 3 0 0 0 6 0"/></svg></span><b>${p.time} <small>${i<2?'ص':'م'}</small></b><span class="prayer-row-name">${p.name}</span><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-check"><svg viewBox="0 0 24 24" aria-label="قفل"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></button>`).join('')}
+        ${prayers.map((p,i)=>`<article class="prayer-time-row ${i===4?'current':''}" data-prayer-card="${p.name}">
+          <div class="prayer-card-top"><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-name">${p.name}</span></div>
+          <b class="prayer-card-time">${p.time} <small>${i<2?'ص':'م'}</small></b>
+          <div class="prayer-card-actions">
+            <button class="prayer-action-bell" type="button" data-reminder="${p.name}" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+            <button class="prayer-action-lock" type="button" data-lock="${p.name}" aria-label="قفل ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>
+          </div>
+        </article>`).join('')}
       </section>
-
       <section class="prayer-extra-times"><div><b>الشروق</b><strong>07:13 <small>ص</small></strong></div><div><b>منتصف الليل</b><strong>11:17 <small>م</small></strong></div></section>
       <section class="prayer-log-heading"><h2>سجل الصلاة</h2><button data-action="calendar" aria-label="سجل الصلاة">▣</button></section>
       <div class="prayer-screen-space"></div>
@@ -1107,7 +1113,21 @@ function renderPrayer(){
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 function bind(){
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{activeTab=btn.dataset.tab;if(activeTab!=='quran')stopAndCloseQuranPlayer();if(activeTab==='quran')renderQuran();else render()});
-  document.querySelectorAll('[data-prayer]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.prayer-item').forEach(x=>x.classList.remove('current'));btn.classList.add('current');toast(`تم اختيار صلاة ${btn.dataset.prayer}`)});
+  document.querySelectorAll('[data-reminder]').forEach(btn=>btn.onclick=async()=>{
+    const name=btn.dataset.reminder,key='hilal-prayer-reminder-'+name,enabled=btn.getAttribute('aria-pressed')!=='true';
+    if(enabled && 'Notification' in window && Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+    if(enabled && 'Notification' in window && Notification.permission==='denied'){toast('فعّل إشعارات الموقع من إعدادات المتصفح أولاً');return}
+    localStorage.setItem(key,enabled?'1':'0');btn.setAttribute('aria-pressed',String(enabled));btn.classList.toggle('is-active',enabled);
+    toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
+  });
+  document.querySelectorAll('[data-lock]').forEach(btn=>btn.onclick=()=>{
+    const name=btn.dataset.lock,key='hilal-prayer-lock-'+name,locked=btn.getAttribute('aria-pressed')!=='true';
+    localStorage.setItem(key,locked?'1':'0');btn.setAttribute('aria-pressed',String(locked));btn.classList.toggle('is-active',locked);
+    btn.innerHTML=locked?'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>';
+    btn.setAttribute('aria-label',(locked?'قفل ':'فتح ')+name);toast(locked?'تم قفل بطاقة '+name:'تم فتح بطاقة '+name);
+  });
+  document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on)});
+  document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='calendar'){toast('سجل الصلاة قيد التجهيز')}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
