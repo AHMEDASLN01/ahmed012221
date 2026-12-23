@@ -4617,3 +4617,12 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 @media(prefers-reduced-motion:reduce){
  .city-picker-screen *, .country-picker-overlay *{transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Consistent rectangular flag artwork for every country */
+.country-picker-row b,.country-recommended-row b{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:42px!important;height:30px!important;flex:0 0 42px!important;
+ border-radius:6px!important;overflow:hidden!important;background:#f1f3f3!important;
+ box-shadow:0 1px 4px #10182020!important;font-size:24px!important;
+}
+.country-flag-image{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
