@@ -4297,3 +4297,75 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 body:has(#prayerLocationModal) .bottom-nav{
   display:none!important;
 }
+
+
+/* Worldwide location picker — refined glass panel */
+.prayer-location-modal{
+  padding:18px!important;
+  align-items:center!important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(89,139,121,.20),transparent 48%),rgba(2,8,14,.82)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(125%)!important;
+  backdrop-filter:blur(16px) saturate(125%)!important;
+}
+.prayer-location-panel.location-world-panel{
+  position:relative!important;
+  width:min(100%,470px)!important;
+  max-height:min(88dvh,760px)!important;
+  overflow-y:auto!important;
+  padding:26px!important;
+  border:1px solid rgba(221,202,151,.38)!important;
+  border-radius:30px!important;
+  background:linear-gradient(150deg,rgba(28,57,51,.97),rgba(9,24,26,.98) 58%,rgba(8,20,25,.99))!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+.location-world-panel:before{
+  content:"";position:absolute;inset:0 0 auto;height:118px;pointer-events:none;border-radius:30px 30px 0 0;
+  background:linear-gradient(115deg,rgba(222,196,130,.12),transparent 62%);
+}
+.location-world-panel .location-panel-head{position:relative;z-index:1}
+.location-world-panel .location-eyebrow{display:inline-flex;align-items:center;gap:7px;color:#e3ca8e!important;font-size:12px;letter-spacing:.5px}
+.location-world-panel .location-eyebrow:before{content:"✦";font-size:14px}
+.location-world-panel .location-panel-head h2{font-size:25px!important;line-height:1.4!important;letter-spacing:-.4px}
+.location-world-panel .location-panel-note{margin:12px 0 22px!important;color:rgba(239,242,231,.72)!important;line-height:1.9!important}
+.location-world-step{
+  position:relative;display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center;
+  margin:15px 0;padding:13px 13px 14px;border:1px solid rgba(219,222,203,.15);border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.location-world-step .location-step-number{
+  grid-row:1/3;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;
+  color:#17251f;background:linear-gradient(145deg,#e8d49e,#b99c5d);font-size:13px;font-weight:900;
+}
+.location-world-step label{margin:0 0 7px!important;color:#e8d8ad!important;font-size:13px!important;font-weight:750}
+.location-world-step select,.location-world-step input{
+  grid-column:2;width:100%;height:43px;margin:0!important;padding:0 12px!important;
+  border:1px solid rgba(221,207,164,.23)!important;border-radius:12px!important;
+  background:rgba(4,17,20,.58)!important;color:#fff!important;font:inherit!important;font-size:14px!important;
+  outline:none!important;box-sizing:border-box;
+}
+.location-world-step select:focus,.location-world-step input:focus{
+  border-color:rgba(231,204,139,.78)!important;box-shadow:0 0 0 3px rgba(218,190,125,.12)!important;
+}
+.location-world-step input::placeholder{color:rgba(232,238,226,.40)}
+.location-world-hint{
+  display:flex;align-items:center;gap:9px;margin:16px 2px 18px;padding:11px 13px;border-radius:13px;
+  background:rgba(217,194,137,.075);color:rgba(236,228,202,.78);font-size:12px;line-height:1.7;
+}
+.location-world-hint span{color:#e4ca8d;font-size:17px}
+.location-world-panel .location-save{
+  display:flex;align-items:center;justify-content:center;gap:12px;height:54px;margin-top:8px!important;
+  border:1px solid rgba(255,246,216,.38)!important;border-radius:16px!important;
+  background:linear-gradient(110deg,#b99b5d,#ead9a7 52%,#c7ad70)!important;
+  color:#17251f!important;font-size:15px!important;font-weight:900!important;
+  box-shadow:0 9px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.5)!important;
+  transition:transform .2s ease,filter .2s ease;
+}
+.location-world-panel .location-save:not(:disabled):active{transform:scale(.985)}
+.location-world-panel .location-save:disabled{opacity:.7}
+@media(max-width:650px){
+ .prayer-location-modal{padding:12px!important}
+ .prayer-location-panel.location-world-panel{padding:20px!important;border-radius:25px!important;max-height:90dvh!important}
+ .location-world-panel .location-panel-head h2{font-size:22px!important}
+ .location-world-step{margin:12px 0;padding:11px}
+}
