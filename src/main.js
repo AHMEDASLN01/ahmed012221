@@ -156,17 +156,31 @@ const preferredQuranReciters=[
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
 async function getQuranReciters(){
   if(quranRecitersCache)return quranRecitersCache;
-  const response=await fetch('https://api.quran.com/api/v4/resources/chapter_reciters?language=ar');
+  // MP3Quran returns several recordings/styles per person. Choose exactly one
+  // complete Hafs recording per distinct reciter, never duplicate a sheikh.
+  const response=await fetch('https://www.mp3quran.net/api/v3/reciters?language=eng');
   if(!response.ok)throw new Error('تعذر تحميل قائمة القراء');
   const payload=await response.json();
-  const all=(payload.reciters||[]).filter(r=>r&&Number(r.id));
+  const all=(payload.reciters||[]).filter(r=>r&&Array.isArray(r.moshaf)&&r.moshaf.length);
   const unique=[];
   const seen=new Set();
-  for(const r of all){
-    const name=normalizeReciterName(r.name);
-    const key=normalizeReciterName(r.translated_name?.name||r.name);
-    if(seen.has(key))continue;
-    seen.add(key);unique.push(r);
+  for(const person of all){
+    const personKey=normalizeReciterName(person.name);
+    if(!personKey||seen.has(personKey))continue;
+    const editions=person.moshaf.filter(m=>m&&m.server&&Number(m.surah_total)>=100);
+    const edition=editions.find(m=>/hafs/i.test(m.name||''))||editions[0];
+    if(!edition)continue;
+    seen.add(personKey);
+    unique.push({
+      id:Number(edition.id),
+      personId:Number(person.id),
+      name:person.name,
+      translated_name:{name:person.name},
+      source:'mp3quran',
+      audioServer:String(edition.server).replace(/\\/?$/,'/'),
+      editionName:edition.name||'رواية حفص',
+      surahList:String(edition.surah_list||'')
+    });
   }
   unique.sort((a,b)=>{
     const an=normalizeReciterName(a.name),bn=normalizeReciterName(b.name);
@@ -175,7 +189,7 @@ async function getQuranReciters(){
     return (ai<0?999:ai)-(bi<0?999:bi);
   });
   quranRecitersCache=unique.slice(0,20);
-  if(quranRecitersCache.length<10)quranRecitersCache=all.slice(0,20);
+  if(quranRecitersCache.length!==20)throw new Error('لم يتوفر 20 قارئاً مختلفاً حالياً');
   return quranRecitersCache;
 }
 const quranReciterPhotoCache=new Map();
@@ -486,13 +500,21 @@ async function playSurahFromIndex(chapter,options={}){
   player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+title;
   player.hidden=false;
   try{
-    const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}?segments=true`);
-    if(!response.ok)throw new Error('تعذر جلب التلاوة');
-    const payload=await response.json();
-    const url=payload.audio_file?.audio_url;
+    let url='';
+    if(reciter.source==='mp3quran'){
+      const available=reciter.surahList.split(',').map(Number);
+      if(available.length&&!available.includes(Number(chapter)))throw new Error('هذه السورة غير متاحة لهذا القارئ');
+      url=reciter.audioServer+String(chapter).padStart(3,'0')+'.mp3';
+      quranAudioTimestamps=[];
+    }else{
+      const response=await fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciter.id}/${chapter}?segments=true`);
+      if(!response.ok)throw new Error('تعذر جلب التلاوة');
+      const payload=await response.json();
+      url=payload.audio_file?.audio_url||'';
+      quranAudioTimestamps=Array.isArray(payload.audio_file?.timestamps)?payload.audio_file.timestamps:[];
+    }
     if(!url)throw new Error('ملف الصوت غير متاح');
     quranAudioChapter=Number(chapter);
-    quranAudioTimestamps=Array.isArray(payload.audio_file?.timestamps)?payload.audio_file.timestamps:[];
     quranLastTrackedVerse='';
     document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));
     quranFloatingAudio.pause();
