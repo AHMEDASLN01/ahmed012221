@@ -5999,3 +5999,92 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-calendar-year-page .year-cal-month:nth-child(3n+2){grid-column:2}
 .prayer-calendar-year-page .year-cal-month:nth-child(3n){grid-column:1}
 .prayer-calendar-year-page .year-cal-days{direction:rtl}
+
+
+/* Refined annual Hijri calendar: balanced cards, typography and spacing. */
+.prayer-calendar-year-page{background:#f4f4f6!important}
+.prayer-calendar-year-page .year-calendar-shell{
+  max-width:820px;padding:22px clamp(18px,4.5vw,40px) 138px;
+  background:linear-gradient(180deg,#f7f7f9 0%,#f0f0f3 100%);
+}
+.year-calendar-header{height:64px;grid-template-columns:46px 1fr 46px}
+.year-calendar-header h1{font-size:22px;letter-spacing:-.3px}
+.year-calendar-menu,.year-calendar-back{width:44px;height:44px;box-shadow:0 2px 8px rgba(20,25,35,.045)}
+.year-calendar-back{font-size:38px}
+.year-calendar-title{
+  margin:28px 0 20px;font-size:clamp(36px,5vw,50px);
+  letter-spacing:.4px;text-shadow:0 2px 0 rgba(255,255,255,.7)
+}
+.year-calendar-divider{margin-bottom:24px;background:#dedee4}
+.prayer-calendar-year-page .year-calendar-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:clamp(10px,2.2vw,20px);row-gap:22px;
+}
+.prayer-calendar-year-page .year-cal-month{
+  box-sizing:border-box;min-width:0;padding:13px 9px 11px;
+  border:1px solid #e6e6eb;border-radius:15px;
+  background:rgba(255,255,255,.78);
+  box-shadow:0 3px 12px rgba(25,30,45,.035);
+}
+.prayer-calendar-year-page .year-cal-month h3{
+  display:flex;align-items:center;justify-content:flex-start;
+  min-height:25px;margin:0 0 10px;padding:0 1px 8px;
+  border-bottom:1px solid #ededf0;font-size:clamp(15px,2vw,19px);
+  line-height:1.15;font-weight:850;letter-spacing:-.35px;
+}
+.prayer-calendar-year-page .year-cal-month h3.is-current-month{
+  color:#12a978;border-bottom-color:rgba(18,169,120,.25)
+}
+.prayer-calendar-year-page .year-cal-days{
+  grid-auto-rows:clamp(20px,2.8vw,25px);row-gap:1px;
+}
+.prayer-calendar-year-page .year-cal-day,
+.prayer-calendar-year-page .year-cal-blank{height:clamp(20px,2.8vw,25px)}
+.prayer-calendar-year-page .year-cal-day{
+  font-size:clamp(10px,1.35vw,13px);font-weight:650;color:#292a30;
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+.prayer-calendar-year-page .year-cal-day.is-current{
+  width:clamp(20px,2.8vw,25px);height:clamp(20px,2.8vw,25px);
+  background:#17ad7b;color:#fff;box-shadow:0 2px 6px rgba(23,173,123,.25);
+}
+.year-calendar-next-year{
+  margin:58px 0 8px;padding-top:18px;border-top:1px solid #dedee4;
+  font-size:clamp(34px,4.5vw,46px);color:#17181c
+}
+.year-calendar-nav{
+  bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 36px),690px);
+  min-height:84px;padding:8px 16px;border:1px solid rgba(225,225,230,.85);
+  background:rgba(255,255,255,.94);box-shadow:0 10px 34px rgba(25,30,45,.14);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+.year-calendar-nav button{height:66px;gap:4px;border-radius:24px}
+.year-calendar-nav button.active{background:rgba(23,173,123,.075)}
+.year-calendar-nav svg{width:29px;height:29px;stroke-width:1.9}
+.year-calendar-nav span{font-size:11px;font-weight:700}
+@media(max-width:520px){
+ .prayer-calendar-year-page .year-calendar-shell{padding:12px 15px 116px}
+ .year-calendar-header{height:58px}
+ .year-calendar-header h1{font-size:21px}
+ .year-calendar-menu,.year-calendar-back{width:42px;height:42px}
+ .year-calendar-title{margin:24px 0 18px;font-size:38px}
+ .year-calendar-divider{margin-bottom:18px}
+ .prayer-calendar-year-page .year-calendar-grid{column-gap:8px;row-gap:14px}
+ .prayer-calendar-year-page .year-cal-month{padding:10px 6px 8px;border-radius:12px}
+ .prayer-calendar-year-page .year-cal-month h3{min-height:23px;margin-bottom:7px;padding-bottom:7px;font-size:clamp(13px,3.7vw,16px)}
+ .prayer-calendar-year-page .year-cal-days{grid-auto-rows:22px}
+ .prayer-calendar-year-page .year-cal-day,.prayer-calendar-year-page .year-cal-blank{height:22px;font-size:11px}
+ .prayer-calendar-year-page .year-cal-day.is-current{width:21px;height:21px}
+ .year-calendar-next-year{margin-top:46px;padding-top:14px}
+ .year-calendar-nav{width:calc(100% - 34px);min-height:78px;padding:6px 9px}
+ .year-calendar-nav button{height:62px}
+ .year-calendar-nav svg{width:27px;height:27px}
+ .year-calendar-nav span{font-size:10px}
+}
+@media(max-width:360px){
+ .prayer-calendar-year-page .year-calendar-shell{padding-left:10px;padding-right:10px}
+ .prayer-calendar-year-page .year-calendar-grid{column-gap:6px;row-gap:12px}
+ .prayer-calendar-year-page .year-cal-month{padding:8px 4px 7px}
+ .prayer-calendar-year-page .year-cal-month h3{font-size:12px}
+ .prayer-calendar-year-page .year-cal-day,.prayer-calendar-year-page .year-cal-blank{font-size:10px}
+}
