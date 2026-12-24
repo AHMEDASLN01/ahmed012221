@@ -6088,3 +6088,28 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .prayer-calendar-year-page .year-cal-month h3{font-size:12px}
  .prayer-calendar-year-page .year-cal-day,.prayer-calendar-year-page .year-cal-blank{font-size:10px}
 }
+
+
+/* Tighten month matrix and isolate numerals to prevent bidi reordering. */
+.prayer-calendar-year-page .year-calendar-grid{
+  column-gap:8px!important;row-gap:10px!important;align-items:start;
+}
+.prayer-calendar-year-page .year-cal-month{
+  align-self:start;padding:9px 6px 7px!important;min-height:0;
+}
+.prayer-calendar-year-page .year-cal-days{
+  direction:rtl!important;grid-template-columns:repeat(7,minmax(0,1fr));
+  justify-items:center;align-items:center;gap:0;
+}
+.prayer-calendar-year-page .year-cal-day{
+  direction:ltr;unicode-bidi:isolate;display:flex;align-items:center;
+  justify-content:center;text-align:center;white-space:nowrap;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+}
+.prayer-calendar-year-page .year-cal-blank{display:block}
+@media(max-width:520px){
+ .prayer-calendar-year-page .year-calendar-grid{column-gap:5px!important;row-gap:8px!important}
+ .prayer-calendar-year-page .year-cal-month{padding:8px 4px 6px!important}
+ .prayer-calendar-year-page .year-cal-days{grid-auto-rows:21px}
+ .prayer-calendar-year-page .year-cal-day,.prayer-calendar-year-page .year-cal-blank{height:21px}
+}
