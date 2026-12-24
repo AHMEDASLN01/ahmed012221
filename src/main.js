@@ -1677,21 +1677,17 @@ function updatePrayerCardStates(){
     return {name:p.name,minuteOfDay:hour*60+minute};
   });
   if(schedule.some(item=>!item))return;
-  // The active card is the most recent prayer whose adhan has entered.
-  // Before Fajr, Isha remains active from the previous prayer cycle.
-  let activeIndex=-1;
-  for(let i=0;i<schedule.length;i++){
-    if(schedule[i].minuteOfDay<=currentMinute)activeIndex=i;
-  }
-  if(activeIndex<0)activeIndex=schedule.length-1;
+  // Highlight the next upcoming prayer, not the prayer whose time has already entered.
+  let nextIndex=schedule.findIndex(item=>item.minuteOfDay>currentMinute);
+  if(nextIndex<0)nextIndex=0;
   rows.forEach((row,index)=>{
-    const state=index===activeIndex?'active':index<activeIndex?'completed':'upcoming';
+    const state=index===nextIndex?'active':index<nextIndex?'completed':'upcoming';
     row.classList.toggle('current',state==='active');
     row.classList.toggle('completed',state==='completed');
     row.classList.toggle('upcoming',state==='upcoming');
     row.setAttribute('data-prayer-state',state);
     row.setAttribute('aria-current',state==='active'?'time':'false');
-    row.setAttribute('aria-label',row.dataset.prayerCard+'، '+(state==='active'?'وقت الصلاة الحالي':state==='completed'?'انتهى وقت الصلاة':'الصلاة القادمة'));
+    row.setAttribute('aria-label',row.dataset.prayerCard+'، '+(state==='active'?'الصلاة القادمة':state==='completed'?'انتهى وقت الصلاة':'صلاة لاحقة'));
   });
 }
 function updateExtraTimeCardStates(){
