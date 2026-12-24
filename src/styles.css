@@ -4911,3 +4911,68 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
  .prayer-screen .prayer-extra-copy small{font-size:8px!important}
  .prayer-screen .prayer-extra-card strong{font-size:18px!important}
 }
+
+
+/* Signature glow treatment for sunrise and midnight cards */
+.prayer-screen .prayer-extra-card{
+  min-height:88px!important;height:88px!important;
+  border-radius:19px!important;
+  overflow:hidden!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:0 12px 25px rgba(4,12,25,.22),inset 0 1px 0 rgba(255,255,255,.18)!important;
+  transition:transform .22s ease,box-shadow .22s ease!important;
+}
+.prayer-screen .sunrise-extra-card{
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(255,220,143,.35),transparent 42%),
+    linear-gradient(120deg,#72502f 0%,#493d3c 45%,#24374a 100%)!important;
+  border-color:rgba(255,207,133,.48)!important;
+}
+.prayer-screen .midnight-extra-card{
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(159,190,255,.28),transparent 44%),
+    linear-gradient(120deg,#354a70 0%,#263451 48%,#17263d 100%)!important;
+  border-color:rgba(169,194,242,.4)!important;
+}
+.prayer-screen .prayer-extra-card::before{
+  content:"";position:absolute;z-index:-1;right:-24px;bottom:-56px;
+  width:112px;height:112px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 0 0 12px rgba(255,255,255,.035),0 0 0 25px rgba(255,255,255,.025);
+}
+.prayer-screen .prayer-extra-card::after{
+  width:92px!important;height:92px!important;left:-22px!important;top:-48px!important;
+  filter:blur(1px)!important;opacity:1!important;
+}
+.prayer-screen .sunrise-extra-card::after{background:rgba(255,203,111,.24)!important}
+.prayer-screen .midnight-extra-card::after{background:rgba(160,190,255,.2)!important}
+.prayer-screen .prayer-extra-icon{
+  width:35px!important;height:35px!important;border-radius:12px!important;
+  background:rgba(255,255,255,.13)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 12px rgba(0,0,0,.12)!important;
+  backdrop-filter:blur(8px)!important;
+}
+.prayer-screen .sunrise-extra-card .prayer-extra-icon{color:#ffe0a2!important}
+.prayer-screen .midnight-extra-card .prayer-extra-icon{color:#d9e6ff!important}
+.prayer-screen .prayer-extra-copy b{
+  font-size:14px!important;color:#fff8eb!important;
+  text-shadow:0 1px 8px rgba(0,0,0,.2)!important;
+}
+.prayer-screen .prayer-extra-copy small{color:rgba(255,255,255,.76)!important;font-size:9px!important}
+.prayer-screen .prayer-extra-card strong{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:max-content!important;min-width:78px!important;
+  padding:3px 9px!important;border-radius:9px!important;
+  background:rgba(8,16,29,.22)!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  color:#fff!important;font-size:20px!important;
+  text-shadow:0 1px 9px rgba(0,0,0,.18)!important;
+}
+.prayer-screen .prayer-extra-card strong small{color:#ffe0a2!important}
+@media(max-width:390px){
+ .prayer-screen .prayer-extra-card{height:78px!important;min-height:78px!important;padding:8px!important}
+ .prayer-screen .prayer-extra-icon{width:29px!important;height:29px!important}
+ .prayer-screen .prayer-extra-copy b{font-size:12px!important}
+ .prayer-screen .prayer-extra-card strong{font-size:18px!important;min-width:70px!important;padding:3px 7px!important}
+}
