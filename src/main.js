@@ -1120,7 +1120,7 @@ function openPrayerLocationPicker(){
   const inlineRegions=document.getElementById('cityInlineRegions');
   const alphabet=document.getElementById('cityAlphabet');
   let activeRegionPicker=null;
-  const close=()=>{activeRegionPicker?.remove();activeRegionPicker=null;modal.remove()};
+  const close=()=>{if(activeController)activeController.abort();if(regionController)regionController.abort();regionLoading=false;activeRegionPicker?.remove();activeRegionPicker=null;modal.remove()};
   modal.querySelector('.city-picker-close').onclick=close;
   modal.addEventListener('click',e=>{if(e.target===modal)close()});
   const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -1193,7 +1193,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       hint.textContent='تعذر تحميل ملف البلدان. حدّث الصفحة وحاول مرة أخرى.';
     }
   };
-  let searchTimer,activeController=null,lastResults=[],allCitiesByCountry={},selectedRegion='';
+  let searchTimer,activeController=null,regionController=null,regionLoading=false,lastResults=[],allCitiesByCountry={},regionCitiesCache=new Map(),selectedRegion='';
   const normalizeCityName=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f\\u064B-\\u065F\\u0670\\u0640]/g,'').toLocaleLowerCase().trim();
   const escapeCityHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const attachCitySelection=(items,record)=>{
@@ -1249,7 +1249,8 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     resultsBox.style.maxHeight='none';
     resultsBox.style.overflow='auto';
     const restore=()=>{
-      if(activeController)activeController.abort();
+      if(regionController)regionController.abort();
+      regionLoading=false;
       if(originalSearchParent){
         if(originalSearchNext&&originalSearchNext.parentNode===originalSearchParent)originalSearchParent.insertBefore(searchBox,originalSearchNext);
         else originalSearchParent.appendChild(searchBox);
@@ -1277,8 +1278,19 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
   };
   const loadRegionLocalities=async(record,region)=>{
     if(activeController)activeController.abort();
-    activeController=new AbortController();
-    const signal=activeController.signal;
+    if(regionController)regionController.abort();
+    regionController=new AbortController();
+    const controller=regionController;
+    const signal=controller.signal;
+    regionLoading=true;
+    const cacheKey=record.code+'|'+normalizeCityName(region);
+    if(regionCitiesCache.has(cacheKey)){
+      const cachedItems=regionCitiesCache.get(cacheKey);
+      renderCityResults(cachedItems,record);
+      hint.textContent='تم تحميل المناطق المحفوظة لهذه المحافظة.';
+      regionLoading=false;
+      return;
+    }
     const cached=allCitiesByCountry[record.code]||[];
     const target=normalizeCityName(region);
     const local=cached.filter(item=>{
@@ -1286,22 +1298,24 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       return Boolean(value)&&(value===target||value.includes(target)||target.includes(value));
     });
     if(local.length){
+      regionCitiesCache.set(cacheKey,local);
       renderCityResults(local,record);
       hint.textContent='اختر المدينة أو البلدة التابعة للمحافظة.';
+      regionLoading=false;
       return;
     }
     if(resultsLayout)resultsLayout.hidden=false;
     resultsBox.innerHTML='<div class="city-loading">جارٍ البحث عن المناطق التابعة للمحافظة…</div>';
     const safeRegion=String(region).replace(/\\/g,'\\\\').replace(/"/g,'\\"').trim();
     const countryName=record.arabic;
-    const fetchJson=async(url,options={})=>{
+    const fetchJson=async(url,options={},timeoutMs=12000)=>{
       if(signal.aborted)throw new DOMException('تم إلغاء الطلب','AbortError');
-      const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),15000);
-      const abort=()=>controller.abort();
+      const requestController=new AbortController();
+      const timer=setTimeout(()=>requestController.abort(),timeoutMs);
+      const abort=()=>requestController.abort();
       signal.addEventListener('abort',abort,{once:true});
       try{
-        const response=await fetch(url,{...options,signal:controller.signal,headers:{'Accept-Language':'ar,en',...(options.headers||{})}});
+        const response=await fetch(url,{...options,signal:requestController.signal,headers:{'Accept-Language':'ar,en',...(options.headers||{})}});
         if(!response.ok)throw new Error('HTTP '+response.status);
         return await response.json();
       }finally{
@@ -1316,14 +1330,12 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       // Accept a Nominatim result only when it is actually the requested
       // administrative area; broad matches can otherwise select a nearby city.
       try{
-        const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=12&q='+encodeURIComponent(region+', '+countryName);
-        const geocoded=await fetchJson(nominatimUrl);
-        const nameOf=item=>normalizeCityName(item.name||item.namedetails?.['name:ar']||item.namedetails?.['name:en']||item.namedetails?.name||'');
-        const match=(geocoded||[]).find(item=>
-          String(item.address?.country_code||'').toUpperCase()===record.code &&
-          item.osm_type==='relation' &&
-          (nameOf(item)===target || normalizeCityName(item.address?.state||item.address?.province||'')===target)
-        );
+        const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=15&countrycodes='+record.code.toLowerCase()+'&q='+encodeURIComponent(region+', '+countryName);
+        const geocoded=await fetchJson(nominatimUrl,{},12000);
+        const match=(geocoded||[]).find(item=>{
+          const aliases=[item.name,item.namedetails?.name,item.namedetails?.['name:ar'],item.namedetails?.['name:en'],item.namedetails?.alt_name,item.address?.state,item.address?.province,item.address?.state_district];
+          return String(item.address?.country_code||'').toUpperCase()===record.code && item.osm_type==='relation' && aliases.some(value=>normalizeCityName(value)===target);
+        });
         if(match?.osm_id)areaId=Number(match.osm_id)+3600000000;
       }catch(error){
         if(signal.aborted)return;
@@ -1335,11 +1347,11 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
         const relationQuery='[out:json][timeout:25];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(relation(area.country)["boundary"="administrative"]["name"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:en"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:ar"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["official_name"~"^'+escaped+'$",i];);out ids tags;';
         for(const endpoint of overpassEndpoints){
           try{
-            const data=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(relationQuery)});
+            const data=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(relationQuery)},38000);
             const relation=(data.elements||[]).find(item=>{
               if(item.type!=='relation')return false;
               const tags=item.tags||{};
-              return [tags.name,tags['name:en'],tags['name:ar'],tags.official_name].some(value=>normalizeCityName(value)===target);
+              return [tags.name,tags['name:en'],tags['name:ar'],tags.official_name,tags.alt_name,tags.short_name].some(value=>normalizeCityName(value)===target);
             });
             if(relation?.id){areaId=Number(relation.id)+3600000000;break}
           }catch(error){if(signal.aborted)return}
@@ -1350,7 +1362,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       let payload=null,lastError=null;
       for(const endpoint of overpassEndpoints){
         try{
-          payload=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(placesQuery)});
+          payload=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(placesQuery)},45000);
           break;
         }catch(error){lastError=error;if(signal.aborted)return}
       }
@@ -1367,6 +1379,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       }
       const items=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
       if(items.length){
+        regionCitiesCache.set(cacheKey,items);
         renderCityResults(items,record);
         hint.textContent='تم تحميل '+items.length.toLocaleString('ar')+' من المناطق والبلدات التابعة لـ '+region+'.';
         return;
@@ -1374,9 +1387,12 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       throw new Error('لا توجد أماكن مسجلة لهذه المحافظة');
     }catch(error){
       if(signal.aborted)return;
-      resultsBox.innerHTML='<div class="city-empty-state">تعذر تحميل قائمة هذه المحافظة تلقائياً. اكتب اسم المدينة أو البلدة في مربع البحث بالأعلى.</div>';
+      console.warn('تعذر تحميل مناطق المحافظة:',record.code,region,error);
+      resultsBox.innerHTML='<div class="city-empty-state">تعذر تحميل قائمة هذه المحافظة من مصادر الخرائط حالياً. تحقق من الاتصال وحاول مجدداً.</div>';
       count.textContent='';
-      hint.textContent='قد لا تكون بيانات هذه المحافظة متاحة في مصدر الخرائط حالياً.';
+      hint.textContent='لم ينجح البحث عن حدود المحافظة أو المدن التابعة لها.';
+    }finally{
+      if(regionController===controller)regionLoading=false;
     }
   };
   const renderCityResults=(items,record)=>{
@@ -1416,6 +1432,8 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     if(!record)return;
     renderInlineRegions(record);
     if(activeController)activeController.abort();
+    if(regionController)regionController.abort();
+    regionLoading=false;
     selectedRegion='';
     if(resultsLayout)resultsLayout.hidden=true;
     resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';
@@ -1451,6 +1469,10 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
         hint.textContent='اختر المحافظة من القائمة أعلاه، أو ابحث عن اسمها.';
         resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';
       }
+      return;
+    }
+    if(selectedRegion&&regionLoading){
+      hint.textContent='جارٍ تحميل المناطق التابعة لـ '+selectedRegion+'…';
       return;
     }
     if(selectedRegion&&lastResults.length){
@@ -1515,7 +1537,9 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
   document.getElementById('clearCitySearch').onclick=()=>{search.value='';runLocationSearch();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
-search.value='';lastResults=[];selectedRegion='';
+    if(regionController)regionController.abort();
+    regionLoading=false;
+    search.value='';lastResults=[];selectedRegion='';
     renderInlineRegions(countryRecord());
     resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق التابعة لها.</div>';
     count.textContent='';hint.textContent='يتم تحميل المحافظات والمدن للبلد المحدد.';
