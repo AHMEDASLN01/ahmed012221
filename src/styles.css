@@ -5638,3 +5638,37 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-calendar-page .prayer-calendar-section{margin-top:22px;}
 .prayer-calendar-page .prayer-calendar-footnote{margin-top:24px;padding:14px;border-radius:14px;background:rgba(255,255,255,.045);}
 @media(max-width:520px){.prayer-calendar-page{padding:0}.prayer-calendar-page .prayer-calendar-dialog{min-height:100dvh;padding:18px 13px;border-radius:0;border:0}.prayer-calendar-page .prayer-calendar-day{min-height:52px}.prayer-calendar-page .prayer-calendar-head h2{font-size:23px}}
+
+
+/* Four quick-access tiles above the five daily prayer cards */
+.home-shortcuts{
+  position:absolute;z-index:2;left:25px;right:25px;bottom:205px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);
+  direction:ltr;align-items:start;
+}
+.home-shortcut{
+  min-width:0;padding:0;background:transparent;border:0;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:4px;text-align:center;cursor:pointer;
+}
+.home-shortcut-icon{
+  width:clamp(54px,7vw,82px);height:clamp(54px,7vw,82px);border-radius:24px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#f6e4a9 0%,#d7b96e 100%);
+  border:1px solid rgba(255,246,205,.7);
+  box-shadow:0 7px 16px rgba(0,0,0,.2),inset 0 1px 3px rgba(255,255,255,.7);
+}
+.home-shortcut-icon svg{
+  width:72%;height:72%;fill:none;stroke:#173e30;stroke-width:3;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.home-shortcut strong{font-size:clamp(13px,1.8vw,21px);font-weight:850;line-height:1.05;color:#fff}
+.home-shortcut small{font-size:clamp(11px,1.4vw,16px);font-weight:700;color:#f3e8d2;line-height:1.15}
+.home-shortcut:active .home-shortcut-icon{transform:scale(.96)}
+@media(max-width:650px){
+ .home-shortcuts{left:9px!important;right:9px!important;bottom:109px!important;gap:4px!important}
+ .home-shortcut{gap:3px!important}
+ .home-shortcut-icon{width:clamp(48px,14vw,65px)!important;height:clamp(48px,14vw,65px)!important;border-radius:17px!important}
+ .home-shortcut strong{font-size:clamp(11px,3.3vw,14px)!important}
+ .home-shortcut small{font-size:clamp(9px,2.7vw,12px)!important}
+}
