@@ -257,7 +257,7 @@ const quranReciterPortraitFiles=[
   {keys:['mohammad al airawy','mohammed al airawy','mohamed el iraoui','al airawy','iraoui'],url:'https://www.assajda.com/media/person/square/mohamed-el-iraoui.jpg'},
   {keys:['mohammad al tablaway','mohammed al tablaway','tablaway','tablawi'],url:'https://www.soutquran.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Fsout-al-quran.firebasestorage.app%2Fo%2Fcdn%252Fimages%252Freciters%252F106%252F1783593033943-muhammad_mahmoud_al_tablawi.jpg%3Falt%3Dmedia%26token%3Daf2a909d-42da-41b3-8dc8-0f1084496984&w=3840'},
   {keys:['mohammed al lohaidan','mohammad al lohaidan','muhammad al lohaidan','mohammed al luhaidan','muhammad al luhaidan','mohamed ellhidan','mohammed ellhidan','ellhidan','lo haidan','lohaidan','luhaidan','al lohaidan','محمد اللحيدان','اللحيدان'],url:'https://www.assabile.com/media/portraits/95-200.webp'},
-  {keys:['mohammed al muhasny','muhammad al muhasny','muhasny','muhaisni'],url:'https://surah.me/uploads/reciters/2023_04_29_03_24_40_572883.jpg'},
+  {keys:['mohammed al muhasny','muhammad al muhasny','muhasny','muhaisni'],url:'https://tvquran.com/uploads/authors/images/%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D8%AD%D9%8A%D8%B3%D9%86%D9%8A.jpg'},
   {keys:['mohammed ayyub','muhammad ayyub','mohamed ayoub'],url:'https://tvquran.com/uploads/authors/images/%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D9%8A%D9%88%D8%A8.jpg'},
   {keys:['mohammad saleh alim shah','mohammed salih aalam shah','saleh alim shah','alim shah'],url:'https://bayanquran.com/img/256/images/b3cfbdf968945be712758f7f0df3549b.jpg'},
 
