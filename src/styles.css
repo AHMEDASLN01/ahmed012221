@@ -5151,3 +5151,43 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 .prayer-log-history-track{grid-column:1 / -1;height:5px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden}.prayer-log-history-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#c78c56,#ffe0ae)}
 .prayer-log-dialog-tip{font-size:11px;text-align:center;color:rgba(255,255,255,.55);padding-top:16px}
 @media(max-width:420px){.prayer-log-card{padding:17px 13px}.prayer-log-prayers{gap:5px}.prayer-log-check{min-height:83px;border-radius:14px}.prayer-log-check b{font-size:11px}.prayer-log-check small{font-size:9px}.prayer-log-check-icon{width:27px;height:27px}}
+
+
+/* Prayer log — refined compact glass card */
+.prayer-screen .prayer-log-heading{margin:18px 4px 10px!important;gap:9px!important}
+.prayer-screen .prayer-log-heading h2{font-size:20px!important;letter-spacing:0!important}
+.prayer-screen .prayer-log-heading>span{font-size:17px!important}
+.prayer-log-card{padding:15px 16px!important;border-radius:21px!important;box-shadow:0 9px 22px rgba(4,10,20,.2),inset 0 1px rgba(255,255,255,.18)!important}
+.prayer-log-card:before{width:135px!important;height:135px!important;top:-90px!important;left:-35px!important}
+.prayer-log-card-head{gap:10px!important}
+.prayer-log-kicker{font-size:10px!important}
+.prayer-log-card-head h3{font-size:20px!important;margin:2px 0!important}
+.prayer-log-card-head p{font-size:11px!important}
+.prayer-log-progress{width:57px!important;height:57px!important;flex-basis:57px!important;border-radius:18px!important}
+.prayer-log-progress strong{font-size:21px!important}
+.prayer-log-progress strong small{font-size:12px!important}
+.prayer-log-progress>span{font-size:9px!important;margin-top:1px!important}
+.prayer-log-meter{height:5px!important;margin:11px 0 10px!important}
+.prayer-log-prayers{gap:6px!important}
+.prayer-log-check{min-height:69px!important;padding:6px 2px 5px!important;border-radius:13px!important;gap:3px!important}
+.prayer-log-check-icon{width:24px!important;height:24px!important;border-radius:9px!important;font-size:14px!important}
+.prayer-log-check b{font-size:11px!important}
+.prayer-log-check small{font-size:9px!important}
+.prayer-log-foot{margin-top:10px!important;padding-top:8px!important;gap:7px!important}
+.prayer-log-foot>span{font-size:10px!important}
+.prayer-log-foot button{font-size:11px!important;padding:3px 0!important}
+.prayer-log-foot button span{font-size:15px!important}
+@media(max-width:650px){
+ .prayer-screen .prayer-log-heading{margin:14px 3px 8px!important}
+ .prayer-screen .prayer-log-heading h2{font-size:18px!important}
+ .prayer-log-card{padding:12px 11px!important;border-radius:18px!important}
+ .prayer-log-progress{width:51px!important;height:51px!important;flex-basis:51px!important;border-radius:15px!important}
+ .prayer-log-progress strong{font-size:19px!important}
+ .prayer-log-prayers{gap:4px!important}
+ .prayer-log-check{min-height:62px!important;border-radius:11px!important;padding:5px 1px!important}
+ .prayer-log-check-icon{width:22px!important;height:22px!important;font-size:13px!important}
+ .prayer-log-check b{font-size:10px!important}
+ .prayer-log-check small{font-size:8px!important}
+ .prayer-log-foot>span{font-size:9px!important}
+ .prayer-log-foot button{font-size:10px!important}
+}
