@@ -1811,55 +1811,74 @@ function getPrayerHijriParts(date){
 function formatPrayerHijriDate(date,options={day:'numeric',month:'long',year:'numeric'}){
   return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',options).format(date);
 }
+
 function openPrayerCalendar(){
   document.querySelector('.prayer-calendar-modal')?.remove();
-  const now=new Date();now.setHours(12,0,0,0);
-  const events={
-    '1-1':'بداية العام الهجري','1-10':'يوم عاشوراء','3-12':'المولد النبوي الشريف',
-    '7-27':'ذكرى الإسراء والمعراج','8-15':'ليلة النصف من شعبان',
-    '9-1':'بداية شهر رمضان','9-17':'ذكرى غزوة بدر','9-27':'ليلة السابع والعشرين من رمضان',
-    '10-1':'عيد الفطر المبارك','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك'
+  const today=new Date();today.setHours(12,0,0,0);
+  const events={'1-1':'بداية العام الهجري','1-10':'يوم عاشوراء','3-12':'المولد النبوي الشريف','7-27':'ذكرى الإسراء والمعراج','8-15':'ليلة النصف من شعبان','9-1':'بداية شهر رمضان','9-17':'ذكرى غزوة بدر','9-27':'ليلة السابع والعشرين من رمضان','10-1':'عيد الفطر المبارك','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك'};
+  const dateKey=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+  const sameMonth=(a,b)=>a.month===b.month&&a.year===b.year;
+  const findMonthStart=reference=>{
+    const target=getPrayerHijriParts(reference);
+    for(let offset=-20;offset<=20;offset++){
+      const candidate=new Date(reference);candidate.setDate(reference.getDate()+offset);
+      const parts=getPrayerHijriParts(candidate);
+      if(sameMonth(parts,target)&&parts.day===1)return candidate;
+    }
+    return new Date(reference);
   };
-  const upcoming=[],whiteDays=[];
-  for(let offset=0;offset<120;offset++){
-    const date=new Date(now);date.setDate(now.getDate()+offset);
-    const hijri=getPrayerHijriParts(date),key=hijri.month+'-'+hijri.day;
-    const dateLabel=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(date);
-    if(events[key])upcoming.push({dateLabel,title:events[key],hijri:formatPrayerHijriDate(date,{day:'numeric',month:'long'}),date});
-    if([13,14,15].includes(hijri.day))whiteDays.push({dateLabel,day:hijri.day,hijri:formatPrayerHijriDate(date,{day:'numeric',month:'long'}),date});
-  }
-  const modal=document.createElement('div');
-  modal.className='prayer-calendar-modal';
-  modal.innerHTML=`<section class="prayer-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="prayerCalendarTitle" dir="rtl" tabindex="-1">
-    <header class="prayer-calendar-head">
-      <div><span class="prayer-calendar-kicker">تقويم هلال الدين</span><h2 id="prayerCalendarTitle">التقويم الإسلامي</h2><p>${formatPrayerHijriDate(now)}</p></div>
-      <button type="button" class="prayer-calendar-close" aria-label="إغلاق">×</button>
-    </header>
-    <div class="prayer-calendar-today"><span class="prayer-calendar-today-icon">☾</span><div><small>تاريخ اليوم الهجري</small><strong>${formatPrayerHijriDate(now)}</strong><span>${new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)}</span></div></div>
-    <section class="prayer-calendar-section">
-      <div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">✦</span><div><h3>المناسبات الإسلامية</h3><p>أبرز المناسبات القادمة</p></div></div>
-      ${upcoming.length?upcoming.slice(0,8).map(item=>`<article class="prayer-calendar-event"><span class="prayer-calendar-event-mark">✧</span><div><b>${item.title}</b><small>${item.hijri} هـ</small></div><time>${item.dateLabel}</time></article>`).join(''):'<p class="prayer-calendar-empty">لا توجد مناسبة مدرجة خلال الفترة القريبة.</p>'}
-    </section>
-    <section class="prayer-calendar-section prayer-white-days">
-      <div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">☽</span><div><h3>الأيام البيض</h3><p>١٣ و١٤ و١٥ من كل شهر هجري</p></div></div>
-      <div class="prayer-white-days-note">ثلاثة أيام من كل شهر قمري، ويُستحب صيامها.</div>
-      ${whiteDays.length?whiteDays.slice(0,9).map(item=>`<article class="prayer-calendar-white-row"><span class="prayer-white-number">${item.day}</span><div><b>${item.dateLabel}</b><small>${item.hijri} هـ</small></div><span class="prayer-white-tag">من الأيام البيض</span></article>`).join(''):'<p class="prayer-calendar-empty">جارٍ حساب الأيام البيض.</p>'}
-    </section>
-    <p class="prayer-calendar-footnote">قد تختلف التواريخ الهجرية يوماً حسب رؤية الهلال والبلد.</p>
-  </section>`;
+  let monthStart=findMonthStart(today),selectedDate=new Date(today);
+  const weekdays=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const monthNames=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+  const shiftMonth=delta=>{
+    const probe=new Date(monthStart);probe.setDate(probe.getDate()+delta*29);
+    monthStart=findMonthStart(probe);selectedDate=new Date(monthStart);
+  };
+  const renderContent=()=>{
+    const current=getPrayerHijriParts(monthStart);
+    const gridStart=new Date(monthStart);gridStart.setDate(monthStart.getDate()-(monthStart.getDay()+1)%7);
+    const days=Array.from({length:42},(_,index)=>{
+      const date=new Date(gridStart);date.setDate(gridStart.getDate()+index);
+      const parts=getPrayerHijriParts(date),inMonth=sameMonth(parts,current),key=parts.month+'-'+parts.day;
+      return {date,parts,inMonth,event:events[key],white:[13,14,15].includes(parts.day),selected:dateKey(date)===dateKey(selectedDate),isToday:dateKey(date)===dateKey(today)};
+    });
+    const monthEvents=days.filter(day=>day.inMonth&&day.event);
+    const whiteDays=days.filter(day=>day.inMonth&&day.white);
+    const selectedParts=getPrayerHijriParts(selectedDate),selectedEvent=events[selectedParts.month+'-'+selectedParts.day];
+    const selectedWhite=[13,14,15].includes(selectedParts.day);
+    const monthTitle=monthNames[current.month-1]+' '+current.year+' هـ';
+    const dayCells=days.map(day=>{
+      const classes=['prayer-calendar-day',day.inMonth?'':'is-outside',day.selected?'is-selected':'',day.isToday?'is-today':'',day.event?'has-event':'',day.white?'is-white-day':''].filter(Boolean).join(' ');
+      return '<button type="button" class="'+classes+'" data-cal-date="'+dateKey(day.date)+'" aria-label="'+formatPrayerHijriDate(day.date)+'"><span class="prayer-day-hijri">'+day.parts.day+'</span><small>'+new Intl.DateTimeFormat('en',{day:'numeric'}).format(day.date)+'</small>'+(day.event?'<i class="prayer-day-event-dot"></i>':day.white?'<i class="prayer-day-white-dot"></i>':'')+'</button>';
+    }).join('');
+    const eventsHtml=monthEvents.length?monthEvents.map(item=>'<button type="button" class="prayer-calendar-event" data-cal-date="'+dateKey(item.date)+'"><span class="prayer-calendar-event-mark">✧</span><span><b>'+item.event+'</b><small>'+formatPrayerHijriDate(item.date,{day:'numeric',month:'long'})+' هـ</small></span><time>'+new Intl.DateTimeFormat('ar',{day:'numeric',month:'short'}).format(item.date)+'</time></button>').join(''):'<p class="prayer-calendar-empty">لا توجد مناسبة ثابتة مدرجة لهذا الشهر.</p>';
+    const whiteHtml=whiteDays.map(item=>'<button type="button" class="prayer-calendar-white-row" data-cal-date="'+dateKey(item.date)+'"><span class="prayer-white-number">'+item.parts.day+'</span><span><b>'+new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(item.date)+'</b><small>'+formatPrayerHijriDate(item.date,{day:'numeric',month:'long'})+' هـ</small></span><span class="prayer-white-tag">الأيام البيض</span></button>').join('');
+    return '<section class="prayer-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="prayerCalendarTitle" dir="rtl" tabindex="-1">'+
+      '<header class="prayer-calendar-head"><div><span class="prayer-calendar-kicker">تقويم هلال الدين</span><h2 id="prayerCalendarTitle">الرزنامة الإسلامية</h2><p>التقويم الهجري والميلادي</p></div><button type="button" class="prayer-calendar-close" data-cal-action="close" aria-label="إغلاق">×</button></header>'+
+      '<div class="prayer-calendar-today"><span class="prayer-calendar-today-icon">☾</span><div><small>تاريخ اليوم</small><strong>'+formatPrayerHijriDate(today)+'</strong><span>'+new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(today)+'</span></div><button type="button" class="prayer-calendar-today-btn" data-cal-action="today">اليوم</button></div>'+
+      '<section class="prayer-month-calendar"><div class="prayer-month-toolbar"><button type="button" data-cal-action="next" aria-label="الشهر التالي">‹</button><div><strong>'+monthTitle+'</strong><small>'+new Intl.DateTimeFormat('ar',{month:'long',year:'numeric'}).format(monthStart)+'</small></div><button type="button" data-cal-action="prev" aria-label="الشهر السابق">›</button></div>'+
+      '<div class="prayer-calendar-weekdays">'+weekdays.map(day=>'<span>'+day+'</span>').join('')+'</div><div class="prayer-calendar-grid">'+dayCells+'</div>'+
+      '<div class="prayer-calendar-legend"><span><i class="legend-today"></i>اليوم</span><span><i class="legend-event"></i>مناسبة</span><span><i class="legend-white"></i>الأيام البيض</span></div></section>'+
+      '<section class="prayer-calendar-selected"><div class="prayer-calendar-selected-date"><span>تفاصيل اليوم المحدد</span><strong>'+formatPrayerHijriDate(selectedDate)+'</strong><small>'+new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(selectedDate)+'</small></div>'+
+      (selectedEvent?'<div class="prayer-selected-tag">✦ '+selectedEvent+'</div>':'')+(selectedWhite?'<div class="prayer-selected-tag white">☾ من الأيام البيض — ١٣ أو ١٤ أو ١٥</div>':'')+(!selectedEvent&&!selectedWhite?'<p class="prayer-calendar-no-event">لا توجد مناسبة مسجلة لهذا اليوم.</p>':'')+'</section>'+
+      '<section class="prayer-calendar-section"><div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">✦</span><div><h3>مناسبات هذا الشهر</h3><p>كل المناسبات المدرجة في الشهر الحالي</p></div></div>'+eventsHtml+'</section>'+
+      '<section class="prayer-calendar-section prayer-white-days"><div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">☽</span><div><h3>الأيام البيض لهذا الشهر</h3><p>١٣ و١٤ و١٥ من الشهر الهجري</p></div></div>'+whiteHtml+'</section>'+
+      '<p class="prayer-calendar-footnote">التواريخ الهجرية محسوبة وفق تقويم أم القرى على الجهاز، وقد تختلف يوماً حسب رؤية الهلال والبلد.</p></section>';
+  };
+  const modal=document.createElement('div');modal.className='prayer-calendar-modal';
   const previousOverflow=document.body.style.overflow;
-  const close=()=>{
-    if(!modal.isConnected)return;
-    modal.classList.add('is-closing');
-    document.removeEventListener('keydown',onKey);
-    document.body.style.overflow=previousOverflow;
-    setTimeout(()=>modal.remove(),180);
-  };
+  const close=()=>{if(!modal.isConnected)return;modal.classList.add('is-closing');document.removeEventListener('keydown',onKey);document.body.style.overflow=previousOverflow;setTimeout(()=>modal.remove(),180)};
   const onKey=e=>{if(e.key==='Escape')close()};
-  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.prayer-calendar-close'))close()});
-  document.addEventListener('keydown',onKey);
-  document.body.style.overflow='hidden';
-  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{
+    const action=e.target.closest('[data-cal-action]')?.dataset.calAction;
+    if(action==='close'||e.target===modal){close();return}
+    if(action==='prev'||action==='next'){shiftMonth(action==='next'?1:-1);modal.innerHTML=renderContent();return}
+    if(action==='today'){monthStart=findMonthStart(today);selectedDate=new Date(today);modal.innerHTML=renderContent();return}
+    const dateButton=e.target.closest('[data-cal-date]');
+    if(dateButton){const parts=dateButton.dataset.calDate.split('-').map(Number);selectedDate=new Date(parts[0],parts[1]-1,parts[2],12);modal.innerHTML=renderContent()}
+  });
+  document.addEventListener('keydown',onKey);document.body.style.overflow='hidden';
+  modal.innerHTML=renderContent();document.body.appendChild(modal);
   requestAnimationFrame(()=>modal.querySelector('.prayer-calendar-dialog')?.focus());
 }
 function renderPrayer(){
