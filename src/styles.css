@@ -5209,3 +5209,125 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 .prayer-log-check{background:rgba(9,18,31,.62)!important;border-color:rgba(255,255,255,.24)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .prayer-log-check.is-done{background:rgba(177,126,69,.58)!important;border-color:rgba(255,220,169,.72)!important}
 .prayer-log-foot{border-top-color:rgba(255,255,255,.2)!important}
+
+
+/* Prayer log — premium daily worship dashboard */
+.prayer-screen .prayer-log-heading{
+  margin:22px 3px 12px!important;
+  padding-inline:2px;
+}
+.prayer-screen .prayer-log-heading h2{
+  font-size:21px!important;
+  font-weight:900!important;
+  letter-spacing:-.35px;
+}
+.prayer-screen .prayer-log-heading>span{
+  display:grid;place-items:center;width:34px;height:34px;
+  border:1px solid rgba(241,205,153,.32);border-radius:12px;
+  background:linear-gradient(145deg,rgba(238,197,137,.18),rgba(255,255,255,.04));
+}
+.prayer-log-card{
+  padding:19px!important;
+  border-radius:25px!important;
+  border:1px solid rgba(244,216,177,.48)!important;
+  box-shadow:0 18px 38px rgba(3,9,19,.34),inset 0 1px rgba(255,255,255,.22)!important;
+  background-image:
+    linear-gradient(110deg,rgba(6,15,28,.94) 0%,rgba(8,19,32,.82) 58%,rgba(8,19,32,.62) 100%),
+    linear-gradient(0deg,rgba(5,13,24,.42),rgba(5,13,24,.12)),
+    url('https://images.pexels.com/photos/8206011/pexels-photo-8206011.jpeg?auto=compress&dpr=1&h=750&w=1260')!important;
+  background-position:center,center,center 43%!important;
+}
+.prayer-log-card:before{
+  width:210px!important;height:210px!important;top:-135px!important;left:-55px!important;
+  background:rgba(231,190,135,.12)!important;filter:blur(18px)!important;
+}
+.prayer-log-card-head{align-items:center!important;gap:14px!important}
+.prayer-log-kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  color:#f3ce9d!important;font-size:11px!important;font-weight:900!important;
+}
+.prayer-log-kicker:before{content:"";width:17px;height:1px;background:#e8bd83}
+.prayer-log-card-head h3{font-size:23px!important;font-weight:900!important;letter-spacing:-.4px}
+.prayer-log-card-head p{font-size:12px!important;color:rgba(255,255,255,.76)!important}
+.prayer-log-progress{
+  position:relative;width:72px!important;height:72px!important;flex:0 0 72px!important;
+  border:0!important;border-radius:50%!important;padding:5px;
+  background:conic-gradient(#f2ce9b var(--log-progress,0%),rgba(255,255,255,.18) 0)!important;
+  color:#ffe7c4!important;
+}
+.prayer-log-progress:before{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  background:linear-gradient(145deg,rgba(12,27,43,.98),rgba(20,34,48,.98));
+  border:1px solid rgba(255,231,196,.2);
+}
+.prayer-log-progress strong,.prayer-log-progress>span{position:relative;z-index:1}
+.prayer-log-progress strong{font-size:23px!important}
+.prayer-log-progress strong small{font-size:12px!important}
+.prayer-log-progress>span{font-size:8px!important;color:rgba(255,237,214,.8)!important}
+.prayer-log-meter{
+  height:6px!important;margin:15px 0 15px!important;
+  background:rgba(255,255,255,.17)!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.22);
+}
+.prayer-log-meter>span{
+  background:linear-gradient(90deg,#b77e49,#f5d7a7)!important;
+  box-shadow:0 0 12px rgba(244,202,143,.38);
+}
+.prayer-log-prayers{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:8px!important;direction:rtl;
+}
+.prayer-log-check{
+  grid-column:span 2;
+  min-height:82px!important;padding:9px 3px 8px!important;
+  gap:5px!important;border-radius:17px!important;
+  background:linear-gradient(155deg,rgba(17,34,51,.86),rgba(7,17,30,.76))!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.09),0 5px 12px rgba(0,0,0,.12);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  transition:transform .2s ease,border-color .2s ease,background .2s ease!important;
+}
+.prayer-log-check:nth-child(4){grid-column:2/span 2}
+.prayer-log-check:nth-child(5){grid-column:4/span 2}
+.prayer-log-check:active{transform:scale(.96)}
+.prayer-log-check-icon{
+  width:31px!important;height:31px!important;border-radius:11px!important;
+  background:rgba(245,215,174,.13)!important;
+  border:1px solid rgba(245,215,174,.18);
+  color:#f5d7ad!important;font-size:16px!important;
+}
+.prayer-log-check b{font-size:12px!important;font-weight:850!important}
+.prayer-log-check small{font-size:10px!important;color:rgba(255,255,255,.66)!important}
+.prayer-log-check.is-done{
+  background:linear-gradient(145deg,rgba(174,126,73,.78),rgba(91,62,39,.78))!important;
+  border-color:rgba(255,224,180,.76)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.22),0 5px 15px rgba(0,0,0,.16)!important;
+}
+.prayer-log-check.is-done .prayer-log-check-icon{
+  color:#342414!important;background:linear-gradient(145deg,#ffe7bd,#d6a36a)!important;
+  border-color:rgba(255,239,211,.7)!important;
+}
+.prayer-log-check.is-done small{color:#ffebcf!important}
+.prayer-log-foot{
+  margin-top:14px!important;padding-top:11px!important;
+  border-top:1px solid rgba(255,255,255,.2)!important;
+}
+.prayer-log-foot>span{font-size:11px!important;color:rgba(255,255,255,.73)!important}
+.prayer-log-foot button{
+  padding:7px 11px!important;border-radius:12px!important;
+  background:rgba(239,199,145,.14)!important;
+  border:1px solid rgba(239,199,145,.3)!important;
+  color:#ffe1b8!important;font-size:11px!important;font-weight:900!important;
+}
+.prayer-log-foot button span{font-size:15px!important}
+@media(max-width:420px){
+  .prayer-log-card{padding:15px 12px!important;border-radius:21px!important}
+  .prayer-log-card-head h3{font-size:20px!important}
+  .prayer-log-progress{width:62px!important;height:62px!important;flex-basis:62px!important}
+  .prayer-log-prayers{gap:6px!important}
+  .prayer-log-check{min-height:74px!important;border-radius:14px!important}
+  .prayer-log-check b{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .prayer-log-check,.prayer-log-meter>span{transition:none!important}
+}
