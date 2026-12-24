@@ -1170,7 +1170,10 @@ function openPrayerLocationPicker(){
       const data=await response.json();
       let englishNames={};
       try{
-        const namesResponse=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2');
+const namesController=new AbortController();
+        const namesTimer=setTimeout(()=>namesController.abort(),4500);
+        const namesResponse=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2',{signal:namesController.signal});
+        clearTimeout(namesTimer);
         if(namesResponse.ok){
           const names=await namesResponse.json();
           englishNames=Object.fromEntries(names.map(item=>[item.cca2,item.name?.common||'']));
@@ -1201,7 +1204,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
   };
   const getCityRegion=item=>{
     const a=item.address||{};
-    return String(a.region||a.province||a.state||a.state_district||a.county||a.district||a.admin||'').trim();
+  return String(a.state||a.province||a.state_district||a.county||a.region||a.district||a.admin||'').trim();
   };
   const renderInlineRegions=record=>{
     const regions=[...new Set((record?.regions||[]).map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
@@ -1285,10 +1288,11 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       return;
     }
     resultsBox.innerHTML='<div class="city-loading">جارٍ البحث عن المناطق التابعة للمحافظة…</div>';
-    const safeRegion=String(region).replace(/["\\\\]/g,' ').trim();
+    const safeRegion=String(region).replace(/\\/g,'\\\\').replace(/"/g,'\\"').trim();
     const countryName=record.arabic;
     const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q='+encodeURIComponent(safeRegion+', '+countryName);
     const fetchJson=async(url,options={})=>{
+      if(signal.aborted)throw new DOMException('تم إلغاء الطلب','AbortError');
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),12000);
       const abort=()=>controller.abort();
@@ -1305,7 +1309,9 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     try{
       let areaId=null;
       const geocoded=await fetchJson(nominatimUrl);
-      const match=(geocoded||[]).find(item=>item.osm_type==='relation'&&(item.class==='boundary'||item.type==='administrative'))||(geocoded||[]).find(item=>item.osm_type==='relation');
+      const inCountry=item=>String(item.address?.country_code||'').toUpperCase()===record.code;
+      const countryMatches=(geocoded||[]).filter(inCountry);
+      const match=countryMatches.find(item=>item.osm_type==='relation'&&(item.class==='boundary'||item.type==='administrative'))||countryMatches.find(item=>item.osm_type==='relation');
       if(match?.osm_id)areaId=Number(match.osm_id)+3600000000;
       if(!areaId){
         const relationQuery='[out:json][timeout:20];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(relation(area.country)["boundary"="administrative"]["name"="'+safeRegion+'"];relation(area.country)["boundary"="administrative"]["name:ar"="'+safeRegion+'"];);out ids tags;';
@@ -1498,7 +1504,10 @@ search.value='';lastResults=[];selectedRegion='';
 async function applyPrayerLocation(location){
   localStorage.setItem('hilal-prayer-location',JSON.stringify(location));
   const label=document.getElementById('prayerLocationLabel');
-  if(label)label.innerHTML=location.city+' <span>●</span>';
+  if(label){
+    label.textContent=String(location.city||'موقعي');
+    const dot=document.createElement('span');dot.textContent='●';label.appendChild(dot);
+  }
   if(Number.isFinite(location.lat)&&Number.isFinite(location.lon))await loadPrayerTimings(location.lat,location.lon);
   toast('تم تحديث موقع الصلاة إلى '+location.city);
 }
@@ -1551,7 +1560,10 @@ function restorePrayerLocation(){
     const saved=JSON.parse(localStorage.getItem('hilal-prayer-location')||'null');
     if(!saved)return;
     const label=document.getElementById('prayerLocationLabel');
-    if(label)label.innerHTML=(saved.city||'موقعي')+' <span>●</span>';
+    if(label){
+      label.textContent=String(saved.city||'موقعي');
+      const dot=document.createElement('span');dot.textContent='●';label.appendChild(dot);
+    }
     if(Number.isFinite(saved.lat)&&Number.isFinite(saved.lon))loadPrayerTimings(saved.lat,saved.lon);
   }catch(e){}
 }
