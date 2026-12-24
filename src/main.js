@@ -1722,7 +1722,12 @@ function renderPrayer(){
     <div class="toast" aria-live="polite"></div>`;
   bind();
   updatePrayerCardStates();
+  const sunrise=document.getElementById('prayerSunriseTime');
+  const midnight=document.getElementById('prayerMidnightTime');
+  if(sunrise)sunrise.innerHTML=formatPrayerTimeMarkup(prayerSunriseTime);
+  if(midnight)midnight.innerHTML=formatPrayerTimeMarkup(prayerMidnightTime);
   restorePrayerLocation();
+  updatePrayerClock();
 }
 function toast(message){const el=document.querySelector('.toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1700)}
 const prayerReminderTimers = window.__hilalPrayerTimers || (window.__hilalPrayerTimers = {});
