@@ -5092,3 +5092,22 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
   border:1px solid rgba(255,225,166,.72)!important;
   box-shadow:0 0 0 1px rgba(255,225,166,.24),0 0 28px rgba(255,202,121,.32),0 12px 28px rgba(0,0,0,.3)!important;
 }
+
+
+/* Make the non-highlighted prayer cards easier to see while keeping the next prayer distinct. */
+.prayer-screen .prayer-time-row.completed,
+.prayer-screen .prayer-time-row.upcoming{
+  opacity:.68!important;
+  filter:saturate(.62) brightness(.78)!important;
+  border-color:rgba(220,225,235,.24)!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.prayer-screen .prayer-time-row.completed .prayer-row-name,
+.prayer-screen .prayer-time-row.completed .prayer-card-time,
+.prayer-screen .prayer-time-row.completed .prayer-row-icon,
+.prayer-screen .prayer-time-row.upcoming .prayer-row-name,
+.prayer-screen .prayer-time-row.upcoming .prayer-card-time,
+.prayer-screen .prayer-time-row.upcoming .prayer-row-icon{
+  color:rgba(245,247,250,.78)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.24)!important;
+}
