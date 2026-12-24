@@ -5623,3 +5623,18 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-calendar-day.has-event .prayer-day-gregorian{color:#f5d29d}
 .prayer-calendar-day.is-white-day:not(.has-event) .prayer-day-gregorian{color:#c9e7f0}
 @media(max-width:390px){.prayer-calendar-day .prayer-day-gregorian{font-size:14px}.prayer-calendar-day .prayer-day-hijri{font-size:7px}}
+
+/* Dedicated full-screen Islamic calendar page */
+.prayer-calendar-page{min-height:100dvh;width:100%;padding:clamp(14px,3vw,28px);background:radial-gradient(ellipse at 50% 0,rgba(198,153,99,.2),transparent 42%),linear-gradient(160deg,#101d2b 0%,#1b2c3e 48%,#0d1825 100%);color:#fff;}
+.prayer-calendar-page .prayer-calendar-dialog{width:min(100%,760px);max-height:none;min-height:calc(100dvh - 2 * clamp(14px,3vw,28px));margin:0 auto;padding:clamp(18px,3vw,30px);overflow:visible;border-radius:26px;border:1px solid rgba(235,204,161,.25);background:linear-gradient(155deg,rgba(38,57,74,.92),rgba(16,28,43,.92));box-shadow:0 18px 60px rgba(0,0,0,.25);animation:prayerCalendarRise .28s ease both;}
+.prayer-calendar-page .prayer-calendar-head{position:relative;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.08);}
+.prayer-calendar-page .prayer-calendar-close{font-size:22px;transform:rotate(0);}
+.prayer-calendar-page .prayer-calendar-today{margin-top:18px;}
+.prayer-calendar-page .prayer-month-calendar{margin-top:18px;padding:clamp(14px,2.5vw,22px);}
+.prayer-calendar-page .prayer-calendar-grid{gap:clamp(5px,1vw,9px);}
+.prayer-calendar-page .prayer-calendar-day{min-height:clamp(52px,8vw,72px);border-radius:13px;}
+.prayer-calendar-page .prayer-calendar-day .prayer-day-gregorian{font-size:clamp(17px,2.4vw,22px);}
+.prayer-calendar-page .prayer-calendar-day .prayer-day-hijri{font-size:clamp(9px,1.3vw,11px);}
+.prayer-calendar-page .prayer-calendar-section{margin-top:22px;}
+.prayer-calendar-page .prayer-calendar-footnote{margin-top:24px;padding:14px;border-radius:14px;background:rgba(255,255,255,.045);}
+@media(max-width:520px){.prayer-calendar-page{padding:0}.prayer-calendar-page .prayer-calendar-dialog{min-height:100dvh;padding:18px 13px;border-radius:0;border:0}.prayer-calendar-page .prayer-calendar-day{min-height:52px}.prayer-calendar-page .prayer-calendar-head h2{font-size:23px}}
