@@ -5839,3 +5839,16 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .qibla-page{padding-top:10px}
  .qibla-footnote{font-size:10px;margin-top:7px}
 }
+
+
+/* Qibla target lock: calm glow when the phone faces the Kaaba */
+.qibla-compass{transition:filter .35s ease,box-shadow .35s ease}
+.qibla-compass.qibla-aligned{
+ filter:drop-shadow(0 0 16px rgba(24,132,91,.5));
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.98),inset 0 0 0 5px rgba(112,81,39,.7),inset 0 0 0 9px rgba(255,255,255,.95),0 0 0 7px rgba(32,137,91,.16),0 0 32px rgba(32,137,91,.38);
+ animation:qiblaTargetPulse 1.35s ease-in-out infinite alternate
+}
+.qibla-compass.qibla-aligned .qibla-needle i{background:#28a879;box-shadow:0 0 0 2px #c5a35e,0 0 0 8px rgba(40,168,121,.18),0 0 22px rgba(40,168,121,.75)}
+.qibla-compass.qibla-aligned .qibla-top-marker{box-shadow:0 0 0 5px rgba(40,168,121,.13),0 0 20px rgba(40,168,121,.65)}
+@keyframes qiblaTargetPulse{from{filter:drop-shadow(0 0 8px rgba(24,132,91,.3))}to{filter:drop-shadow(0 0 23px rgba(24,132,91,.72))}}
+@media(prefers-reduced-motion:reduce){.qibla-compass.qibla-aligned{animation:none}}
