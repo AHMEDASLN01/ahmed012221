@@ -5933,3 +5933,14 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .qibla-needle{z-index:6}
 .qibla-needle i{z-index:7}
 @media(max-width:650px){.qibla-center-art{inset:24%!important}}
+
+
+/* Keep compass graduations safely inside the dial rim */
+.qibla-rose{
+  inset:5.5%!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  clip-path:circle(50% at 50% 50%)!important;
+}
+.qibla-tick{z-index:1}
+.qibla-cardinal{z-index:2}
