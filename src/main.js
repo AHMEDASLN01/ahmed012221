@@ -1916,12 +1916,8 @@ function stopQiblaCompass(){
     qiblaOrientationHandler=null;
   }
 }
-async function enableQiblaCompass(){
+function startQiblaCompass(){
   try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-      const permission=await DeviceOrientationEvent.requestPermission();
-      if(permission!=='granted'){toast('اسمح باستخدام مستشعر الاتجاه لتفعيل البوصلة');return}
-    }
     stopQiblaCompass();
     qiblaOrientationHandler=event=>{
       const heading=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:
@@ -1929,12 +1925,15 @@ async function enableQiblaCompass(){
       if(heading===null)return;
       qiblaHeading=(heading+360)%360;
       updateQiblaCompass();
+      const status=document.getElementById('qiblaStatus');
+      if(status)status.textContent='البوصلة تعمل مباشرة مع حركة هاتفك';
     };
     window.addEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
     window.addEventListener('deviceorientation',qiblaOrientationHandler,true);
+  }catch(error){
     const status=document.getElementById('qiblaStatus');
-    if(status)status.textContent='حرّك الهاتف بشكل أفقي لمعايرة البوصلة';
-  }catch(error){toast('تعذر تشغيل بوصلة الهاتف على هذا الجهاز')}
+    if(status)status.textContent='اتجاه القبلة محسوب من موقعك؛ مستشعر الهاتف غير متاح على هذا الجهاز';
+  }
 }
 function renderQiblaPage(){
   stopQiblaCompass();
@@ -1964,11 +1963,9 @@ function renderQiblaPage(){
         <p id="qiblaStatus">حدّد موقعك لحساب اتجاه القبلة</p>
         <div class="qibla-location-chip"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2"/></svg><span id="qiblaCity">${escapeQuranText(getSavedPrayerLocation()?.city||'حدّد موقعك')}</span></div>
       </section>
-      <button class="qibla-calibrate" id="qiblaCalibrate"><span>⌖</span> تفعيل البوصلة ومعايرتها</button>
       <p class="qibla-footnote">ضع الهاتف بشكل أفقي وبعيداً عن المعادن والأجهزة المغناطيسية للحصول على قراءة أدق.</p>
     </main>`;
   document.getElementById('qiblaBack')?.addEventListener('click',()=>{stopQiblaCompass();activeTab='prayer';renderPrayer()});
-  document.getElementById('qiblaCalibrate')?.addEventListener('click',enableQiblaCompass);
   document.getElementById('qiblaLocate')?.addEventListener('click',()=>{
     if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}
     toast('جارٍ تحديد موقعك…');
@@ -1980,6 +1977,7 @@ function renderQiblaPage(){
     },error=>toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS'),{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
   });
   updateQiblaCompass();
+  startQiblaCompass();
 }
 
 function renderPrayer(){
