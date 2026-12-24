@@ -5491,3 +5491,23 @@ body::-webkit-scrollbar{
   height:0!important;
   background:transparent!important;
 }
+
+
+/* Prayer page: suppress the right-side scroll thumb while preserving vertical scrolling */
+html:has(.prayer-screen),
+body:has(.prayer-screen),
+body:has(.prayer-screen) #app,
+body:has(.prayer-screen) .shell,
+body:has(.prayer-screen) .prayer-screen{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html:has(.prayer-screen)::-webkit-scrollbar,
+body:has(.prayer-screen)::-webkit-scrollbar,
+body:has(.prayer-screen) #app::-webkit-scrollbar,
+body:has(.prayer-screen) .shell::-webkit-scrollbar,
+body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
