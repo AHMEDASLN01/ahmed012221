@@ -5694,3 +5694,50 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-shortcuts .home-shortcut small{color:#e8dcc0;text-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:700}
 .prayer-shortcuts .home-shortcut:focus-visible .home-shortcut-icon{outline:2px solid #f5df9d;outline-offset:4px}
 .prayer-shortcuts .home-shortcut:active .home-shortcut-icon{transform:translateY(1px) scale(.97)}
+
+
+/* Dedicated Qibla compass page inspired by the supplied reference */
+.qibla-page{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-height:100dvh;overflow:hidden;padding:clamp(18px,4vw,34px) clamp(16px,4vw,32px) 30px;color:#17251d;background:radial-gradient(ellipse at 50% 43%,rgba(255,255,244,.96),rgba(249,245,224,.98) 58%,#eee8d4 100%);font-family:'IBM Plex Sans Arabic',sans-serif}
+.qibla-page:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.2;background-image:radial-gradient(#b5a77c 0.55px,transparent .55px);background-size:8px 8px;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 85%,transparent)}
+.qibla-header{width:100%;max-width:760px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:12px}
+.qibla-back,.qibla-location{width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(38,83,66,.14);border-radius:50%;background:rgba(255,255,255,.38);color:#174b3d;box-shadow:0 5px 18px rgba(70,68,45,.07)}
+.qibla-back{font-size:27px;transform:none}
+.qibla-location svg,.qibla-location-chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qibla-heading{text-align:center}
+.qibla-heading h1{margin:0;font-size:clamp(29px,5vw,42px);font-weight:950;line-height:1.1}
+.qibla-heading p{margin:5px 0 0;color:#706a54;font-size:14px;font-weight:750}
+.qibla-compass-wrap{width:min(88vw, min(660px, 62dvh));margin:auto;display:grid;place-items:center;padding:20px 0 10px}
+.qibla-compass{position:relative;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #6c5431;background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(228,221,195,.56));box-shadow:0 15px 38px rgba(73,60,36,.13),inset 0 0 0 7px rgba(255,255,255,.68),inset 0 0 0 10px rgba(27,77,61,.18)}
+.qibla-outer-ring{position:absolute;inset:5.5%;border:1px solid rgba(81,75,55,.38);border-radius:50%;box-shadow:0 0 0 11px rgba(255,255,255,.24)}
+.qibla-rose{position:absolute;inset:1.6%;border-radius:50%;transition:transform .18s ease-out}
+.qibla-tick{position:absolute;left:50%;top:2.5%;width:1px;height:2.1%;background:#7e745c;transform-origin:50% 2250%;transform:translateX(-50%) rotate(var(--tick-angle))}
+.qibla-tick.major{width:3px;height:4%;background:#72502b;border-radius:3px}
+.qibla-cardinal{position:absolute;font-family:Arial,sans-serif;font-size:clamp(13px,2.3vw,21px);font-weight:800;color:#263d31}
+.qibla-cardinal.north{top:7%;left:50%;transform:translateX(-50%)}
+.qibla-cardinal.south{bottom:7%;left:50%;transform:translateX(-50%)}
+.qibla-cardinal.east{right:7%;top:50%;transform:translateY(-50%)}
+.qibla-cardinal.west{left:7%;top:50%;transform:translateY(-50%)}
+.qibla-center-art{position:absolute;inset:20%;border:1px solid rgba(85,81,61,.3);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,rgba(255,255,255,.48),rgba(224,220,197,.34));overflow:hidden}
+.qibla-kaaba-glow{position:absolute;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle,rgba(219,189,125,.26),transparent 68%);filter:blur(5px)}
+.qibla-kaaba{position:relative;width:32%;height:29%;margin-top:9%;background:linear-gradient(90deg,#161b18,#30352e 48%,#111713);clip-path:polygon(0 16%,50% 0,100% 16%,100% 100%,0 100%);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.qibla-kaaba:before{content:"";position:absolute;left:0;right:0;top:25%;height:12%;background:linear-gradient(90deg,#9e743b,#e4c77d,#98703a)}
+.qibla-kaaba i{position:absolute;left:14%;right:14%;top:40%;height:1px;background:rgba(230,203,142,.5)}
+.qibla-kaaba b{position:absolute;left:48%;top:48%;width:12%;height:28%;border:1px solid #c4a56b;background:#b18b50}
+.qibla-center-art>span{position:relative;color:#6a624e;font-size:clamp(10px,1.6vw,14px);font-weight:800}
+.qibla-needle{position:absolute;left:50%;top:50%;width:13%;height:67%;transform-origin:50% 50%;z-index:3;transition:transform .18s ease-out;filter:drop-shadow(0 5px 4px rgba(34,36,26,.2))}
+.qibla-needle-tip{position:absolute;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:clamp(9px,1.8vw,16px) solid transparent;border-right:clamp(9px,1.8vw,16px) solid transparent;border-bottom:47% solid #9a6032}
+.qibla-needle-tip:after{content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:calc(47% - 12px) solid #1d6955}
+.qibla-needle-tail{position:absolute;left:50%;top:49%;transform:translateX(-50%);width:3px;height:43%;background:#81512d;border-radius:4px}
+.qibla-needle i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:27px;height:27px;border:6px solid #f6f0db;border-radius:50%;background:#17604c;box-shadow:0 0 0 2px #7a5731}
+.qibla-top-marker{position:absolute;left:50%;top:-2.5%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;border:3px solid #1d5b48;background:#f7f1dc;z-index:4;display:grid;place-items:center;box-shadow:0 2px 6px #59472c33}
+.qibla-top-marker i{width:12px;height:12px;border-radius:50%;background:#98602f}
+.qibla-reading{text-align:center;margin:0 0 16px}
+.qibla-reading-label{display:block;color:#64705b;font-size:15px;font-weight:800}
+.qibla-reading strong{display:block;margin:2px 0;font-size:clamp(36px,7vw,54px);line-height:1.1;font-weight:950;color:#194c3c;direction:ltr}
+.qibla-reading p{margin:4px 0 12px;color:#655f4d;font-size:clamp(12px,2vw,16px);font-weight:750}
+.qibla-location-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:1px solid rgba(33,86,66,.16);border-radius:30px;background:rgba(255,255,255,.4);color:#315a49;font-size:13px;font-weight:850}
+.qibla-calibrate{display:flex;align-items:center;justify-content:center;gap:9px;width:min(100%,390px);min-height:48px;border:1px solid rgba(255,255,255,.42);border-radius:16px;background:linear-gradient(135deg,#1c604b,#123e32);color:#fff6df;font-size:15px;font-weight:850;box-shadow:0 8px 20px rgba(24,68,51,.2)}
+.qibla-calibrate span{font-size:23px;line-height:1}
+.qibla-footnote{max-width:450px;margin:12px 0 0;color:#837b65;text-align:center;font-size:11px;line-height:1.7}
+@media(max-width:650px){.qibla-page{padding:16px 16px calc(22px + env(safe-area-inset-bottom,0px))}.qibla-header{grid-template-columns:42px 1fr 42px}.qibla-back,.qibla-location{width:42px;height:42px}.qibla-compass-wrap{width:min(88vw,54dvh);padding:0;margin:28px auto 18px}.qibla-center-art{inset:21%}.qibla-reading{margin-bottom:12px}.qibla-footnote{margin-top:9px}}
+@media(max-height:720px) and (max-width:650px){.qibla-compass-wrap{width:min(76vw,44dvh);margin:15px auto 8px}.qibla-page{padding-top:12px}.qibla-footnote{font-size:10px}}
