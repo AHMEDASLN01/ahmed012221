@@ -1045,6 +1045,7 @@ function renderMushafPage(page){
 function render() {
   if(activeTab==='quran'){renderQuran();return;}
   if(activeTab==='prayer'){renderPrayer();return;}
+  const currentLocation=getSavedPrayerLocation();
   app.innerHTML = `
     <main class="shell">
       <header class="topbar">
@@ -1054,7 +1055,7 @@ function render() {
 
       <section class="prayer-hero">
         <div class="hero-image"></div><div class="hero-shade"></div>
-        <div class="hero-title"><h1>مواقيت<br>الصلاة</h1><p>الموصل <span>●</span></p></div>
+        <div class="hero-title"><h1>مواقيت<br>الصلاة</h1><p id="homePrayerLocation">${escapeQuranText(currentLocation?.city||'حدد موقعك')} <span>●</span></p></div>
         <div class="next-prayer"><div class="digital-clock"><span>الساعة الآن</span><strong id="liveClock">--:--</strong><small class="clock-next-label">الصلاة القادمة</small></div><div class="countdown-card"><span>الصلاة القادمة: <b id="nextPrayerName">العشاء</b></span><strong id="prayerCountdown">--:--:--</strong></div></div>
         <div class="prayer-list">${prayers.map((p,i)=>`<button class="prayer-item ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-symbol">${p.icon}</span><strong>${p.name}</strong><b>${p.time}</b></button>`).join('')}</div>
       </section>
@@ -1070,9 +1071,36 @@ function render() {
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
     <div class="toast" aria-live="polite"></div>`;
   bind();
+  restorePrayerLocation();
+  updatePrayerClock();
 }
 
 let prayerWorldCountries=[];
+let loadedPrayerTimingKey='';
+let prayerSunriseTime='';
+let prayerMidnightTime='';
+function getSavedPrayerLocation(){
+  try{return JSON.parse(localStorage.getItem('hilal-prayer-location')||'null')}catch(error){return null}
+}
+function formatPrayerTimeMarkup(value){
+  const [hour,minute]=String(value||'').slice(0,5).split(':').map(Number);
+  if(!Number.isFinite(hour)||!Number.isFinite(minute))return '--:--';
+  const suffix=hour<12?'ص':'م',displayHour=hour%12||12;
+  return String(displayHour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+' <small>'+suffix+'</small>';
+}
+function updatePrayerLocationLabels(location=getSavedPrayerLocation()){
+  const city=String(location?.city||'حدد موقعك');
+  const prayerLabel=document.getElementById('prayerLocationLabel');
+  const homeLabel=document.getElementById('homePrayerLocation');
+  if(prayerLabel){prayerLabel.textContent=city;const dot=document.createElement('span');dot.textContent='●';prayerLabel.appendChild(dot)}
+  if(homeLabel){homeLabel.textContent=city;const dot=document.createElement('span');dot.textContent='●';homeLabel.appendChild(dot)}
+}
+function updateHomePrayerTimes(){
+  document.querySelectorAll('.prayer-list .prayer-item b').forEach((node,index)=>{
+    if(prayers[index])node.textContent=prayers[index].time;
+  });
+}
+
 function prayerFlag(code){
   return String(code||'').toUpperCase().replace(/[A-Z]/g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
 }
@@ -1566,15 +1594,15 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
 }
 async function applyPrayerLocation(location){
   localStorage.setItem('hilal-prayer-location',JSON.stringify(location));
-  const label=document.getElementById('prayerLocationLabel');
-  if(label){
-    label.textContent=String(location.city||'موقعي');
-    const dot=document.createElement('span');dot.textContent='●';label.appendChild(dot);
-  }
+  updatePrayerLocationLabels(location);
   if(Number.isFinite(location.lat)&&Number.isFinite(location.lon))await loadPrayerTimings(location.lat,location.lon);
+  updatePrayerClock();
   toast('تم تحديث موقع الصلاة إلى '+location.city);
 }
 async function loadPrayerTimings(lat,lon){
+  const todayKey=new Date().toISOString().slice(0,10);
+  const requestKey=todayKey+'|'+Number(lat).toFixed(5)+'|'+Number(lon).toFixed(5);
+  if(loadedPrayerTimingKey===requestKey)return;
   try{
     const now=new Date(),date=[String(now.getDate()).padStart(2,'0'),String(now.getMonth()+1).padStart(2,'0'),now.getFullYear()].join('-');
     const response=await fetch('https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=13');
@@ -1583,6 +1611,9 @@ async function loadPrayerTimings(lat,lon){
     const t=payload.data.timings;
     const values=[t.Fajr,t.Dhuhr,t.Asr,t.Maghrib,t.Isha].map(v=>String(v).slice(0,5));
     prayers.forEach((p,i)=>p.time=values[i]);
+    prayerSunriseTime=String(t.Sunrise||'').slice(0,5);
+    prayerMidnightTime=String(t.Midnight||'').slice(0,5);
+    loadedPrayerTimingKey=requestKey;
     try{
       const savedLocation=JSON.parse(localStorage.getItem('hilal-prayer-location')||'null')||{};
       const timingKey=[savedLocation.countryCode||'',savedLocation.province||'',savedLocation.city||'',Number(lat).toFixed(4),Number(lon).toFixed(4)].join('|');
@@ -1596,7 +1627,14 @@ async function loadPrayerTimings(lat,lon){
       const [hour,minute]=p.time.split(':').map(Number),suffix=hour<12?'ص':'م',displayHour=hour%12||12;
       time.innerHTML=String(displayHour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+' <small>'+suffix+'</small>';
     });
-    updatePrayerCardStates();updatePrayerClock();
+    const sunrise=document.getElementById('prayerSunriseTime');
+    const midnight=document.getElementById('prayerMidnightTime');
+    if(sunrise)sunrise.innerHTML=formatPrayerTimeMarkup(prayerSunriseTime);
+    if(midnight)midnight.innerHTML=formatPrayerTimeMarkup(prayerMidnightTime);
+    updateHomePrayerTimes();
+    updatePrayerCardStates();
+    prayers.forEach(p=>{if(localStorage.getItem('hilal-prayer-reminder-'+p.name)==='1')schedulePrayerReminder(p.name)});
+    updatePrayerClock();
   }catch(error){toast('تم حفظ الموقع، لكن تعذر تحميل المواقيت الآن');}
 }
 async function locatePrayerByGPS(){
@@ -1619,16 +1657,10 @@ async function locatePrayerByGPS(){
   },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
 }
 function restorePrayerLocation(){
-  try{
-    const saved=JSON.parse(localStorage.getItem('hilal-prayer-location')||'null');
-    if(!saved)return;
-    const label=document.getElementById('prayerLocationLabel');
-    if(label){
-      label.textContent=String(saved.city||'موقعي');
-      const dot=document.createElement('span');dot.textContent='●';label.appendChild(dot);
-    }
-    if(Number.isFinite(saved.lat)&&Number.isFinite(saved.lon))loadPrayerTimings(saved.lat,saved.lon);
-  }catch(e){}
+  const saved=getSavedPrayerLocation();
+  if(!saved)return;
+  updatePrayerLocationLabels(saved);
+  if(Number.isFinite(saved.lat)&&Number.isFinite(saved.lon))loadPrayerTimings(saved.lat,saved.lon);
 }
 
 function updatePrayerCardStates(){
@@ -1664,10 +1696,10 @@ function renderPrayer(){
       <section class="prayer-next-card">
         <div class="prayer-next-image"></div><div class="prayer-next-overlay"></div>
         <div class="prayer-next-copy">
-          <div class="prayer-location" id="prayerLocationLabel">الموصل <span>●</span></div>
-          <div class="prayer-next-name">العشاء القادمة</div>
-          <strong id="prayerFeatureTime">06:21 <small>م</small></strong>
-          <div class="prayer-next-remaining" id="prayerFeatureRemaining">بعد ٥٢ دقيقة</div>
+          <div class="prayer-location" id="prayerLocationLabel">${escapeQuranText(getSavedPrayerLocation()?.city||'حدد موقعك')} <span>●</span></div>
+          <div class="prayer-next-name" id="prayerFeatureName">الصلاة القادمة</div>
+          <strong id="prayerFeatureTime">--:--</strong>
+          <div class="prayer-next-remaining" id="prayerFeatureRemaining">يتم تحديث الوقت حسب موقعك</div>
         </div>
       </section>
 
@@ -1682,7 +1714,7 @@ function renderPrayer(){
           </div>
         </article>`).join('')}
       </section>
-      <section class="prayer-extra-times"><div><b>الشروق</b><strong>07:13 <small>ص</small></strong></div><div><b>منتصف الليل</b><strong>11:17 <small>م</small></strong></div></section>
+      <section class="prayer-extra-times"><div><b>الشروق</b><strong id="prayerSunriseTime">--:--</strong></div><div><b>منتصف الليل</b><strong id="prayerMidnightTime">--:--</strong></div></section>
       <section class="prayer-log-heading"><h2>سجل الصلاة</h2><button data-action="calendar" aria-label="سجل الصلاة">▣</button></section>
       <div class="prayer-screen-space"></div>
     </main>
@@ -1758,26 +1790,32 @@ window.setTimeout(()=>{
   document.body.classList.remove('intro-active');
 },4450);
 
-// Live digital clock and countdown to the next scheduled prayer.
+// Keep every prayer clock and countdown in sync with the selected GPS location.
 function updatePrayerClock(){
-  const now = new Date();
-  const clock = document.getElementById('liveClock');
-  const name = document.getElementById('nextPrayerName');
-  const countdown = document.getElementById('prayerCountdown');
-  if(!clock || !name || !countdown) return;
-  clock.textContent = new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
-  const schedule = prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m};});
-  const current = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
-  let next = schedule.find(p => p.h*3600+p.m*60 > current);
-  const target = new Date(now);
-  if(!next){ next=schedule[0]; target.setDate(target.getDate()+1); }
+  const now=new Date();
+  const clock=document.getElementById('liveClock');
+  const name=document.getElementById('nextPrayerName');
+  const countdown=document.getElementById('prayerCountdown');
+  if(clock)clock.textContent=new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
+  const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m,time:p.time}});
+  const current=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  let next=schedule.find(p=>p.h*3600+p.m*60>current);
+  const target=new Date(now);
+  if(!next){next=schedule[0];target.setDate(target.getDate()+1)}
   target.setHours(next.h,next.m,0,0);
-  name.textContent=next.name;
   const remaining=Math.max(0,Math.floor((target-now)/1000));
   const hh=String(Math.floor(remaining/3600)).padStart(2,'0');
   const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
   const ss=String(remaining%60).padStart(2,'0');
-  countdown.textContent=hh+':'+mm+':'+ss;
+  if(name)name.textContent=next.name;
+  if(countdown)countdown.textContent=hh+':'+mm+':'+ss;
+  const featureName=document.getElementById('prayerFeatureName');
+  const featureTime=document.getElementById('prayerFeatureTime');
+  const featureRemaining=document.getElementById('prayerFeatureRemaining');
+  if(featureName)featureName.textContent=next.name+' القادمة';
+  if(featureTime)featureTime.innerHTML=formatPrayerTimeMarkup(next.time);
+  if(featureRemaining)featureRemaining.textContent='بعد '+hh+':'+mm+':'+ss;
+  updateHomePrayerTimes();
 }
 updatePrayerClock();
 setInterval(updatePrayerClock,1000);
