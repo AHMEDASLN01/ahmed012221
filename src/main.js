@@ -1226,41 +1226,37 @@ function openPrayerLocationPicker(){
     inlineRegions.querySelectorAll('[data-region]').forEach(btn=>btn.onclick=()=>openRegionPicker(btn.dataset.region,btn));
   };
   const openRegionPicker=(region,sourceButton)=>{
-      const record=countryRecord();
-      if(!record||!region)return;
-      selectedRegion=region;
-      search.value='';
-      inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x.dataset.region===region));
-      inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x===btn));
-      const screen=modal.querySelector('.city-picker-screen');
-      const originalParent=resultsBox.parentNode;
-      const originalNext=resultsBox.nextSibling;
-      const picker=document.createElement('section');
-      picker.className='city-region-picker-overlay';
-      picker.dir='rtl';
-      picker.style.cssText='position:absolute;inset:0;z-index:30;background:var(--surface,#fff);display:flex;flex-direction:column;padding:18px;overflow:hidden;border-radius:inherit;';
-      picker.innerHTML='<header style="display:flex;align-items:center;gap:12px;padding:4px 0 16px;border-bottom:1px solid rgba(128,128,128,.2);"><button type="button" class="city-region-picker-back" aria-label="رجوع" style="font-size:26px;border:0;background:transparent;cursor:pointer;">‹</button><div style="flex:1;min-width:0;"><b style="display:block;font-size:18px;">اختر المنطقة</b><small style="opacity:.7;">'+escapeCityHtml(selectedRegion)+'</small></div><span class="city-region-picker-count" style="font-size:12px;opacity:.7;">جارٍ التحميل…</span></header><div class="city-region-picker-results" style="flex:1;overflow:auto;padding-top:12px;"></div>';
-      screen.appendChild(picker);
-      const resultsHost=picker.querySelector('.city-region-picker-results');
-      resultsHost.appendChild(resultsBox);
-      resultsBox.style.display='block';
-      resultsBox.style.maxHeight='none';
-      resultsBox.style.overflow='visible';
-      picker.querySelector('.city-region-picker-back').onclick=()=>{
-        if(activeController)activeController.abort();
-        if(originalNext&&originalNext.parentNode===originalParent)originalParent.insertBefore(resultsBox,originalNext);
-        else originalParent.appendChild(resultsBox);
-        resultsBox.removeAttribute('style');
-        picker.remove();
-      };
-      count.textContent='جارٍ تحميل المناطق التابعة لـ '+selectedRegion;
-      resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المناطق والمدن التابعة للمحافظة…</div>';
-      hint.textContent='اختر المنطقة أو البلدة لحفظ مواقيت الصلاة حسب موقعها.';
-      loadRegionLocalities(record,selectedRegion).then(()=>{
-        const visible=resultsBox.querySelectorAll('[data-result]').length;
-        picker.querySelector('.city-region-picker-count').textContent=visible?visible.toLocaleString('ar')+' موقع':'';
-      });
-
+    const record=countryRecord();
+    if(!record||!region)return;
+    selectedRegion=region;
+    search.value='';
+    inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x.dataset.region===region));
+    const screen=modal.querySelector('.city-picker-screen');
+    const originalParent=resultsBox.parentNode;
+    const originalNext=resultsBox.nextSibling;
+    const picker=document.createElement('section');
+    picker.className='city-region-picker-overlay';
+    picker.dir='rtl';
+    picker.style.cssText='position:absolute;inset:0;z-index:30;background:var(--surface,#fff);display:flex;flex-direction:column;padding:18px;overflow:hidden;border-radius:inherit;';
+    picker.innerHTML='<header style="display:flex;align-items:center;gap:12px;padding:4px 0 16px;border-bottom:1px solid rgba(128,128,128,.2);"><button type="button" class="city-region-picker-back" aria-label="رجوع" style="font-size:26px;border:0;background:transparent;cursor:pointer;">‹</button><div style="flex:1;min-width:0;"><b style="display:block;font-size:18px;">اختر المنطقة</b><small style="opacity:.7;">'+escapeCityHtml(region)+'</small></div><span class="city-region-picker-count" style="font-size:12px;opacity:.7;">جارٍ التحميل…</span></header><div class="city-region-picker-results" style="flex:1;overflow:auto;padding-top:12px;"></div>';
+    screen.appendChild(picker);
+    picker.querySelector('.city-region-picker-results').appendChild(resultsBox);
+    resultsBox.style.display='block';
+    resultsBox.style.maxHeight='none';
+    resultsBox.style.overflow='visible';
+    picker.querySelector('.city-region-picker-back').onclick=()=>{
+      if(activeController)activeController.abort();
+      if(originalNext&&originalNext.parentNode===originalParent)originalParent.insertBefore(resultsBox,originalNext);
+      else originalParent.appendChild(resultsBox);
+      resultsBox.removeAttribute('style');
+      picker.remove();
+    };
+    count.textContent='جارٍ تحميل المناطق التابعة لـ '+region;
+    resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المناطق والمدن التابعة للمحافظة…</div>';
+    hint.textContent='اختر المنطقة أو البلدة لحفظ مواقيت الصلاة حسب موقعها.';
+    loadRegionLocalities(record,region).then(()=>{
+      const visible=resultsBox.querySelectorAll('[data-result]').length;
+      picker.querySelector('.city-region-picker-count').textContent=visible?visible.toLocaleString('ar')+' موقع':'';
     });
   };
   const loadRegionLocalities=async(record,region)=>{
