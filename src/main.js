@@ -1667,20 +1667,31 @@ function restorePrayerLocation(){
 function updatePrayerCardStates(){
   const rows=document.querySelectorAll('.prayer-time-row[data-prayer-card]');
   if(!rows.length)return;
-  const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m};});
   const now=new Date();
-  const starts=schedule.map(p=>{const d=new Date(now);d.setHours(p.h,p.m,0,0);return d;});
+  const currentMinute=now.getHours()*60+now.getMinutes();
+  const schedule=prayers.map(p=>{
+    const match=String(p.time||'').match(/^(\\d{1,2}):(\\d{2})$/);
+    if(!match)return null;
+    const hour=Number(match[1]),minute=Number(match[2]);
+    if(hour>23||minute>59)return null;
+    return {name:p.name,minuteOfDay:hour*60+minute};
+  });
+  if(schedule.some(item=>!item))return;
+  // The active card is the most recent prayer whose adhan has entered.
+  // Before Fajr, Isha remains active from the previous prayer cycle.
   let activeIndex=-1;
   for(let i=0;i<schedule.length;i++){
-    const end=i===schedule.length-1?new Date(starts[0].getTime()+86400000):starts[i+1];
-    if(now>=starts[i]&&now<end){activeIndex=i;break;}
+    if(schedule[i].minuteOfDay<=currentMinute)activeIndex=i;
   }
-  if(activeIndex<0)activeIndex=4;
+  if(activeIndex<0)activeIndex=schedule.length-1;
   rows.forEach((row,index)=>{
-    row.classList.toggle('current',index===activeIndex);
-    row.classList.toggle('completed',index<activeIndex);
-    row.classList.toggle('upcoming',index>activeIndex);
-    row.setAttribute('data-prayer-state',index===activeIndex?'active':index<activeIndex?'completed':'upcoming');
+    const state=index===activeIndex?'active':index<activeIndex?'completed':'upcoming';
+    row.classList.toggle('current',state==='active');
+    row.classList.toggle('completed',state==='completed');
+    row.classList.toggle('upcoming',state==='upcoming');
+    row.setAttribute('data-prayer-state',state);
+    row.setAttribute('aria-current',state==='active'?'time':'false');
+    row.setAttribute('aria-label',row.dataset.prayerCard+'، '+(state==='active'?'وقت الصلاة الحالي':state==='completed'?'انتهى وقت الصلاة':'الصلاة القادمة'));
   });
 }
 function updateExtraTimeCardStates(){
@@ -1866,7 +1877,7 @@ setInterval(updatePrayerClock,1000);
 
 
 // Refresh prayer-card lighting automatically as each prayer window ends.
-setInterval(updatePrayerCardStates,15000);
+setInterval(updatePrayerCardStates,1000);
 setInterval(updateExtraTimeCardStates,15000);
 
 // Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
