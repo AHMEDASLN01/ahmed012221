@@ -5454,3 +5454,14 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 @media(prefers-reduced-motion:reduce){
   .prayer-log-check,.prayer-log-check:before,.prayer-log-check:after,.prayer-log-history-row,.prayer-log-dialog,.prayer-log-modal{animation:none!important;transition:none!important}
 }
+
+
+/* Keep the prayer-history scroll area clean; hide browser scrollbar chrome */
+.prayer-log-modal{overflow-y:auto;overscroll-behavior:contain}
+.prayer-log-dialog{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overscroll-behavior:contain;
+}
+.prayer-log-dialog::-webkit-scrollbar,
+.prayer-log-modal::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
