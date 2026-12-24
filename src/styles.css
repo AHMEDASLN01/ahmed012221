@@ -5511,3 +5511,68 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
   width:0!important;
   height:0!important;
 }
+
+/* Islamic calendar entry and elegant calendar sheet */
+.prayer-screen .prayer-header-actions{gap:8px!important}
+.prayer-screen .prayer-calendar-trigger{
+  color:#f4d9ad!important;
+  background:linear-gradient(145deg,rgba(222,183,125,.22),rgba(255,255,255,.075))!important;
+  border-color:rgba(238,202,151,.48)!important;
+  box-shadow:0 5px 15px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.18)!important;
+}
+.prayer-calendar-modal{
+  position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(3,10,18,.78);backdrop-filter:blur(15px) saturate(120%);
+  -webkit-backdrop-filter:blur(15px) saturate(120%);animation:prayerCalendarFade .2s ease both;
+}
+.prayer-calendar-dialog{
+  width:min(100%,470px);max-height:min(88dvh,790px);overflow:auto;overscroll-behavior:contain;
+  padding:21px;border-radius:27px;border:1px solid rgba(235,204,161,.38);
+  color:#fff;background:radial-gradient(circle at 100% 0,rgba(207,162,105,.2),transparent 34%),
+  linear-gradient(155deg,#26394a 0%,#172638 58%,#101c2b 100%);
+  box-shadow:0 28px 85px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.13);
+  scrollbar-width:none;-ms-overflow-style:none;animation:prayerCalendarRise .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.prayer-calendar-dialog::-webkit-scrollbar{display:none;width:0}
+.prayer-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.prayer-calendar-kicker{font-size:10px;font-weight:900;color:#edc995;letter-spacing:.5px}
+.prayer-calendar-head h2{margin:4px 0;font-size:24px;font-weight:950}
+.prayer-calendar-head p{margin:0;color:rgba(255,255,255,.62);font-size:12px}
+.prayer-calendar-close{width:39px;height:39px;flex:0 0 39px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.07);color:#ffe4bd;font-size:25px;cursor:pointer}
+.prayer-calendar-today{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid rgba(238,202,151,.32);border-radius:19px;background:linear-gradient(115deg,rgba(205,157,99,.2),rgba(255,255,255,.055));margin-bottom:20px}
+.prayer-calendar-today-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:16px;background:rgba(238,202,151,.15);color:#f5d7a7;font-size:27px}
+.prayer-calendar-today div{display:flex;flex-direction:column;gap:3px}
+.prayer-calendar-today small{font-size:10px;color:#e8c99f}
+.prayer-calendar-today strong{font-size:17px;color:#ffe4bd}
+.prayer-calendar-today div span{font-size:10px;color:rgba(255,255,255,.6)}
+.prayer-calendar-section{margin-top:19px}
+.prayer-calendar-section-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prayer-calendar-section-icon{display:grid;place-items:center;width:35px;height:35px;border:1px solid rgba(237,201,149,.25);border-radius:12px;background:rgba(237,201,149,.1);color:#f2d09f;font-size:18px}
+.prayer-calendar-section-title h3{margin:0;font-size:15px;font-weight:900}
+.prayer-calendar-section-title p{margin:3px 0 0;font-size:10px;color:rgba(255,255,255,.54)}
+.prayer-calendar-event,.prayer-calendar-white-row{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 10px;border-top:1px solid rgba(255,255,255,.075)}
+.prayer-calendar-event-mark{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:10px;background:rgba(237,201,149,.1);color:#f3d2a2}
+.prayer-calendar-event>div,.prayer-calendar-white-row>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.prayer-calendar-event b,.prayer-calendar-white-row b{font-size:11px;font-weight:850}
+.prayer-calendar-event small,.prayer-calendar-white-row small{font-size:9px;color:rgba(255,255,255,.55)}
+.prayer-calendar-event time{font-size:9px;color:#e8c99f;white-space:nowrap}
+.prayer-white-days-note{margin:0 0 7px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.045);font-size:10px;line-height:1.7;color:rgba(255,255,255,.68)}
+.prayer-white-number{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:10px;background:linear-gradient(145deg,#f0d7ad,#b98d5d);color:#273447;font-size:13px;font-weight:950}
+.prayer-white-tag{font-size:9px;color:#f0d0a1;white-space:nowrap}
+.prayer-calendar-empty{font-size:11px;color:rgba(255,255,255,.56);padding:10px}
+.prayer-calendar-footnote{margin:16px 2px 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.09);font-size:9px;line-height:1.7;color:rgba(255,255,255,.48);text-align:center}
+.prayer-calendar-modal.is-closing{animation:prayerCalendarFadeOut .18s ease both}
+.prayer-calendar-modal.is-closing .prayer-calendar-dialog{animation:prayerCalendarDrop .18s ease both}
+@keyframes prayerCalendarFade{from{opacity:0}to{opacity:1}}
+@keyframes prayerCalendarRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes prayerCalendarFadeOut{to{opacity:0}}
+@keyframes prayerCalendarDrop{to{opacity:0;transform:translateY(10px) scale(.98)}}
+@media(max-width:420px){
+ .prayer-calendar-modal{padding:10px}
+ .prayer-calendar-dialog{padding:17px 14px;border-radius:23px;max-height:90dvh}
+ .prayer-calendar-head h2{font-size:21px}
+ .prayer-calendar-event,.prayer-calendar-white-row{gap:7px;padding:10px 7px}
+ .prayer-calendar-event b,.prayer-calendar-white-row b{font-size:10px}
+ .prayer-calendar-event time,.prayer-white-tag{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.prayer-calendar-modal,.prayer-calendar-dialog{animation:none!important}}
