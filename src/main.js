@@ -1853,7 +1853,8 @@ function bind(){
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerLogHistory()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
-  bindPrayerLogToggles();\n  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
+  bindPrayerLogToggles();
+  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
 // Keep the complete app (including its bottom navigation) hidden until the intro finishes.
 document.documentElement.classList.add('intro-active');
