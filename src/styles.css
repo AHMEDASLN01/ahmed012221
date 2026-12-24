@@ -5905,3 +5905,31 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .qibla-reading{padding:10px 18px 12px;border-radius:20px}
  .qibla-reading strong{font-size:48px}
 }
+
+
+/* Qibla: cloudy Makkah photo contained inside the compass centre */
+.qibla-center-art{
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  background-image:
+    linear-gradient(180deg,rgba(10,28,24,.08) 0%,rgba(8,26,21,.18) 42%,rgba(8,24,19,.78) 100%),
+    url("https://images.rawpixel.com/image_social_landscape/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI1LTA1L3Jhd3BpeGVsX29mZmljZV80N19waG90b2dyYXBoeV9sYW5kc2NhcGVfb2ZfYV9rYWFiYV9pc19hdF9jZW50ZV9hNDZhMTBmOC1hZmU4LTRiYzAtYWM4My00NzRkMzZmMjI2M2EtYmFubmVyLW1iOTIwMXgzLmpwZw.jpg")!important;
+  background-size:cover!important;
+  background-position:center 54%!important;
+  border:2px solid rgba(245,220,164,.92)!important;
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.25),inset 0 0 28px rgba(7,26,20,.24),0 0 0 2px rgba(135,103,52,.2)!important;
+}
+.qibla-center-art:before,.qibla-center-art:after{z-index:2;text-shadow:0 1px 5px #10271f}
+.qibla-center-art .qibla-kaaba-glow{display:none!important}
+.qibla-center-art .qibla-kaaba{display:none!important}
+.qibla-center-art>span{
+  position:absolute;z-index:3;bottom:9%;left:50%;transform:translateX(-50%);
+  white-space:nowrap;color:#fff8e7!important;font-weight:800;
+  padding:5px 11px;border:1px solid rgba(255,231,183,.65);border-radius:20px;
+  background:rgba(8,35,27,.55);text-shadow:0 1px 4px #000;
+  box-shadow:inset 0 1px rgba(255,255,255,.2),0 3px 12px rgba(0,0,0,.2);
+}
+.qibla-center-art{inset:24%!important}
+.qibla-needle{z-index:6}
+.qibla-needle i{z-index:7}
+@media(max-width:650px){.qibla-center-art{inset:24%!important}}
