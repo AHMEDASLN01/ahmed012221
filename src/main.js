@@ -1112,6 +1112,8 @@ function openPrayerLocationPicker(){
   const country=document.getElementById('locationCountry');
   const search=document.getElementById('locationCitySearch');
   const resultsBox=document.getElementById('cityResults');
+  const resultsLayout=modal.querySelector('.city-results-layout');
+  if(resultsLayout)resultsLayout.hidden=true;
   const count=document.getElementById('cityResultCount');
   const hint=document.getElementById('locationSearchHint');
   const currentName=document.getElementById('currentLocationName');
@@ -1255,6 +1257,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       if(originalResultsNext&&originalResultsNext.parentNode===originalResultsParent)originalResultsParent.insertBefore(resultsBox,originalResultsNext);
       else originalResultsParent.appendChild(resultsBox);
       resultsBox.removeAttribute('style');
+      if(resultsLayout)resultsLayout.hidden=true;
       picker.remove();
       if(activeRegionPicker===picker)activeRegionPicker=null;
     };
@@ -1287,6 +1290,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       hint.textContent='اختر المدينة أو البلدة التابعة للمحافظة.';
       return;
     }
+    if(resultsLayout)resultsLayout.hidden=false;
     resultsBox.innerHTML='<div class="city-loading">جارٍ البحث عن المناطق التابعة للمحافظة…</div>';
     const safeRegion=String(region).replace(/\\/g,'\\\\').replace(/"/g,'\\"').trim();
     const countryName=record.arabic;
@@ -1395,6 +1399,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     renderInlineRegions(record);
     if(activeController)activeController.abort();
     selectedRegion='';
+    if(resultsLayout)resultsLayout.hidden=true;
     resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';
     count.textContent='';
     hint.textContent='اختر المحافظة من القائمة أعلاه لعرض المناطق والمدن التابعة لها.';
@@ -1415,6 +1420,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
         if(chosen){openRegionPicker(chosen.dataset.region,chosen);return}
       }
       if(q){
+        if(resultsLayout)resultsLayout.hidden=false;
         count.textContent=matches.length.toLocaleString('ar')+' محافظة/منطقة';
         hint.textContent=matches.length?'اضغط على نتيجة البحث لفتح قائمة المناطق التابعة للمحافظة.':'لا توجد محافظة مطابقة في هذا البلد.';
         resultsBox.innerHTML=matches.length
@@ -1422,6 +1428,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
           :'<div class="city-empty-state">جرّب كتابة الاسم بالعربية أو الإنجليزية.</div>';
         resultsBox.querySelectorAll('[data-search-region]').forEach(btn=>btn.onclick=()=>openRegionPicker(btn.dataset.searchRegion));
       }else{
+        if(resultsLayout)resultsLayout.hidden=true;
         count.textContent='';
         hint.textContent='اختر المحافظة من القائمة أعلاه، أو ابحث عن اسمها.';
         resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';
