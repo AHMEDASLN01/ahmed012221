@@ -1197,7 +1197,7 @@ function openPrayerLocationPicker(){
       hint.textContent='تعذر تحميل ملف البلدان. حدّث الصفحة وحاول مرة أخرى.';
     }
   };
-  let searchTimer,activeController=null,lastResults=[],allCitiesByCountry={};
+  let searchTimer,activeController=null,lastResults=[],allCitiesByCountry={},selectedRegion='';
   const normalizeCityName=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f\\u064B-\\u065F\\u0670\\u0640]/g,'').toLocaleLowerCase().trim();
   const escapeCityHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const attachCitySelection=(items,record)=>{
@@ -1224,16 +1224,51 @@ function openPrayerLocationPicker(){
       ?regions.map((name,index)=>'<button type="button" class="city-inline-region" data-region="'+escapeCityHtml(name)+'"><span class="city-region-index">'+String(index+1).padStart(2,'0')+'</span><span class="city-region-name">'+escapeCityHtml(name)+'</span><span class="city-region-arrow" aria-hidden="true">‹</span></button>').join('')
       :'<div class="city-inline-regions-empty">لا تتوفر قائمة محافظات لهذا البلد في ملف البيانات. يمكنك البحث عن المدينة مباشرة.</div>';
     inlineRegions.querySelectorAll('[data-region]').forEach(btn=>btn.onclick=()=>{
-      search.value=btn.dataset.region;
-      clearTimeout(searchTimer);
-      searchCities();
-      search.focus();
+      selectedRegion=btn.dataset.region;
+      search.value='';
+      inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x===btn));
+      count.textContent='جارٍ تحميل المناطق التابعة لـ '+selectedRegion;
+      resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المناطق والمدن التابعة للمحافظة…</div>';
+      hint.textContent='اختر المنطقة أو البلدة لحفظ مواقيت الصلاة حسب موقعها.';
+      loadRegionLocalities(record,selectedRegion);
     });
+  };
+  const loadRegionLocalities=async(record,region)=>{
+    if(activeController)activeController.abort();
+    activeController=new AbortController();
+    const signal=activeController.signal;
+    const cached=allCitiesByCountry[record.code]||[];
+    const target=normalizeCityName(region);
+    const local=cached.filter(item=>{
+      const value=normalizeCityName(getCityRegion(item));
+      return value===target||value.includes(target)||target.includes(value);
+    });
+    if(local.length){renderCityResults(local,record);hint.textContent='اختر المنطقة أو المدينة لحفظ مواقيت الصلاة وفق إحداثياتها.';return}
+    const escaped=region.replace(/[.*+?^${}()|[\]\\]/g,'\\  const renderCityResults=(items,record)=>{');
+    const query='[out:json][timeout:60];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;relation(area.country)["boundary"="administrative"]["name"~"^'+escaped+'$",i];map_to_area->.region;(node(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];way(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];relation(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];);out center tags;';
+    let payload=null;
+    for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+      try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal});if(!response.ok)throw new Error('Overpass '+response.status);payload=await response.json();break}catch(error){if(error.name==='AbortError')return}
+    }
+    if(signal.aborted)return;
+    const unique=new Map();
+    for(const element of payload?.elements||[]){
+      const tags=element.tags||{},name=tags['name:ar']||tags.name||tags['name:en']||'';
+      const center=element.center||element,lat=Number(center.lat),lon=Number(center.lon);
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+      const key=normalizeCityName(name);
+      if(!unique.has(key))unique.set(key,{_cityName:name,lat,lon,address:{state:region,province:region,region:region,county:tags['addr:county']||'',district:tags['addr:district']||'',country:record.arabic,country_code:record.code.toLowerCase()}});
+    }
+    const items=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
+    if(items.length){renderCityResults(items,record);hint.textContent='تم تحميل المناطق والبلدات التابعة لـ '+region+'. اختر موقعك لحفظ المواقيت.';return}
+    resultsBox.innerHTML='<div class="city-empty-state">لم نجد قائمة جاهزة لهذه المحافظة. ابحث باسم المدينة أو المنطقة التابعة لها.</div>';
+    count.textContent='';hint.textContent='يمكنك كتابة اسم البلدة أو المنطقة داخل المحافظة.';
   };
   const renderCityResults=(items,record)=>{
     lastResults=items;
     const query=normalizeCityName(search.value);
-    const filtered=items.filter(item=>{
+    const scopedItems=selectedRegion?items.filter(item=>normalizeCityName(getCityRegion(item)).includes(normalizeCityName(selectedRegion))||normalizeCityName(selectedRegion).includes(normalizeCityName(getCityRegion(item)))):items;
+    const filtered=scopedItems.filter(item=>{
       const region=getCityRegion(item);
       const matchesSearch=!query||normalizeCityName(item._cityName).includes(query)||normalizeCityName(region).includes(query);
       return matchesSearch;
@@ -1270,8 +1305,9 @@ function openPrayerLocationPicker(){
     const signal=activeController.signal;
     if(allCitiesByCountry[record.code]){
       const cached=allCitiesByCountry[record.code];
-      renderCityResults(cached,record);
-      hint.textContent='تظهر المدن والبلدات المسجلة لهذا البلد، ويمكنك تضييق القائمة بالبحث.';
+      if(selectedRegion)renderCityResults(cached,record);
+      else{resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض جميع المناطق والمدن التابعة لها.</div>';count.textContent='';}
+      hint.textContent='اختر المحافظة أولاً، ثم اختر المنطقة أو المدينة لحساب مواقيت الصلاة حسب إحداثياتها.';
       return;
     }
     resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المحافظات والمدن لهذا البلد…</div>';
@@ -1304,14 +1340,16 @@ function openPrayerLocationPicker(){
     }
     const cities=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
     allCitiesByCountry[record.code]=cities;
-    renderCityResults(cities,record);
+    if(selectedRegion)renderCityResults(cities,record);
+    else{resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';count.textContent='';}
     hint.textContent=cities.length
-      ?'تم تحميل '+cities.length.toLocaleString('ar')+' من أسماء المدن والبلدات المسجلة على الخريطة. ابحث لتصفية القائمة.'
+      ?'تم تحميل بيانات المدن. اختر المحافظة لعرض المناطق التابعة لها.'
       :'لم تتوفر بيانات مدن لهذا البلد في مصدر الخرائط.';
   };
   const searchCities=async()=>{
     const term=search.value.trim(),record=countryRecord();
     if(!record){hint.textContent='اختر البلد أولاً.';return}
+    if(!selectedRegion){hint.textContent='اختر المحافظة أولاً لعرض المناطق التابعة لها.';return}
     if(allCitiesByCountry[record.code]){
       const q=normalizeCityName(term);
       const filtered=allCitiesByCountry[record.code].filter(item=>!q||normalizeCityName(item._cityName).includes(q)||normalizeCityName(getCityRegion(item)).includes(q));
@@ -1363,9 +1401,9 @@ function openPrayerLocationPicker(){
   document.getElementById('clearCitySearch').onclick=()=>{search.value='';searchCities();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
-    drawPopular();search.value='';lastResults=[];
+    drawPopular();search.value='';lastResults=[];selectedRegion='';
     renderInlineRegions(countryRecord());
-    resultsBox.innerHTML='<div class="city-empty-state">جارٍ تحميل قائمة المدن والمحافظات…</div>';
+    resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق التابعة لها.</div>';
     count.textContent='';hint.textContent='يتم تحميل المحافظات والمدن للبلد المحدد.';
     document.getElementById('openCountryPicker').querySelector('span').textContent=countryRecord()?.arabic||'البلد';
     if(countryRecord())loadAllCities();
