@@ -1813,7 +1813,7 @@ function formatPrayerHijriDate(date,options={day:'numeric',month:'long',year:'nu
 }
 
 function openPrayerCalendar(){
-  document.querySelector('.prayer-calendar-modal')?.remove();
+  document.querySelector('.prayer-calendar-page')?.remove();
   let today=new Date();today.setHours(12,0,0,0);
   const refreshDeviceToday=()=>{today=new Date();today.setHours(12,0,0,0)};
   const events={'1-1':'بداية العام الهجري','1-10':'يوم عاشوراء','3-12':'المولد النبوي الشريف','7-27':'ذكرى الإسراء والمعراج','8-15':'ليلة النصف من شعبان','9-1':'بداية شهر رمضان','9-17':'ذكرى غزوة بدر','9-27':'ليلة السابع والعشرين من رمضان','10-1':'عيد الفطر المبارك','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك'};
@@ -1867,20 +1867,19 @@ function openPrayerCalendar(){
       '<section class="prayer-calendar-section prayer-white-days"><div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">☽</span><div><h3>الأيام البيض لهذا الشهر</h3><p>١٣ و١٤ و١٥ من الشهر الهجري</p></div></div>'+whiteHtml+'</section>'+
       '<p class="prayer-calendar-footnote">التواريخ الهجرية محسوبة وفق تقويم أم القرى على الجهاز، وقد تختلف يوماً حسب رؤية الهلال والبلد.</p></section>';
   };
-  const modal=document.createElement('div');modal.className='prayer-calendar-modal';
-  const previousOverflow=document.body.style.overflow;
-  const close=()=>{if(!modal.isConnected)return;modal.classList.add('is-closing');document.removeEventListener('keydown',onKey);document.body.style.overflow=previousOverflow;setTimeout(()=>modal.remove(),180)};
+  const modal=document.createElement('main');modal.className='prayer-calendar-page';
+  const close=()=>{if(!modal.isConnected)return;document.removeEventListener('keydown',onKey);renderPrayer()};
   const onKey=e=>{if(e.key==='Escape')close()};
   modal.addEventListener('click',e=>{
     const action=e.target.closest('[data-cal-action]')?.dataset.calAction;
-    if(action==='close'||e.target===modal){close();return}
+    if(action==='close'){close();return}
     if(action==='prev'||action==='next'){shiftMonth(action==='next'?1:-1);modal.innerHTML=renderContent();return}
     if(action==='today'){refreshDeviceToday();monthStart=findMonthStart(today);selectedDate=new Date(today);modal.innerHTML=renderContent();return}
     const dateButton=e.target.closest('[data-cal-date]');
     if(dateButton){const parts=dateButton.dataset.calDate.split('-').map(Number);selectedDate=new Date(parts[0],parts[1]-1,parts[2],12);modal.innerHTML=renderContent()}
   });
-  document.addEventListener('keydown',onKey);document.body.style.overflow='hidden';
-  modal.innerHTML=renderContent();document.body.appendChild(modal);
+  document.addEventListener('keydown',onKey);
+  modal.innerHTML=renderContent();app.innerHTML='';app.appendChild(modal);window.scrollTo({top:0,behavior:'instant'});
   requestAnimationFrame(()=>modal.querySelector('.prayer-calendar-dialog')?.focus());
 }
 function renderPrayer(){
