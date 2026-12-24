@@ -1882,6 +1882,107 @@ function openPrayerCalendar(){
   modal.innerHTML=renderContent();app.innerHTML='';app.appendChild(modal);window.scrollTo({top:0,behavior:'instant'});
   requestAnimationFrame(()=>modal.querySelector('.prayer-calendar-dialog')?.focus());
 }
+
+let qiblaOrientationHandler=null;
+let qiblaHeading=0;
+function qiblaBearing(lat,lon){
+  const toRad=value=>value*Math.PI/180;
+  const toDeg=value=>value*180/Math.PI;
+  const kaabaLat=toRad(21.422487),kaabaLon=toRad(39.826206);
+  const phi=toRad(lat),lambda=toRad(lon),delta=kaabaLon-lambda;
+  const y=Math.sin(delta);
+  const x=Math.cos(phi)*Math.tan(kaabaLat)-Math.sin(phi)*Math.cos(delta);
+  return (toDeg(Math.atan2(y,x))+360)%360;
+}
+function updateQiblaCompass(){
+  const location=getSavedPrayerLocation();
+  const bearing=location&&Number.isFinite(Number(location.lat))&&Number.isFinite(Number(location.lon))
+    ?qiblaBearing(Number(location.lat),Number(location.lon)):null;
+  const dial=document.getElementById('qiblaRose');
+  const needle=document.getElementById('qiblaNeedle');
+  const bearingValue=document.getElementById('qiblaBearingValue');
+  const city=document.getElementById('qiblaCity');
+  const status=document.getElementById('qiblaStatus');
+  if(dial)dial.style.transform='rotate('+(-qiblaHeading)+'deg)';
+  if(needle&&bearing!==null)needle.style.transform='translate(-50%,-50%) rotate('+(bearing-qiblaHeading)+'deg)';
+  if(bearingValue)bearingValue.textContent=bearing===null?'--°':Math.round(bearing)+'°';
+  if(city)city.textContent=location?.city||'حدّد موقعك';
+  if(status)status.textContent=bearing===null?'حدّد موقعك لحساب اتجاه القبلة':('اتجاه القبلة من الشمال الحقيقي • '+Math.round(bearing)+'°');
+}
+function stopQiblaCompass(){
+  if(qiblaOrientationHandler){
+    window.removeEventListener('deviceorientationabsolute',qiblaOrientationHandler);
+    window.removeEventListener('deviceorientation',qiblaOrientationHandler);
+    qiblaOrientationHandler=null;
+  }
+}
+async function enableQiblaCompass(){
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const permission=await DeviceOrientationEvent.requestPermission();
+      if(permission!=='granted'){toast('اسمح باستخدام مستشعر الاتجاه لتفعيل البوصلة');return}
+    }
+    stopQiblaCompass();
+    qiblaOrientationHandler=event=>{
+      const heading=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:
+        (Number.isFinite(event.alpha)?(360-event.alpha):null);
+      if(heading===null)return;
+      qiblaHeading=(heading+360)%360;
+      updateQiblaCompass();
+    };
+    window.addEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
+    window.addEventListener('deviceorientation',qiblaOrientationHandler,true);
+    const status=document.getElementById('qiblaStatus');
+    if(status)status.textContent='حرّك الهاتف بشكل أفقي لمعايرة البوصلة';
+  }catch(error){toast('تعذر تشغيل بوصلة الهاتف على هذا الجهاز')}
+}
+function renderQiblaPage(){
+  stopQiblaCompass();
+  const marks=Array.from({length:72},(_,i)=>'<span class="qibla-tick '+(i%6===0?'major':'')+'" style="--tick-angle:'+(i*5)+'deg"></span>').join('');
+  app.innerHTML=`
+    <main class="qibla-page" dir="rtl">
+      <header class="qibla-header">
+        <button class="qibla-back" id="qiblaBack" aria-label="العودة إلى صفحة الصلاة">➜</button>
+        <div class="qibla-heading"><h1>القبلة</h1><p>اتجاه الكعبة المشرفة</p></div>
+        <button class="qibla-location" id="qiblaLocate" aria-label="تحديد موقعي"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg></button>
+      </header>
+      <section class="qibla-compass-wrap" aria-label="بوصلة اتجاه القبلة">
+        <div class="qibla-compass">
+          <div class="qibla-outer-ring"></div>
+          <div class="qibla-rose" id="qiblaRose">
+            ${marks}
+            <span class="qibla-cardinal north">N</span><span class="qibla-cardinal east">E</span><span class="qibla-cardinal south">S</span><span class="qibla-cardinal west">W</span>
+          </div>
+          <div class="qibla-center-art"><div class="qibla-kaaba-glow"></div><div class="qibla-kaaba"><i></i><b></b></div><span>مكة المكرمة</span></div>
+          <div class="qibla-needle" id="qiblaNeedle"><span class="qibla-needle-tip"></span><span class="qibla-needle-tail"></span><i></i></div>
+          <div class="qibla-top-marker"><i></i></div>
+        </div>
+      </section>
+      <section class="qibla-reading">
+        <span class="qibla-reading-label">اتجاه القبلة</span>
+        <strong id="qiblaBearingValue">--°</strong>
+        <p id="qiblaStatus">حدّد موقعك لحساب اتجاه القبلة</p>
+        <div class="qibla-location-chip"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2"/></svg><span id="qiblaCity">${escapeQuranText(getSavedPrayerLocation()?.city||'حدّد موقعك')}</span></div>
+      </section>
+      <button class="qibla-calibrate" id="qiblaCalibrate"><span>⌖</span> تفعيل البوصلة ومعايرتها</button>
+      <p class="qibla-footnote">ضع الهاتف بشكل أفقي وبعيداً عن المعادن والأجهزة المغناطيسية للحصول على قراءة أدق.</p>
+    </main>`;
+  document.getElementById('qiblaBack')?.addEventListener('click',()=>{stopQiblaCompass();activeTab='prayer';renderPrayer()});
+  document.getElementById('qiblaCalibrate')?.addEventListener('click',enableQiblaCompass);
+  document.getElementById('qiblaLocate')?.addEventListener('click',()=>{
+    if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}
+    toast('جارٍ تحديد موقعك…');
+    navigator.geolocation.getCurrentPosition(async position=>{
+      const {latitude,longitude}=position.coords;
+      const previous=getSavedPrayerLocation()||{};
+      await applyPrayerLocation({countryName:previous.countryName||'موقعي الحالي',province:previous.province||'',city:previous.city||'موقعي الحالي',lat:latitude,lon:longitude});
+      updateQiblaCompass();
+    },error=>toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS'),{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
+  });
+  updateQiblaCompass();
+  enableQiblaCompass();
+}
+
 function renderPrayer(){
   app.innerHTML = `
     <main class="prayer-screen">
@@ -1977,13 +2078,13 @@ function bind(){
   });
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){renderQiblaPage()}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   bindPrayerLogToggles();
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
   document.querySelectorAll('[data-home-shortcut]').forEach(btn=>btn.onclick=()=>{
     const target=btn.dataset.homeShortcut;
     if(target==='quran'){activeTab='quran';renderQuran();return}
-    if(target==='qibla'){toast('جارٍ تجهيز اتجاه القبلة');return}
+    if(target==='qibla'){renderQiblaPage();return}
     toast(target==='dua'?'قسم الأدعية قيد التجهيز':'قسم المسبحة قيد التجهيز');
   });
 }
