@@ -1803,15 +1803,74 @@ function openPrayerLogHistory(){
   document.body.appendChild(overlay);
   requestAnimationFrame(()=>overlay.querySelector('.prayer-log-dialog')?.focus());
 }
+
+function getPrayerHijriParts(date){
+  const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);
+  return Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
+}
+function formatPrayerHijriDate(date,options={day:'numeric',month:'long',year:'numeric'}){
+  return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',options).format(date);
+}
+function openPrayerCalendar(){
+  document.querySelector('.prayer-calendar-modal')?.remove();
+  const now=new Date();now.setHours(12,0,0,0);
+  const events={
+    '1-1':'بداية العام الهجري','1-10':'يوم عاشوراء','3-12':'المولد النبوي الشريف',
+    '7-27':'ذكرى الإسراء والمعراج','8-15':'ليلة النصف من شعبان',
+    '9-1':'بداية شهر رمضان','9-17':'ذكرى غزوة بدر','9-27':'ليلة السابع والعشرين من رمضان',
+    '10-1':'عيد الفطر المبارك','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك'
+  };
+  const upcoming=[],whiteDays=[];
+  for(let offset=0;offset<120;offset++){
+    const date=new Date(now);date.setDate(now.getDate()+offset);
+    const hijri=getPrayerHijriParts(date),key=hijri.month+'-'+hijri.day;
+    const dateLabel=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(date);
+    if(events[key])upcoming.push({dateLabel,title:events[key],hijri:formatPrayerHijriDate(date,{day:'numeric',month:'long'}),date});
+    if([13,14,15].includes(hijri.day))whiteDays.push({dateLabel,day:hijri.day,hijri:formatPrayerHijriDate(date,{day:'numeric',month:'long'}),date});
+  }
+  const modal=document.createElement('div');
+  modal.className='prayer-calendar-modal';
+  modal.innerHTML=`<section class="prayer-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="prayerCalendarTitle" dir="rtl" tabindex="-1">
+    <header class="prayer-calendar-head">
+      <div><span class="prayer-calendar-kicker">تقويم هلال الدين</span><h2 id="prayerCalendarTitle">التقويم الإسلامي</h2><p>${formatPrayerHijriDate(now)}</p></div>
+      <button type="button" class="prayer-calendar-close" aria-label="إغلاق">×</button>
+    </header>
+    <div class="prayer-calendar-today"><span class="prayer-calendar-today-icon">☾</span><div><small>تاريخ اليوم الهجري</small><strong>${formatPrayerHijriDate(now)}</strong><span>${new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now)}</span></div></div>
+    <section class="prayer-calendar-section">
+      <div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">✦</span><div><h3>المناسبات الإسلامية</h3><p>أبرز المناسبات القادمة</p></div></div>
+      ${upcoming.length?upcoming.slice(0,8).map(item=>`<article class="prayer-calendar-event"><span class="prayer-calendar-event-mark">✧</span><div><b>${item.title}</b><small>${item.hijri} هـ</small></div><time>${item.dateLabel}</time></article>`).join(''):'<p class="prayer-calendar-empty">لا توجد مناسبة مدرجة خلال الفترة القريبة.</p>'}
+    </section>
+    <section class="prayer-calendar-section prayer-white-days">
+      <div class="prayer-calendar-section-title"><span class="prayer-calendar-section-icon">☽</span><div><h3>الأيام البيض</h3><p>١٣ و١٤ و١٥ من كل شهر هجري</p></div></div>
+      <div class="prayer-white-days-note">ثلاثة أيام من كل شهر قمري، ويُستحب صيامها.</div>
+      ${whiteDays.length?whiteDays.slice(0,9).map(item=>`<article class="prayer-calendar-white-row"><span class="prayer-white-number">${item.day}</span><div><b>${item.dateLabel}</b><small>${item.hijri} هـ</small></div><span class="prayer-white-tag">من الأيام البيض</span></article>`).join(''):'<p class="prayer-calendar-empty">جارٍ حساب الأيام البيض.</p>'}
+    </section>
+    <p class="prayer-calendar-footnote">قد تختلف التواريخ الهجرية يوماً حسب رؤية الهلال والبلد.</p>
+  </section>`;
+  const previousOverflow=document.body.style.overflow;
+  const close=()=>{
+    if(!modal.isConnected)return;
+    modal.classList.add('is-closing');
+    document.removeEventListener('keydown',onKey);
+    document.body.style.overflow=previousOverflow;
+    setTimeout(()=>modal.remove(),180);
+  };
+  const onKey=e=>{if(e.key==='Escape')close()};
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.prayer-calendar-close'))close()});
+  document.addEventListener('keydown',onKey);
+  document.body.style.overflow='hidden';
+  document.body.appendChild(modal);
+  requestAnimationFrame(()=>modal.querySelector('.prayer-calendar-dialog')?.focus());
+}
 function renderPrayer(){
   app.innerHTML = `
     <main class="prayer-screen">
       <header class="prayer-header">
         <div class="prayer-header-actions">
-          <button class="prayer-header-icon" data-action="gps" aria-label="تحديد موقعي تلقائياً" title="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/><path d="M12 2V0M12 24v-2M2 9H0M24 9h-2"/></svg></button>
+          <button class="prayer-header-icon prayer-calendar-trigger" data-action="calendar" aria-label="التقويم والمناسبات والأيام البيض" title="التقويم والمناسبات والأيام البيض"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2M14 14h3"/></svg></button>\n          <button class="prayer-header-icon" data-action="gps" aria-label="تحديد موقعي تلقائياً" title="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/><path d="M12 2V0M12 24v-2M2 9H0M24 9h-2"/></svg></button>
           <button class="prayer-header-icon" data-action="location-picker" aria-label="اختيار البلد والمحافظة والمدينة" title="اختيار البلد والمحافظة والمدينة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></svg></button>
         </div>
-        <div class="prayer-heading"><h1>مواقيت الصلاة</h1><p>٧ رجب ١٤٤٨ هـ</p></div>
+        <div class="prayer-heading"><h1>مواقيت الصلاة</h1><p>${formatPrayerHijriDate(new Date())}</p></div>
       </header>
 
       <section class="prayer-next-card">
@@ -1891,7 +1950,7 @@ function bind(){
   });
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerLogHistory()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   bindPrayerLogToggles();
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
