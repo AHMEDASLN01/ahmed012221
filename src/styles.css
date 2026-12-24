@@ -5066,3 +5066,29 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 @media(prefers-reduced-motion:reduce){
   .prayer-screen .prayer-extra-card{transition:none!important}
 }
+
+
+/* Keep exactly one of the five prayer cards illuminated. */
+.prayer-screen .prayer-time-row.completed,
+.prayer-screen .prayer-time-row.upcoming{
+  opacity:.18!important;
+  filter:saturate(.12) brightness(.42)!important;
+  box-shadow:none!important;
+  border-color:rgba(170,180,190,.08)!important;
+}
+.prayer-screen .prayer-time-row.completed .prayer-row-name,
+.prayer-screen .prayer-time-row.completed .prayer-card-time,
+.prayer-screen .prayer-time-row.completed .prayer-row-icon,
+.prayer-screen .prayer-time-row.upcoming .prayer-row-name,
+.prayer-screen .prayer-time-row.upcoming .prayer-card-time,
+.prayer-screen .prayer-time-row.upcoming .prayer-row-icon{
+  color:rgba(225,230,235,.35)!important;
+  text-shadow:none!important;
+}
+.prayer-screen .prayer-time-row.current{
+  opacity:1!important;
+  filter:saturate(1.2) brightness(1.18)!important;
+  background:rgba(255,220,155,.16)!important;
+  border:1px solid rgba(255,225,166,.72)!important;
+  box-shadow:0 0 0 1px rgba(255,225,166,.24),0 0 28px rgba(255,202,121,.32),0 12px 28px rgba(0,0,0,.3)!important;
+}
