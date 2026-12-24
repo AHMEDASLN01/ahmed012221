@@ -1885,6 +1885,8 @@ function openPrayerCalendar(){
 
 let qiblaOrientationHandler=null;
 let qiblaHeading=0;
+let qiblaAligned=false;
+let qiblaHasAbsoluteHeading=false;
 function qiblaBearing(lat,lon){
   const toRad=value=>value*Math.PI/180;
   const toDeg=value=>value*180/Math.PI;
@@ -1894,6 +1896,7 @@ function qiblaBearing(lat,lon){
   const x=Math.cos(phi)*Math.tan(kaabaLat)-Math.sin(phi)*Math.cos(delta);
   return (toDeg(Math.atan2(y,x))+360)%360;
 }
+function qiblaAngleDiff(a,b){return ((a-b+540)%360)-180}
 function updateQiblaCompass(){
   const location=getSavedPrayerLocation();
   const bearing=location&&Number.isFinite(Number(location.lat))&&Number.isFinite(Number(location.lon))
@@ -1903,36 +1906,69 @@ function updateQiblaCompass(){
   const bearingValue=document.getElementById('qiblaBearingValue');
   const city=document.getElementById('qiblaCity');
   const status=document.getElementById('qiblaStatus');
+  const compass=document.querySelector('.qibla-compass');
   if(dial)dial.style.transform='rotate('+(-qiblaHeading)+'deg)';
-  if(needle&&bearing!==null)needle.style.transform='translate(-50%,-50%) rotate('+(bearing-qiblaHeading)+'deg)';
+  const relative=bearing===null?null:qiblaAngleDiff(bearing,qiblaHeading);
+  if(needle&&relative!==null)needle.style.transform='translate(-50%,-50%) rotate('+relative+'deg)';
   if(bearingValue)bearingValue.textContent=bearing===null?'--°':Math.round(bearing)+'°';
   if(city)city.textContent=location?.city||'حدّد موقعك';
-  if(status)status.textContent=bearing===null?'حدّد موقعك لحساب اتجاه القبلة':('اتجاه القبلة من الشمال الحقيقي • '+Math.round(bearing)+'°');
+  if(relative!==null&&Math.abs(relative)<=3){
+    if(!qiblaAligned){
+      qiblaAligned=true;
+      if(compass)compass.classList.add('qibla-aligned');
+      if(navigator.vibrate)navigator.vibrate([120,60,180]);
+    }
+    if(status)status.textContent='أحسنت! أنت باتجاه القبلة تماماً';
+  }else{
+    qiblaAligned=false;
+    if(compass)compass.classList.remove('qibla-aligned');
+    if(status)status.textContent=bearing===null?'حدّد موقعك لحساب اتجاه القبلة':
+      (!qiblaHasAbsoluteHeading?'بانتظار قراءة دقيقة من مستشعر الهاتف':'حرّك الهاتف ببطء حتى يتوهّج المؤشر'));
+  }
 }
 function stopQiblaCompass(){
   if(qiblaOrientationHandler){
-    window.removeEventListener('deviceorientationabsolute',qiblaOrientationHandler);
-    window.removeEventListener('deviceorientation',qiblaOrientationHandler);
+    window.removeEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
+    window.removeEventListener('deviceorientation',qiblaOrientationHandler,true);
     qiblaOrientationHandler=null;
   }
 }
 function startQiblaCompass(){
   try{
     stopQiblaCompass();
+    qiblaHasAbsoluteHeading=false;
+    let lastHeading=null;
     qiblaOrientationHandler=event=>{
-      const heading=Number.isFinite(event.webkitCompassHeading)?event.webkitCompassHeading:
-        (Number.isFinite(event.alpha)?(360-event.alpha):null);
-      if(heading===null)return;
-      qiblaHeading=(heading+360)%360;
+      let raw=null;
+      if(Number.isFinite(event.webkitCompassHeading)){
+        raw=event.webkitCompassHeading;
+        if(Number.isFinite(event.webkitCompassAccuracy)&&event.webkitCompassAccuracy>35)return;
+      }else{
+        if(event.absolute!==true)return;
+        if(!Number.isFinite(event.alpha))return;
+        raw=(360-event.alpha+360)%360;
+      }
+      raw=(raw+360)%360;
+      qiblaHasAbsoluteHeading=true;
+      if(lastHeading===null){
+        lastHeading=raw;
+        qiblaHeading=raw;
+      }else{
+        const delta=qiblaAngleDiff(raw,lastHeading);
+        if(Math.abs(delta)>100){lastHeading=raw;return}
+        lastHeading=(lastHeading+delta*.24+360)%360;
+        const smoothDelta=qiblaAngleDiff(lastHeading,qiblaHeading);
+        qiblaHeading=(qiblaHeading+smoothDelta*.32+360)%360;
+      }
       updateQiblaCompass();
-      const status=document.getElementById('qiblaStatus');
-      if(status)status.textContent='البوصلة تعمل مباشرة مع حركة هاتفك';
     };
     window.addEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
     window.addEventListener('deviceorientation',qiblaOrientationHandler,true);
+    const status=document.getElementById('qiblaStatus');
+    if(status)status.textContent='جارٍ الاتصال بمستشعر الاتجاه الدقيق…';
   }catch(error){
     const status=document.getElementById('qiblaStatus');
-    if(status)status.textContent='اتجاه القبلة محسوب من موقعك؛ مستشعر الهاتف غير متاح على هذا الجهاز';
+    if(status)status.textContent='مستشعر الاتجاه غير متاح على هذا الجهاز';
   }
 }
 function renderQiblaPage(){
