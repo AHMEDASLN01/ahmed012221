@@ -1323,28 +1323,42 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
         signal.removeEventListener('abort',abort);
       }
     };
-    const overpassEndpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+    const overpassEndpoints=['https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter'];
     const escapeRegex=value=>String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     try{
       let areaId=null;
       // Accept a Nominatim result only when it is actually the requested
       // administrative area; broad matches can otherwise select a nearby city.
       try{
-        const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=15&countrycodes='+record.code.toLowerCase()+'&q='+encodeURIComponent(region+', '+countryName);
-        const geocoded=await fetchJson(nominatimUrl,{},12000);
+        const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=15&featuretype=state&countrycodes='+record.code.toLowerCase()+'&q='+encodeURIComponent(region);
+        const geocoded=await fetchJson(nominatimUrl,{},15000);
         const match=(geocoded||[]).find(item=>{
           const aliases=[item.name,item.namedetails?.name,item.namedetails?.['name:ar'],item.namedetails?.['name:en'],item.namedetails?.alt_name,item.address?.state,item.address?.province,item.address?.state_district];
-          return String(item.address?.country_code||'').toUpperCase()===record.code && item.osm_type==='relation' && aliases.some(value=>normalizeCityName(value)===target);
+          const isBoundary=item.class==='boundary'||item.type==='administrative'||item.addresstype==='state';
+          return String(item.address?.country_code||'').toUpperCase()===record.code && item.osm_type==='relation' && isBoundary && aliases.some(value=>normalizeCityName(value)===target);
         });
         if(match?.osm_id)areaId=Number(match.osm_id)+3600000000;
       }catch(error){
         if(signal.aborted)return;
       }
-      // Nominatim sometimes returns only a city point. Resolve the governorate
-      // directly inside the selected country's OSM boundary as a fallback.
+      // If Nominatim cannot identify the administrative relation, try Photon.
+      // Only accept a relation explicitly tagged as an administrative boundary.
+      if(!areaId){
+        try{
+          const photonUrl='https://photon.komoot.io/api/?lang=en&limit=20&osm_tag=boundary:administrative&countrycode='+record.code.toLowerCase()+'&q='+encodeURIComponent(region);
+          const photon=await fetchJson(photonUrl,{},15000);
+          const feature=(photon.features||[]).find(item=>{
+            const p=item.properties||{};
+            const names=[p.name,p.street,p.state,p.city,p.county];
+            return String(p.countrycode||'').toUpperCase()===record.code && String(p.osm_type||'').toUpperCase()==='R' && names.some(value=>normalizeCityName(value)===target);
+          });
+          if(feature?.properties?.osm_id)areaId=Number(feature.properties.osm_id)+3600000000;
+        }catch(error){if(signal.aborted)return}
+      }
+      // Last fallback: resolve the province relation inside the selected country.
       if(!areaId){
         const escaped=escapeRegex(safeRegion);
-        const relationQuery='[out:json][timeout:25];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(relation(area.country)["boundary"="administrative"]["name"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:en"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:ar"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["official_name"~"^'+escaped+'$",i];);out ids tags;';
+        const relationQuery='[out:json][timeout:35];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(relation(area.country)["boundary"="administrative"]["name"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:en"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:ar"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:tr"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:de"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["official_name"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["alt_name"~"^'+escaped+'$",i];);out ids tags;';
         for(const endpoint of overpassEndpoints){
           try{
             const data=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(relationQuery)},38000);
@@ -1387,10 +1401,10 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       throw new Error('لا توجد أماكن مسجلة لهذه المحافظة');
     }catch(error){
       if(signal.aborted)return;
-      console.warn('تعذر تحميل مناطق المحافظة:',record.code,region,error);
-      resultsBox.innerHTML='<div class="city-empty-state">تعذر تحميل قائمة هذه المحافظة من مصادر الخرائط حالياً. تحقق من الاتصال وحاول مجدداً.</div>';
+      console.warn('تعذر تحميل مناطق المحافظة:',{country:record.code,region,message:error?.message,name:error?.name,stack:error?.stack});
+      resultsBox.innerHTML='<div class="city-empty-state">تعذر تحميل قائمة هذه المحافظة حالياً. جرّب إعادة المحاولة بعد قليل.</div>';
       count.textContent='';
-      hint.textContent='لم ينجح البحث عن حدود المحافظة أو المدن التابعة لها.';
+      hint.textContent='لم ينجح الاتصال بخدمات الخرائط أو لم تُعثر على حدود المحافظة.';
     }finally{
       if(regionController===controller)regionLoading=false;
     }
