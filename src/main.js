@@ -1716,6 +1716,54 @@ function updateExtraTimeCardStates(){
   sunriseCard.setAttribute('aria-label','الشروق، '+(isDaytime?'البطاقة مفعّلة':'البطاقة مطفأة'));
   midnightCard.setAttribute('aria-label','منتصف الليل، '+(!isDaytime?'البطاقة مفعّلة':'البطاقة مطفأة'));
 }
+function prayerLogDateKey(date=new Date()){
+  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+d;
+}
+function getPrayerLogForDate(dateKey=prayerLogDateKey()){
+  try{return JSON.parse(localStorage.getItem('hilal-prayer-log-'+dateKey)||'{}')}catch(e){return {}}
+}
+function savePrayerLogForDate(dateKey,log){
+  localStorage.setItem('hilal-prayer-log-'+dateKey,JSON.stringify(log));
+}
+function renderPrayerLogCard(){
+  const names=['الفجر','الظهر','العصر','المغرب','العشاء'];
+  const key=prayerLogDateKey(),log=getPrayerLogForDate(key);
+  const done=names.filter(name=>log[name]).length;
+  const percent=Math.round(done/5*100);
+  const dateLabel=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+  return `<section class="prayer-log-card" aria-label="سجل الصلاة اليوم">
+    <div class="prayer-log-card-head">
+      <div><span class="prayer-log-kicker">متابعة يومية</span><h3>صلوات اليوم</h3><p>${dateLabel}</p></div>
+      <div class="prayer-log-progress"><strong>${done}<small>/5</small></strong><span>صلوات</span></div>
+    </div>
+    <div class="prayer-log-meter"><span style="width:${percent}%"></span></div>
+    <div class="prayer-log-prayers">${names.map((name,i)=>`<button type="button" class="prayer-log-check ${log[name]?'is-done':''}" data-prayer-log-toggle="${name}" aria-pressed="${!!log[name]}">
+      <span class="prayer-log-check-icon">${log[name]?'✓':['☀','◉','◌','☼','☾'][i]}</span><b>${name}</b><small>${log[name]?'تمت':'لم تُسجّل'}</small>
+    </button>`).join('')}</div>
+    <div class="prayer-log-foot"><span>سجّل الصلاة بعد أدائها</span><button type="button" data-action="prayer-log-history">عرض السجل <span>←</span></button></div>
+  </section>`;
+}
+function bindPrayerLogToggles(){
+  document.querySelectorAll('[data-prayer-log-toggle]').forEach(btn=>btn.onclick=()=>{
+    const name=btn.dataset.prayerLogToggle,key=prayerLogDateKey(),log=getPrayerLogForDate(key);
+    if(log[name])delete log[name];else log[name]=true;
+    savePrayerLogForDate(key,log);
+    const card=document.querySelector('.prayer-log-card');
+    if(card)card.outerHTML=renderPrayerLogCard();
+    bindPrayerLogToggles();
+  });
+}
+function openPrayerLogHistory(){
+  const names=['الفجر','الظهر','العصر','المغرب','العشاء'];
+  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d});
+  const rows=days.map(d=>{const key=prayerLogDateKey(d),log=getPrayerLogForDate(key),count=names.filter(n=>log[n]).length;
+    return `<div class="prayer-log-history-row"><div><b>${new Intl.DateTimeFormat('ar',{weekday:'long'}).format(d)}</b><small>${new Intl.DateTimeFormat('ar',{day:'numeric',month:'long'}).format(d)}</small></div><strong>${count}<small> / 5</small></strong><span class="prayer-log-history-track"><i style="width:${count*20}%"></i></span></div>`;
+  }).join('');
+  const overlay=document.createElement('div');overlay.className='prayer-log-modal';overlay.innerHTML=`<div class="prayer-log-dialog" role="dialog" aria-modal="true" aria-label="سجل الصلوات"><div class="prayer-log-dialog-head"><div><span>ملخص أسبوعي</span><h3>سجل الصلاة</h3></div><button type="button" aria-label="إغلاق" data-close-prayer-log>×</button></div><p class="prayer-log-dialog-note">متابعة صلواتك خلال آخر سبعة أيام</p>${rows}<div class="prayer-log-dialog-tip">كل تسجيل محفوظ على هذا الجهاز تلقائياً.</div></div>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close-prayer-log]'))overlay.remove()});
+  document.body.appendChild(overlay);
+}
 function renderPrayer(){
   app.innerHTML = `
     <main class="prayer-screen">
@@ -1804,8 +1852,8 @@ function bind(){
   });
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='calendar'){toast('سجل الصلاة قيد التجهيز')}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
-  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerLogHistory()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
+  bindPrayerLogToggles();\n  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
 }
 // Keep the complete app (including its bottom navigation) hidden until the intro finishes.
 document.documentElement.classList.add('intro-active');
