@@ -1670,7 +1670,7 @@ function updatePrayerCardStates(){
   const now=new Date();
   const currentMinute=now.getHours()*60+now.getMinutes();
   const schedule=prayers.map(p=>{
-    const match=String(p.time||'').match(/^(\\d{1,2}):(\\d{2})$/);
+    const match=String(p.time||'').match(/^(\d{1,2}):(\d{2})$/);
     if(!match)return null;
     const hour=Number(match[1]),minute=Number(match[2]);
     if(hour>23||minute>59)return null;
