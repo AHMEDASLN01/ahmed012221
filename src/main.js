@@ -1759,12 +1759,41 @@ function bindPrayerLogToggles(){
 function openPrayerLogHistory(){
   const names=['الفجر','الظهر','العصر','المغرب','العشاء'];
   const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d});
-  const rows=days.map(d=>{const key=prayerLogDateKey(d),log=getPrayerLogForDate(key),count=names.filter(n=>log[n]).length;
-    return `<div class="prayer-log-history-row"><div><b>${new Intl.DateTimeFormat('ar',{weekday:'long'}).format(d)}</b><small>${new Intl.DateTimeFormat('ar',{day:'numeric',month:'long'}).format(d)}</small></div><strong>${count}<small> / 5</small></strong><span class="prayer-log-history-track"><i style="width:${count*20}%"></i></span></div>`;
+  const summaries=days.map(d=>{const log=getPrayerLogForDate(prayerLogDateKey(d));return names.filter(n=>log[n]).length});
+  const total=summaries.reduce((sum,n)=>sum+n,0);
+  const perfect=summaries.filter(n=>n===5).length;
+  const rows=days.map((d,i)=>{
+    const key=prayerLogDateKey(d),log=getPrayerLogForDate(key),count=summaries[i];
+    const dayName=i===0?'اليوم':i===1?'أمس':new Intl.DateTimeFormat('ar',{weekday:'long'}).format(d);
+    const dateName=new Intl.DateTimeFormat('ar',{day:'numeric',month:'long'}).format(d);
+    const chips=names.map(n=>`<span class="prayer-log-history-chip ${log[n]?'is-done':''}" title="${n}">${n}</span>`).join('');
+    return `<article class="prayer-log-history-row ${i===0?'is-today':''} ${count===5?'is-perfect':''}">
+      <div class="prayer-log-history-day"><b>${dayName}</b><small>${dateName}</small></div>
+      <strong>${count}<small> / 5</small></strong>
+      <span class="prayer-log-history-track"><i style="width:${count*20}%"></i></span>
+      <div class="prayer-log-history-chips">${chips}</div>
+    </article>`;
   }).join('');
-  const overlay=document.createElement('div');overlay.className='prayer-log-modal';overlay.innerHTML=`<div class="prayer-log-dialog" role="dialog" aria-modal="true" aria-label="سجل الصلوات"><div class="prayer-log-dialog-head"><div><span>ملخص أسبوعي</span><h3>سجل الصلاة</h3></div><button type="button" aria-label="إغلاق" data-close-prayer-log>×</button></div><p class="prayer-log-dialog-note">متابعة صلواتك خلال آخر سبعة أيام</p>${rows}<div class="prayer-log-dialog-tip">كل تسجيل محفوظ على هذا الجهاز تلقائياً.</div></div>`;
-  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close-prayer-log]'))overlay.remove()});
+  const overlay=document.createElement('div');
+  overlay.className='prayer-log-modal';
+  overlay.innerHTML=`<div class="prayer-log-dialog" role="dialog" aria-modal="true" aria-label="سجل الصلوات" tabindex="-1">
+    <div class="prayer-log-dialog-head"><div><span class="prayer-log-dialog-kicker">رحلتك اليومية</span><h3>سجل الصلاة</h3><p>سبعة أيام من المتابعة</p></div><button type="button" aria-label="إغلاق" data-close-prayer-log>×</button></div>
+    <div class="prayer-log-history-summary">
+      <div class="prayer-log-history-total"><strong>${total}</strong><span>صلاة مسجّلة</span><small>من أصل ٣٥</small></div>
+      <div class="prayer-log-history-summary-divider"></div>
+      <div class="prayer-log-history-perfect"><strong>${perfect}</strong><span>أيام مكتملة</span><small>من آخر ٧ أيام</small></div>
+      <div class="prayer-log-history-orbit" aria-hidden="true">✦</div>
+    </div>
+    <p class="prayer-log-dialog-note">تفاصيل صلواتك خلال الأسبوع</p>
+    <div class="prayer-log-history-list">${rows}</div>
+    <div class="prayer-log-dialog-tip"><span>✧</span> كل خطوة صغيرة تصنع فرقاً جميلاً</div>
+  </div>`;
+  const close=()=>{overlay.classList.add('is-closing');setTimeout(()=>overlay.remove(),180)};
+  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close-prayer-log]'))close()});
+  const onKey=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}};
+  document.addEventListener('keydown',onKey);
   document.body.appendChild(overlay);
+  requestAnimationFrame(()=>overlay.querySelector('.prayer-log-dialog')?.focus());
 }
 function renderPrayer(){
   app.innerHTML = `
