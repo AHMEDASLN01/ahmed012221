@@ -1264,26 +1264,6 @@ function openPrayerLocationPicker(){
     resultsBox.innerHTML='<div class="city-empty-state">لم نجد قائمة جاهزة لهذه المحافظة. ابحث باسم المدينة أو المنطقة التابعة لها.</div>';
     count.textContent='';hint.textContent='يمكنك كتابة اسم البلدة أو المنطقة داخل المحافظة.';
   };
-  const renderCityResults=(items,record)=>{');
-    const query='[out:json][timeout:60];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;relation(area.country)["boundary"="administrative"]["name"~"^'+escaped+'$",i];map_to_area->.region;(node(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];way(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];relation(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];);out center tags;';
-    let payload=null;
-    for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
-      try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal});if(!response.ok)throw new Error('Overpass '+response.status);payload=await response.json();break}catch(error){if(error.name==='AbortError')return}
-    }
-    if(signal.aborted)return;
-    const unique=new Map();
-    for(const element of payload?.elements||[]){
-      const tags=element.tags||{},name=tags['name:ar']||tags.name||tags['name:en']||'';
-      const center=element.center||element,lat=Number(center.lat),lon=Number(center.lon);
-      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon))continue;
-      const key=normalizeCityName(name);
-      if(!unique.has(key))unique.set(key,{_cityName:name,lat,lon,address:{state:region,province:region,region:region,county:tags['addr:county']||'',district:tags['addr:district']||'',country:record.arabic,country_code:record.code.toLowerCase()}});
-    }
-    const items=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
-    if(items.length){renderCityResults(items,record);hint.textContent='تم تحميل المناطق والبلدات التابعة لـ '+region+'. اختر موقعك لحفظ المواقيت.';return}
-    resultsBox.innerHTML='<div class="city-empty-state">لم نجد قائمة جاهزة لهذه المحافظة. ابحث باسم المدينة أو المنطقة التابعة لها.</div>';
-    count.textContent='';hint.textContent='يمكنك كتابة اسم البلدة أو المنطقة داخل المحافظة.';
-  };
   const renderCityResults=(items,record)=>{
     lastResults=items;
     const query=normalizeCityName(search.value);
@@ -1332,21 +1312,9 @@ function openPrayerLocationPicker(){
     }
     resultsBox.innerHTML='<div class="city-loading">جارٍ تحميل المحافظات والمدن لهذا البلد…</div>';
     count.textContent='جارٍ التحميل';
-    const query='[out:json][timeout:90];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(node(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];way(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];relation(area.country)["place"~"^(city|town|village|municipality|hamlet|locality)$"];);out center tags;';
-    const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-    let payload=null,lastError=null;
-    for(const endpoint of endpoints){
-      try{
-        const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal});
-        if(!response.ok)throw new Error('Overpass '+response.status);
-        payload=await response.json();break;
-      }catch(error){if(error.name==='AbortError')return;lastError=error}
-    }
-    if(signal.aborted)return;
-    if(!payload?.elements){
-      resultsBox.innerHTML='<div class="city-empty-state">تعذر تحميل قائمة المدن الآن. يمكنك البحث عن أي مدينة بالاسم.</div>';
-      count.textContent='';hint.textContent='مصدر المدن مشغول حالياً؛ جرّب البحث أو أعد المحاولة بعد قليل.';return;
-    }
+    resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';
+    count.textContent='';
+    hint.textContent='تم عرض المحافظات. يتم تحميل المناطق التابعة فقط عند اختيار المحافظة.';
     const unique=new Map();
     for(const element of payload.elements){
       const tags=element.tags||{},name=tags['name:ar']||tags.name||tags['name:en']||'';
