@@ -4928,3 +4928,114 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 .city-region-picker-overlay .city-result-row small{color:#9bb3a2!important}
 .city-region-picker-overlay .city-empty-state,
 .city-region-picker-overlay .city-loading{color:#a3b9aa!important}
+
+
+/* Finish the black-and-green theme across every location-picker surface */
+.city-picker-screen .city-picker-header,
+.city-picker-screen .city-current-block,
+.city-picker-screen .city-list-heading{
+  background:transparent!important;
+}
+.city-picker-screen .city-country-control,
+.city-picker-screen .city-picker-close,
+.city-picker-screen .city-reset-location{
+  background:linear-gradient(145deg,#173c27,#10291b)!important;
+  border:1px solid #2b6040!important;
+  color:#eaffef!important;
+  box-shadow:0 4px 12px #0004!important;
+}
+.city-picker-screen .city-current-block{
+  border:1px solid #24583a!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,#102b1b,#09170f)!important;
+  box-shadow:0 8px 22px #0004!important;
+}
+.city-picker-screen .city-current-block h3{color:#eaffef!important}
+.city-picker-screen .city-current-chip{
+  border:1px solid #2c6541!important;
+  background:linear-gradient(145deg,#1a472d,#10291b)!important;
+  color:#eaffef!important;
+  box-shadow:inset 0 1px 0 #ffffff0b,0 4px 12px #0004!important;
+}
+.city-picker-screen .city-current-chip span{color:#75d995!important}
+.city-picker-screen .city-current-chip b{color:#effff3!important}
+.city-picker-screen .city-reset-location:active,
+.city-picker-screen .city-country-control:active,
+.city-picker-screen .city-picker-close:active{background:#24633a!important}
+
+/* Country list and its independent search screen */
+.city-picker-screen .country-picker-overlay{
+  background:radial-gradient(ellipse at 50% -15%,#173d29 0%,#0b1d13 43%,#050b08 100%)!important;
+  color:#effaf2!important;
+}
+.city-picker-screen .country-picker-header{background:transparent!important;border-bottom:1px solid #244632!important}
+.city-picker-screen .country-picker-back{
+  background:linear-gradient(145deg,#173c27,#10291b)!important;
+  border:1px solid #2b6040!important;color:#effff3!important;
+}
+.city-picker-screen .country-picker-search{
+  background:#10271a!important;border:1px solid #24583a!important;
+  color:#effff3!important;caret-color:#8ce6a6!important;
+}
+.city-picker-screen .country-picker-search::placeholder{color:#91a99a!important}
+.city-picker-screen .country-picker-recommended{
+  background:transparent!important;border-color:#244632!important;color:#eaffef!important;
+}
+.city-picker-screen .country-picker-recommended h3{color:#dff7e6!important}
+.city-picker-screen .country-recommended-row,
+.city-picker-screen .country-picker-row{
+  background:linear-gradient(145deg,#173c27,#10291b)!important;
+  border:1px solid #285b3b!important;color:#e8f8ed!important;
+  box-shadow:0 4px 12px #0004!important;
+}
+.city-picker-screen .country-recommended-row:active,
+.city-picker-screen .country-picker-row:active{
+  background:linear-gradient(145deg,#22683b,#16482b)!important;
+  border-color:#55bd78!important;
+}
+.city-picker-screen .country-picker-list-wrap,
+.city-picker-screen .country-picker-list,
+.city-picker-screen .country-letter-group{
+  background:transparent!important;color:#e8f8ed!important;
+}
+.city-picker-screen .country-letter-group{
+  border:1px solid #244b32!important;border-radius:14px!important;overflow:hidden!important;
+}
+.city-picker-screen .country-letter-group h4{
+  background:#153321!important;color:#c9f2d4!important;
+}
+.city-picker-screen .country-picker-alphabet button{
+  background:#10291b!important;border:1px solid #285b3b!important;color:#bce9c8!important;
+}
+.city-picker-screen .country-picker-empty{
+  background:#10291b!important;border:1px solid #285b3b!important;color:#b9d9c2!important;
+}
+.city-picker-screen .country-picker-row b,
+.city-picker-screen .country-recommended-row b{
+  background:#173c27!important;border:1px solid #34764b!important;
+}
+
+/* Region/locality picker: remove remaining light cards and controls */
+.city-region-picker-overlay .region-picker-topbar,
+.city-region-picker-overlay .region-picker-search-slot,
+.city-region-picker-overlay .region-picker-list-slot{background:transparent!important}
+.city-region-picker-overlay .city-region-picker-back{
+  background:linear-gradient(145deg,#173c27,#10291b)!important;
+  border:1px solid #2b6040!important;color:#effff3!important;
+}
+.city-region-picker-overlay .city-search-box{
+  background:#10271a!important;border-color:#24583a!important;
+}
+.city-region-picker-overlay .city-letter-group{
+  background:#0c1d13!important;border-color:#285b3b!important;
+}
+.city-region-picker-overlay .city-letter-group h4{
+  background:#153321!important;color:#e8f8ed!important;
+}
+.city-region-picker-overlay .city-result-row{
+  background:#0c1d13!important;color:#e9f8ed!important;border-bottom-color:#1c3c29!important;
+}
+.city-region-picker-overlay .city-empty-state,
+.city-region-picker-overlay .city-loading{
+  background:#10291b!important;border-color:#285b3b!important;color:#b9d9c2!important;
+}
