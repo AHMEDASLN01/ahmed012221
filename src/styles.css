@@ -4675,3 +4675,80 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 .city-region-arrow{flex:0 0 auto!important;color:#93a198!important;font-size:23px!important;line-height:1!important}
 .city-inline-regions-empty{grid-column:1/-1!important;padding:16px!important;border-radius:12px!important;background:#f6f8f6!important;color:#7f8b83!important;font-size:12px!important;line-height:1.8!important;text-align:center!important}
 @media(max-width:420px){.city-inline-regions{padding:12px!important}.city-inline-regions-list{gap:7px!important}.city-inline-region{min-height:46px!important;padding:6px 8px!important;gap:7px!important}.city-region-name{font-size:11px!important}}
+
+
+/* Standalone region picker: full-screen native app-style sheet */
+.city-region-picker-overlay{
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 14px)!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+  background:#f7f9f8!important;color:#17221c!important;
+  font-family:'IBM Plex Sans Arabic',sans-serif!important;
+  isolation:isolate!important;
+}
+.region-picker-topbar{
+  flex:0 0 auto!important;min-height:62px!important;display:flex!important;
+  align-items:center!important;gap:13px!important;padding:0 0 14px!important;
+  border-bottom:1px solid #e8eeea!important;background:transparent!important;
+}
+.region-picker-topbar .city-region-picker-back{
+  flex:0 0 42px!important;width:42px!important;height:42px!important;
+  display:grid!important;place-items:center!important;border:1px solid #e5ece7!important;
+  border-radius:14px!important;background:#fff!important;color:#24372c!important;
+  font-size:30px!important;line-height:1!important;cursor:pointer!important;
+  box-shadow:0 2px 8px rgba(22,48,31,.05)!important;
+}
+.region-picker-heading{display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;gap:3px!important}
+.region-picker-heading b{font-size:19px!important;font-weight:750!important;color:#17251d!important}
+.region-picker-heading small{font-size:12px!important;color:#829087!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.region-picker-count{flex:0 0 auto!important;padding:6px 10px!important;border-radius:20px!important;background:#eaf4ed!important;color:#28794a!important;font-size:11px!important;font-weight:700!important}
+.region-picker-search-slot{flex:0 0 auto!important;padding:14px 0 10px!important}
+.city-region-picker-overlay .city-search-box{
+  display:flex!important;align-items:center!important;min-height:52px!important;
+  margin:0!important;padding:0 14px!important;border:1px solid #e5ece7!important;
+  border-radius:16px!important;background:#fff!important;
+  box-shadow:0 4px 16px rgba(26,55,36,.045)!important;
+}
+.city-region-picker-overlay .city-search-box input{
+  min-width:0!important;width:100%!important;height:50px!important;
+  border:0!important;outline:0!important;background:transparent!important;
+  color:#1b2a21!important;font:inherit!important;font-size:14px!important;
+}
+.city-region-picker-overlay .city-search-box input::placeholder{color:#9aa69e!important}
+.region-picker-list-slot{
+  flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+  overscroll-behavior:contain!important;padding:2px 0 24px!important;
+}
+.city-region-picker-overlay .city-results{
+  display:block!important;width:100%!important;height:100%!important;
+  max-height:none!important;overflow:auto!important;padding:0 0 20px!important;
+  background:transparent!important;
+}
+.city-region-picker-overlay .city-letter-group{
+  overflow:hidden!important;margin:0 0 12px!important;border:1px solid #e9efeb!important;
+  border-radius:15px!important;background:#fff!important;
+}
+.city-region-picker-overlay .city-letter-group h4{
+  padding:12px 15px!important;background:#f0f5f1!important;color:#42604c!important;
+  font-size:13px!important;font-weight:750!important;
+}
+.city-region-picker-overlay .city-result-row{
+  min-height:60px!important;padding:10px 15px!important;border-bottom:1px solid #f0f3f1!important;
+  background:#fff!important;text-align:right!important;
+}
+.city-region-picker-overlay .city-result-row span{font-size:16px!important;font-weight:650!important;color:#25372b!important}
+.city-region-picker-overlay .city-result-row small{font-size:11px!important;color:#89968e!important}
+.city-region-picker-overlay .city-result-row:active{background:#f0f7f2!important}
+.city-region-picker-overlay .city-empty-state,
+.city-region-picker-overlay .city-loading{
+  margin:12px 0!important;padding:24px 16px!important;border:1px dashed #dce7df!important;
+  border-radius:16px!important;background:#fff!important;color:#748178!important;
+  text-align:center!important;font-size:13px!important;line-height:1.8!important;
+}
+@media(max-width:480px){
+  .city-region-picker-overlay{padding-inline:14px!important}
+  .region-picker-topbar{min-height:58px!important}
+  .region-picker-heading b{font-size:17px!important}
+}
