@@ -1100,7 +1100,6 @@ function openPrayerLocationPicker(){
         <div><h3>الموقع الحالي</h3><button type="button" class="city-current-chip" id="currentLocationChip"><span>●</span><b id="currentLocationName"></b></button></div>
         <button type="button" class="city-reset-location" id="resetCityLocation">إعادة تحديد الموقع</button>
       </section>
-      <section class="city-popular-block"><h3>مدن مشهورة</h3><div class="city-popular-list" id="popularCityList"></div></section>
       <div class="city-list-heading"><span>المحافظات والمدن</span><small id="cityResultCount">اختر المحافظة أولاً</small></div>
       <section class="city-inline-regions" id="cityInlineRegions" aria-label="قائمة المحافظات والولايات"><div class="city-inline-regions-head"><div><b>المحافظات والولايات</b><small>اختر منطقة لعرض المدن التابعة لها</small></div><span class="city-regions-count"></span></div><div class="city-inline-regions-list"></div></section>
       <div class="city-results-layout">
@@ -1164,14 +1163,6 @@ function openPrayerLocationPicker(){
     input.focus();
   };
   document.getElementById('openCountryPicker').onclick=openCountryPicker;
-  const popular=['Istanbul','Ankara','Izmir','Bursa','Antalya','Adana','Mersin','Gaziantep','Konya','Sanliurfa'];
-  const drawPopular=()=>{
-    const list=document.getElementById('popularCityList');
-    const record=countryRecord();
-    const cities=record?.code==='TR'?popular:[];
-    list.innerHTML=cities.map(name=>'<button type="button" class="city-popular-chip" data-popular="'+name+'">'+name+'</button>').join('');
-    list.querySelectorAll('[data-popular]').forEach(btn=>btn.onclick=()=>{search.value=btn.dataset.popular;searchCities()});
-  };
   const loadCountries=async()=>{
     try{
       const response=await fetch('/data/country-regions.json');
@@ -1190,8 +1181,7 @@ function openPrayerLocationPicker(){
       const match=prayerWorldCountries.find(x=>x.arabic===saved.countryName||x.english===saved.countryName||x.code===saved.countryCode);
       country.value=match?.code||(prayerWorldCountries.some(x=>x.code==='TR')?'TR':'');
       document.getElementById('openCountryPicker').querySelector('span').textContent=prayerWorldCountries.find(x=>x.code===country.value)?.arabic||'البلد';
-      drawPopular();
-      hint.textContent='جارٍ تحميل المحافظات والمدن لهذا البلد…';
+hint.textContent='جارٍ تحميل المحافظات والمدن لهذا البلد…';
       loadAllCities();
     }catch(error){
       country.innerHTML='<option value="">تعذر تحميل البلدان</option>';
@@ -1494,7 +1484,7 @@ function openPrayerLocationPicker(){
   document.getElementById('clearCitySearch').onclick=()=>{search.value='';runLocationSearch();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
-    drawPopular();search.value='';lastResults=[];selectedRegion='';
+search.value='';lastResults=[];selectedRegion='';
     renderInlineRegions(countryRecord());
     resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق التابعة لها.</div>';
     count.textContent='';hint.textContent='يتم تحميل المحافظات والمدن للبلد المحدد.';
