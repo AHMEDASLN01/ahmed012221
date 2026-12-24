@@ -1953,13 +1953,17 @@ function startQiblaCompass(){
       if(lastHeading===null){
         lastHeading=raw;
         qiblaHeading=raw;
-      }else{
-        const delta=qiblaAngleDiff(raw,lastHeading);
-        if(Math.abs(delta)>100){lastHeading=raw;return}
-        lastHeading=(lastHeading+delta*.24+360)%360;
-        const smoothDelta=qiblaAngleDiff(lastHeading,qiblaHeading);
-        qiblaHeading=(qiblaHeading+smoothDelta*.32+360)%360;
+        updateQiblaCompass();
+        return;
       }
+      const delta=qiblaAngleDiff(raw,lastHeading);
+      // Ignore sensor noise: the compass only responds to a real phone rotation.
+      if(Math.abs(delta)<1.2)return;
+      if(Math.abs(delta)>100){lastHeading=raw;return}
+      lastHeading=raw;
+      const movement=qiblaAngleDiff(raw,qiblaHeading);
+      if(Math.abs(movement)<1.2)return;
+      qiblaHeading=(qiblaHeading+movement*.22+360)%360;
       updateQiblaCompass();
     };
     window.addEventListener('deviceorientationabsolute',qiblaOrientationHandler,true);
