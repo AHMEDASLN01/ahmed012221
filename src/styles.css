@@ -6113,3 +6113,46 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .prayer-calendar-year-page .year-cal-days{grid-auto-rows:21px}
  .prayer-calendar-year-page .year-cal-day,.prayer-calendar-year-page .year-cal-blank{height:21px}
 }
+
+
+/* Place all 12 Hijri month cards directly beside one another in a tight 3-column grid. */
+.prayer-calendar-year-page .year-calendar-grid{
+  direction:rtl!important;
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  column-gap:4px!important;
+  row-gap:7px!important;
+  justify-items:stretch!important;
+  align-items:start!important;
+}
+.prayer-calendar-year-page .year-cal-month,
+.prayer-calendar-year-page .year-cal-month:nth-child(3n+1),
+.prayer-calendar-year-page .year-cal-month:nth-child(3n+2),
+.prayer-calendar-year-page .year-cal-month:nth-child(3n){
+  grid-column:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:7px 4px 6px!important;
+  border-radius:10px!important;
+  box-sizing:border-box!important;
+}
+.prayer-calendar-year-page .year-cal-month h3{
+  font-size:clamp(12px,3.1vw,16px)!important;
+  white-space:nowrap!important;
+  margin-bottom:6px!important;
+  padding-bottom:6px!important;
+}
+.prayer-calendar-year-page .year-cal-days{
+  width:100%!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+}
+@media(max-width:520px){
+ .prayer-calendar-year-page .year-calendar-grid{
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   column-gap:3px!important;row-gap:6px!important;
+ }
+ .prayer-calendar-year-page .year-cal-month{padding:6px 2px 5px!important}
+ .prayer-calendar-year-page .year-cal-month h3{font-size:clamp(11px,3.15vw,14px)!important}
+}
