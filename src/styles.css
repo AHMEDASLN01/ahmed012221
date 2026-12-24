@@ -4752,3 +4752,14 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
   .region-picker-topbar{min-height:58px!important}
   .region-picker-heading b{font-size:17px!important}
 }
+
+
+/* Improved governorate list sizing and tap targets */
+.city-inline-regions-list{max-height:min(46vh,420px)!important;min-height:120px!important;gap:10px!important}
+.city-inline-region{min-height:58px!important;padding:10px 12px!important}
+.city-region-name{font-size:14px!important;line-height:1.5!important}
+@media(max-width:650px){
+ .city-inline-regions-list{max-height:min(44vh,390px)!important;gap:9px!important}
+ .city-inline-region{min-height:56px!important;padding:9px 10px!important}
+ .city-region-name{font-size:13px!important}
+}
