@@ -1454,8 +1454,14 @@ function openPrayerLocationPicker(){
       if(error.name!=='AbortError'){resultsBox.innerHTML='<div class="city-empty-state">تعذر البحث الآن. حاول مرة أخرى.</div>';hint.textContent='تحقق من اتصال الإنترنت ثم أعد المحاولة.'}
     }
   };
+  const runLocationSearch=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{searchCities()},0)};
   search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchCities,250)});
-  document.getElementById('clearCitySearch').onclick=()=>{search.value='';searchCities();search.focus()};
+  // Mobile keyboards may close with «تم» without firing another input event.
+  // Handle Enter, the native search event, and change so the results always open.
+  search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runLocationSearch();search.blur()}});
+  search.addEventListener('search',runLocationSearch);
+  search.addEventListener('change',runLocationSearch);
+  document.getElementById('clearCitySearch').onclick=()=>{search.value='';runLocationSearch();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
     drawPopular();search.value='';lastResults=[];selectedRegion='';
