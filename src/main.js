@@ -1808,7 +1808,7 @@ function renderPrayer(){
           <strong id="prayerMidnightTime">--:--</strong>
         </article>
       </section>
-      <section class="prayer-log-heading"><h2>سجل الصلاة</h2><button data-action="calendar" aria-label="سجل الصلاة">▣</button></section>
+      <section class="prayer-log-heading"><h2>سجل الصلاة</h2><span>✦</span></section>\n      ${renderPrayerLogCard()}
       <div class="prayer-screen-space"></div>
     </main>
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
