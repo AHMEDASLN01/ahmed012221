@@ -1241,7 +1241,7 @@ function openPrayerLocationPicker(){
     const target=normalizeCityName(region);
     const local=cached.filter(item=>{
       const value=normalizeCityName(getCityRegion(item));
-      return value===target||value.includes(target)||target.includes(value);
+      return Boolean(value)&&(value===target||value.includes(target)||target.includes(value));
     });
     if(local.length){renderCityResults(local,record);hint.textContent='اختر المنطقة أو المدينة لحفظ مواقيت الصلاة وفق إحداثياتها.';return}
     const safeRegion=region.replace(/["\\]/g,'');
@@ -1287,7 +1287,7 @@ function openPrayerLocationPicker(){
   const renderCityResults=(items,record)=>{
     lastResults=items;
     const query=normalizeCityName(search.value);
-    const scopedItems=selectedRegion?items.filter(item=>normalizeCityName(getCityRegion(item)).includes(normalizeCityName(selectedRegion))||normalizeCityName(selectedRegion).includes(normalizeCityName(getCityRegion(item)))):items;
+    const scopedItems=selectedRegion?items.filter(item=>{const region=normalizeCityName(getCityRegion(item));const selected=normalizeCityName(selectedRegion);return Boolean(region)&&(region===selected||region.includes(selected)||selected.includes(region))}):items;
     const filtered=scopedItems.filter(item=>{
       const region=getCityRegion(item);
       const matchesSearch=!query||normalizeCityName(item._cityName).includes(query)||normalizeCityName(region).includes(query);
@@ -1448,6 +1448,13 @@ async function loadPrayerTimings(lat,lon){
     const t=payload.data.timings;
     const values=[t.Fajr,t.Dhuhr,t.Asr,t.Maghrib,t.Isha].map(v=>String(v).slice(0,5));
     prayers.forEach((p,i)=>p.time=values[i]);
+    try{
+      const savedLocation=JSON.parse(localStorage.getItem('hilal-prayer-location')||'null')||{};
+      const timingKey=[savedLocation.countryCode||'',savedLocation.province||'',savedLocation.city||'',Number(lat).toFixed(4),Number(lon).toFixed(4)].join('|');
+      const timingCache=JSON.parse(localStorage.getItem('hilal-prayer-timings')||'{}');
+      timingCache[timingKey]={date,values,timezone:payload.data?.meta?.timezone||'',savedAt:Date.now()};
+      localStorage.setItem('hilal-prayer-timings',JSON.stringify(timingCache));
+    }catch(error){}
     document.querySelectorAll('.prayer-time-row[data-prayer-card]').forEach((row,i)=>{
       const p=prayers[i],time=row.querySelector('.prayer-card-time');
       if(!p||!time)return;
