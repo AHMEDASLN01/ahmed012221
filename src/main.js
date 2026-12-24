@@ -1631,6 +1631,7 @@ async function loadPrayerTimings(lat,lon){
     const midnight=document.getElementById('prayerMidnightTime');
     if(sunrise)sunrise.innerHTML=formatPrayerTimeMarkup(prayerSunriseTime);
     if(midnight)midnight.innerHTML=formatPrayerTimeMarkup(prayerMidnightTime);
+    updateExtraTimeCardStates();
     updateHomePrayerTimes();
     updatePrayerCardStates();
     prayers.forEach(p=>{if(localStorage.getItem('hilal-prayer-reminder-'+p.name)==='1')schedulePrayerReminder(p.name)});
@@ -1681,6 +1682,32 @@ function updatePrayerCardStates(){
     row.classList.toggle('upcoming',index>activeIndex);
     row.setAttribute('data-prayer-state',index===activeIndex?'active':index<activeIndex?'completed':'upcoming');
   });
+}
+function updateExtraTimeCardStates(){
+  const sunriseCard=document.querySelector('.sunrise-extra-card');
+  const midnightCard=document.querySelector('.midnight-extra-card');
+  if(!sunriseCard||!midnightCard)return;
+  const toMinutes=value=>{
+    const match=String(value||'').match(/^(\\d{1,2}):(\\d{2})/);
+    if(!match)return null;
+    const hour=Number(match[1]),minute=Number(match[2]);
+    return hour<24&&minute<60?hour*60+minute:null;
+  };
+  const sunrise=toMinutes(prayerSunriseTime);
+  const sunset=toMinutes(prayers.find(p=>p.name==='المغرب')?.time);
+  if(sunrise===null||sunset===null||sunrise===sunset)return;
+  const now=new Date(),current=now.getHours()*60+now.getMinutes();
+  const isDaytime=sunrise<sunset
+    ? current>=sunrise&&current<sunset
+    : current>=sunrise||current<sunset;
+  sunriseCard.classList.toggle('time-card-active',isDaytime);
+  sunriseCard.classList.toggle('time-card-inactive',!isDaytime);
+  midnightCard.classList.toggle('time-card-active',!isDaytime);
+  midnightCard.classList.toggle('time-card-inactive',isDaytime);
+  sunriseCard.setAttribute('data-time-state',isDaytime?'active':'inactive');
+  midnightCard.setAttribute('data-time-state',isDaytime?'inactive':'active');
+  sunriseCard.setAttribute('aria-label','الشروق، '+(isDaytime?'البطاقة مفعّلة':'البطاقة مطفأة'));
+  midnightCard.setAttribute('aria-label','منتصف الليل، '+(!isDaytime?'البطاقة مفعّلة':'البطاقة مطفأة'));
 }
 function renderPrayer(){
   app.innerHTML = `
@@ -1733,6 +1760,7 @@ function renderPrayer(){
     <div class="toast" aria-live="polite"></div>`;
   bind();
   updatePrayerCardStates();
+  updateExtraTimeCardStates();
   const sunrise=document.getElementById('prayerSunriseTime');
   const midnight=document.getElementById('prayerMidnightTime');
   if(sunrise)sunrise.innerHTML=formatPrayerTimeMarkup(prayerSunriseTime);
@@ -1839,6 +1867,7 @@ setInterval(updatePrayerClock,1000);
 
 // Refresh prayer-card lighting automatically as each prayer window ends.
 setInterval(updatePrayerCardStates,15000);
+setInterval(updateExtraTimeCardStates,15000);
 
 // Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
 let lastScrollY = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
