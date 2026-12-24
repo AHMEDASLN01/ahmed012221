@@ -5191,3 +5191,21 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
  .prayer-log-foot>span{font-size:9px!important}
  .prayer-log-foot button{font-size:10px!important}
 }
+
+
+/* Prayer log background: worshipper standing in a mosque */
+.prayer-log-card{
+  background-color:#182536!important;
+  background-image:
+    linear-gradient(90deg,rgba(8,16,28,.94) 0%,rgba(8,16,28,.78) 48%,rgba(8,16,28,.35) 100%),
+    linear-gradient(0deg,rgba(8,16,28,.78),rgba(8,16,28,.08) 72%),
+    url('https://images.pexels.com/photos/8206011/pexels-photo-8206011.jpeg?auto=compress&dpr=1&h=750&w=1260')!important;
+  background-size:cover!important;
+  background-position:center 43%!important;
+  border-color:rgba(235,208,170,.42)!important;
+}
+.prayer-log-card:before{background:rgba(231,190,135,.08)!important}
+.prayer-log-card-head,.prayer-log-meter,.prayer-log-prayers,.prayer-log-foot{position:relative;z-index:1}
+.prayer-log-check{background:rgba(9,18,31,.62)!important;border-color:rgba(255,255,255,.24)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.prayer-log-check.is-done{background:rgba(177,126,69,.58)!important;border-color:rgba(255,220,169,.72)!important}
+.prayer-log-foot{border-top-color:rgba(255,255,255,.2)!important}
