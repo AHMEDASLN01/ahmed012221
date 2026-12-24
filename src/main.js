@@ -1788,10 +1788,18 @@ function openPrayerLogHistory(){
     <div class="prayer-log-history-list">${rows}</div>
     <div class="prayer-log-dialog-tip"><span>✧</span> كل خطوة صغيرة تصنع فرقاً جميلاً</div>
   </div>`;
-  const close=()=>{overlay.classList.add('is-closing');setTimeout(()=>overlay.remove(),180)};
+  const previousBodyOverflow=document.body.style.overflow;
+  const close=()=>{
+    if(overlay.classList.contains('is-closing'))return;
+    overlay.classList.add('is-closing');
+    document.removeEventListener('keydown',onKey);
+    document.body.style.overflow=previousBodyOverflow;
+    setTimeout(()=>overlay.remove(),180);
+  };
   overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close-prayer-log]'))close()});
   const onKey=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}};
   document.addEventListener('keydown',onKey);
+  document.body.style.overflow='hidden';
   document.body.appendChild(overlay);
   requestAnimationFrame(()=>overlay.querySelector('.prayer-log-dialog')?.focus());
 }
