@@ -1384,7 +1384,28 @@ function openPrayerLocationPicker(){
   const searchCities=async()=>{
     const term=search.value.trim(),record=countryRecord();
     if(!record){hint.textContent='اختر البلد أولاً.';return}
-    if(!selectedRegion){hint.textContent='اختر المحافظة أولاً لعرض المناطق التابعة لها.';return}
+    if(!selectedRegion){
+      renderInlineRegions(record);
+      const q=normalizeCityName(term);
+      const regionList=inlineRegions?.querySelector('.city-inline-regions-list');
+      const regionButtons=[...(regionList?.querySelectorAll('[data-region]')||[])];
+      let visible=0;
+      regionButtons.forEach(btn=>{
+        const match=!q||normalizeCityName(btn.dataset.region).includes(q);
+        btn.hidden=!match;
+        if(match)visible++;
+      });
+      if(q){
+        count.textContent=visible.toLocaleString('ar')+' محافظة/منطقة';
+        hint.textContent=visible?'اختر المحافظة المطابقة لعرض المدن والمناطق التابعة لها.':'لا توجد محافظة مطابقة في هذا البلد.';
+        resultsBox.innerHTML='<div class="city-empty-state">'+(visible?'اضغط على المحافظة الظاهرة بالأعلى لعرض المناطق والمدن التابعة لها.':'جرّب كتابة الاسم بالعربية أو الإنجليزية.')+'</div>';
+      }else{
+        count.textContent='';
+        hint.textContent='اختر المحافظة من القائمة أعلاه، أو ابحث عن اسمها.';
+        resultsBox.innerHTML='<div class="city-empty-state">اختر المحافظة لعرض المناطق والمدن التابعة لها.</div>';
+      }
+      return;
+    }
     if(allCitiesByCountry[record.code]){
       const q=normalizeCityName(term);
       const filtered=allCitiesByCountry[record.code].filter(item=>!q||normalizeCityName(item._cityName).includes(q)||normalizeCityName(getCityRegion(item)).includes(q));
