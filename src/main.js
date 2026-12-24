@@ -1912,18 +1912,18 @@ function updateQiblaCompass(){
   if(needle&&relative!==null)needle.style.transform='translate(-50%,-50%) rotate('+relative+'deg)';
   if(bearingValue)bearingValue.textContent=bearing===null?'--°':Math.round(bearing)+'°';
   if(city)city.textContent=location?.city||'حدّد موقعك';
-  if(relative!==null&&Math.abs(relative)<=3){
+  if(relative!==null&&Math.abs(relative)<=4){
     if(!qiblaAligned){
       qiblaAligned=true;
       if(compass)compass.classList.add('qibla-aligned');
-      if(navigator.vibrate)navigator.vibrate([120,60,180]);
+      if(navigator.vibrate)navigator.vibrate([180,70,260]);
     }
-    if(status)status.textContent='أحسنت! أنت باتجاه القبلة تماماً';
+    if(status){status.textContent='أحسنت! أنت باتجاه القبلة تماماً';status.classList.add('qibla-status-locked')}
   }else{
     qiblaAligned=false;
     if(compass)compass.classList.remove('qibla-aligned');
-    if(status)status.textContent=bearing===null?'حدّد موقعك لحساب اتجاه القبلة':
-      (!qiblaHasAbsoluteHeading?'بانتظار قراءة دقيقة من مستشعر الهاتف':'حرّك الهاتف ببطء حتى يتوهّج المؤشر'));
+    if(status){status.classList.remove('qibla-status-locked');status.textContent=bearing===null?'حدّد موقعك لحساب اتجاه القبلة':
+      (!qiblaHasAbsoluteHeading?'بانتظار قراءة دقيقة من مستشعر الهاتف':'حرّك الهاتف ببطء حتى يتوهّج المؤشر')}
   }
 }
 function stopQiblaCompass(){
