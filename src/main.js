@@ -1223,9 +1223,14 @@ function openPrayerLocationPicker(){
     list.innerHTML=regions.length
       ?regions.map((name,index)=>'<button type="button" class="city-inline-region" data-region="'+escapeCityHtml(name)+'"><span class="city-region-index">'+String(index+1).padStart(2,'0')+'</span><span class="city-region-name">'+escapeCityHtml(name)+'</span><span class="city-region-arrow" aria-hidden="true">‹</span></button>').join('')
       :'<div class="city-inline-regions-empty">لا تتوفر قائمة محافظات لهذا البلد في ملف البيانات. يمكنك البحث عن المدينة مباشرة.</div>';
-    inlineRegions.querySelectorAll('[data-region]').forEach(btn=>btn.onclick=()=>{
-      selectedRegion=btn.dataset.region;
+    inlineRegions.querySelectorAll('[data-region]').forEach(btn=>btn.onclick=()=>openRegionPicker(btn.dataset.region,btn));
+  };
+  const openRegionPicker=(region,sourceButton)=>{
+      const record=countryRecord();
+      if(!record||!region)return;
+      selectedRegion=region;
       search.value='';
+      inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x.dataset.region===region));
       inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x===btn));
       const screen=modal.querySelector('.city-picker-screen');
       const originalParent=resultsBox.parentNode;
@@ -1255,6 +1260,7 @@ function openPrayerLocationPicker(){
         const visible=resultsBox.querySelectorAll('[data-result]').length;
         picker.querySelector('.city-region-picker-count').textContent=visible?visible.toLocaleString('ar')+' موقع':'';
       });
+
     });
   };
   const loadRegionLocalities=async(record,region)=>{
@@ -1389,16 +1395,15 @@ function openPrayerLocationPicker(){
       const q=normalizeCityName(term);
       const regionList=inlineRegions?.querySelector('.city-inline-regions-list');
       const regionButtons=[...(regionList?.querySelectorAll('[data-region]')||[])];
-      let visible=0;
-      regionButtons.forEach(btn=>{
-        const match=!q||normalizeCityName(btn.dataset.region).includes(q);
-        btn.hidden=!match;
-        if(match)visible++;
-      });
+      const matches=regionButtons.filter(btn=>!q||normalizeCityName(btn.dataset.region).includes(q));
+      regionButtons.forEach(btn=>{btn.hidden=Boolean(q)&&!matches.includes(btn)});
       if(q){
-        count.textContent=visible.toLocaleString('ar')+' محافظة/منطقة';
-        hint.textContent=visible?'اختر المحافظة المطابقة لعرض المدن والمناطق التابعة لها.':'لا توجد محافظة مطابقة في هذا البلد.';
-        resultsBox.innerHTML='<div class="city-empty-state">'+(visible?'اضغط على المحافظة الظاهرة بالأعلى لعرض المناطق والمدن التابعة لها.':'جرّب كتابة الاسم بالعربية أو الإنجليزية.')+'</div>';
+        count.textContent=matches.length.toLocaleString('ar')+' محافظة/منطقة';
+        hint.textContent=matches.length?'اضغط على نتيجة البحث لفتح قائمة المناطق التابعة للمحافظة.':'لا توجد محافظة مطابقة في هذا البلد.';
+        resultsBox.innerHTML=matches.length
+          ?'<div class="city-search-region-results">'+matches.map(btn=>'<button type="button" class="city-result-row city-search-region-row" data-search-region="'+escapeCityHtml(btn.dataset.region)+'"><span>'+escapeCityHtml(btn.dataset.region)+'</span><small>فتح المناطق والمدن التابعة ‹</small></button>').join('')+'</div>'
+          :'<div class="city-empty-state">جرّب كتابة الاسم بالعربية أو الإنجليزية.</div>';
+        resultsBox.querySelectorAll('[data-search-region]').forEach(btn=>btn.onclick=()=>openRegionPicker(btn.dataset.searchRegion));
       }else{
         count.textContent='';
         hint.textContent='اختر المحافظة من القائمة أعلاه، أو ابحث عن اسمها.';
