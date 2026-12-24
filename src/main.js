@@ -1688,7 +1688,7 @@ function updateExtraTimeCardStates(){
   const midnightCard=document.querySelector('.midnight-extra-card');
   if(!sunriseCard||!midnightCard)return;
   const toMinutes=value=>{
-    const match=String(value||'').match(/^(\\d{1,2}):(\\d{2})/);
+    const match=String(value||'').match(/^(\d{1,2}):(\d{2})/);
     if(!match)return null;
     const hour=Number(match[1]),minute=Number(match[2]);
     return hour<24&&minute<60?hour*60+minute:null;
