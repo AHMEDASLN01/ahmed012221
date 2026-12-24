@@ -1057,6 +1057,12 @@ function render() {
         <div class="hero-image"></div><div class="hero-shade"></div>
         <div class="hero-title"><h1>مواقيت<br>الصلاة</h1><p id="homePrayerLocation">${escapeQuranText(currentLocation?.city||'حدد موقعك')} <span>●</span></p></div>
         <div class="next-prayer"><div class="digital-clock"><span>الساعة الآن</span><strong id="liveClock">--:--</strong><small class="clock-next-label">الصلاة القادمة</small></div><div class="countdown-card"><span>الصلاة القادمة: <b id="nextPrayerName">العشاء</b></span><strong id="prayerCountdown">--:--:--</strong></div></div>
+        <div class="home-shortcuts" aria-label="اختصارات هلال الدين">
+          <button class="home-shortcut" data-home-shortcut="quran" aria-label="القرآن الكريم"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 15c10-4 18-1 23 5v31c-6-6-14-9-23-5zM55 15c-10-4-18-1-23 5v31c6-6 14-9 23-5z"/><path d="M32 20v31M13 21c6-1 11 1 15 4M51 21c-6-1-11 1-15 4M18 53l14 6 14-6"/></svg></span><strong>Al-Quran</strong><small>القرآن الكريم</small></button>
+          <button class="home-shortcut" data-home-shortcut="qibla" aria-label="القبلة"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="m8 21 24-12 24 12-24 13z"/><path d="M8 21v25l24 12V34M56 21v25L32 58"/><path d="m17 25 15 8 15-8M18 39v6M25 43v6M39 43v6M46 39v6"/></svg></span><strong>Qibla</strong><small>القبلة</small></button>
+          <button class="home-shortcut" data-home-shortcut="dua" aria-label="الأدعية"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 53V31c0-6-2-12-6-17-2-2-5-1-5 2v12l-4-7c-2-3-6-1-5 2l8 17c2 5 6 9 12 13zM33 53V31c0-6 2-12 6-17 2-2 5-1 5 2v12l4-7c2-3 6-1 5 2l-8 17c-2 5-6 9-12 13z"/><path d="M20 28v-8M44 28v-8"/></svg></span><strong>Dua</strong><small>الأدعية</small></button>
+          <button class="home-shortcut" data-home-shortcut="tasbih" aria-label="المسبحة"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 9c-13 0-23 10-23 23s10 23 23 23 23-10 23-23S44 9 31 9z" stroke-dasharray="1 0"/><g fill="none"><circle cx="31" cy="9" r="2.7"/><circle cx="43" cy="13" r="2.7"/><circle cx="51" cy="23" r="2.7"/><circle cx="54" cy="34" r="2.7"/><circle cx="48" cy="45" r="2.7"/><circle cx="37" cy="53" r="2.7"/><circle cx="25" cy="54" r="2.7"/><circle cx="14" cy="47" r="2.7"/><circle cx="8" cy="35" r="2.7"/><circle cx="10" cy="22" r="2.7"/><circle cx="20" cy="12" r="2.7"/></g><path d="m14 48-7 9 10-4"/></svg></span><strong>Tasbih</strong><small>المسبحة</small></button>
+        </div>
         <div class="prayer-list">${prayers.map((p,i)=>`<button class="prayer-item ${i===4?'current':''}" data-prayer="${p.name}"><span class="prayer-symbol">${p.icon}</span><strong>${p.name}</strong><b>${p.time}</b></button>`).join('')}</div>
       </section>
 
@@ -1973,6 +1979,12 @@ function bind(){
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){toast('جارٍ تجهيز اتجاه القبلة')}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   bindPrayerLogToggles();
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran()}else toast(`فتح قسم ${btn.dataset.explore}`)});
+  document.querySelectorAll('[data-home-shortcut]').forEach(btn=>btn.onclick=()=>{
+    const target=btn.dataset.homeShortcut;
+    if(target==='quran'){activeTab='quran';renderQuran();return}
+    if(target==='qibla'){toast('جارٍ تجهيز اتجاه القبلة');return}
+    toast(target==='dua'?'قسم الأدعية قيد التجهيز':'قسم المسبحة قيد التجهيز');
+  });
 }
 // Keep the complete app (including its bottom navigation) hidden until the intro finishes.
 document.documentElement.classList.add('intro-active');
