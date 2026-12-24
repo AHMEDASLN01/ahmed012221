@@ -17,6 +17,7 @@ const explore = [
   ['الختمة', 'quran-open.jpeg', '▮', 'khatma'],
 ];
 let activeTab = 'home';
+let qiblaReturnTab = 'prayer';
 const app = document.querySelector('#app');
 const navItems = [
   ['home', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 14 12-10 12 10v13a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 27z"/><path d="M11 29v-8a5 5 0 0 1 10 0v8"/><path class="nav-accent" d="M16 4v5M13 9h6"/></svg>', 'الرئيسية'],
@@ -2005,7 +2006,7 @@ function renderQiblaPage(){
       </section>
       <p class="qibla-footnote">ضع الهاتف بشكل أفقي وبعيداً عن المعادن والأجهزة المغناطيسية للحصول على قراءة أدق.</p>
     </main>`;
-  document.getElementById('qiblaBack')?.addEventListener('click',()=>{stopQiblaCompass();activeTab='prayer';renderPrayer()});
+  document.getElementById('qiblaBack')?.addEventListener('click',()=>{stopQiblaCompass();if(qiblaReturnTab==='home'){activeTab='home';render()}else{activeTab='prayer';renderPrayer()}});
   const locateQibla = (automatic=false) => {
     const status=document.getElementById('qiblaStatus');
     if(!navigator.geolocation){
@@ -2143,11 +2144,11 @@ function bind(){
   document.querySelectorAll('[data-lock]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-lock-'+btn.dataset.lock)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(!on)btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>'});
   document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='qibla'){renderQiblaPage()}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar()}else toast(btn.dataset.action==='track'?'سجل صلواتك اليومية':'الميزة قيد التجهيز')});
   bindPrayerLogToggles();
-  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran();return}if(btn.dataset.explore==='القبلة'){renderQiblaPage();return}toast(`فتح قسم ${btn.dataset.explore}`)});
+  document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.explore==='المصاحف'){activeTab='quran';renderQuran();return}if(btn.dataset.explore==='القبلة'){qiblaReturnTab='home';renderQiblaPage();return}toast(`فتح قسم ${btn.dataset.explore}`)});
   document.querySelectorAll('[data-home-shortcut]').forEach(btn=>btn.onclick=()=>{
     const target=btn.dataset.homeShortcut;
     if(target==='quran'){activeTab='quran';renderQuran();return}
-    if(target==='qibla'){renderQiblaPage();return}
+    if(target==='qibla'){qiblaReturnTab='home';renderQiblaPage();return}
     toast(target==='dua'?'قسم الأدعية قيد التجهيز':'قسم المسبحة قيد التجهيز');
   });
 }
