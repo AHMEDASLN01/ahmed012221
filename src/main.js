@@ -2006,16 +2006,24 @@ function renderQiblaPage(){
       <p class="qibla-footnote">ضع الهاتف بشكل أفقي وبعيداً عن المعادن والأجهزة المغناطيسية للحصول على قراءة أدق.</p>
     </main>`;
   document.getElementById('qiblaBack')?.addEventListener('click',()=>{stopQiblaCompass();activeTab='prayer';renderPrayer()});
-  document.getElementById('qiblaLocate')?.addEventListener('click',()=>{
-    if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}
-    toast('جارٍ تحديد موقعك…');
+  const locateQibla = (automatic=false) => {
+    if(!navigator.geolocation){if(!automatic)toast('المتصفح لا يدعم تحديد الموقع');return}
+    if(!automatic)toast('جارٍ تحديد موقعك…');
     navigator.geolocation.getCurrentPosition(async position=>{
       const {latitude,longitude}=position.coords;
       const previous=getSavedPrayerLocation()||{};
       await applyPrayerLocation({countryName:previous.countryName||'موقعي الحالي',province:previous.province||'',city:previous.city||'موقعي الحالي',lat:latitude,lon:longitude});
       updateQiblaCompass();
+    },error=>{
+      if(!automatic)toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS');
+      else if(error.code===1)toast('اسمح للموقع بالوصول إلى GPS لتحديد القبلة بدقة');
+    },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
+  };
+  document.getElementById('qiblaLocate')?.addEventListener('click',()=>locateQibla(false));
+  updateQiblaCompass();
     },error=>toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS'),{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
   });
+  locateQibla(true);
   updateQiblaCompass();
   startQiblaCompass();
 }
