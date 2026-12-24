@@ -4792,3 +4792,49 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
 }
 
 .city-picker-screen .city-inline-regions[hidden]{display:none!important}
+
+
+/* Keep the governorate list as the main panel; show city results only on demand */
+.city-picker-screen .city-results-layout[hidden]{
+  display:none!important;
+}
+.city-picker-screen .city-inline-regions{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:180px!important;
+  max-height:none!important;
+  overflow:hidden!important;
+  margin-bottom:8px!important;
+}
+.city-picker-screen .city-inline-regions-list{
+  display:grid!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  max-height:none!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(62px,auto)!important;
+  align-content:start!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  padding:3px!important;
+}
+.city-picker-screen .city-inline-region{
+  min-height:62px!important;
+  padding:10px 12px!important;
+}
+.city-picker-screen .city-region-name{
+  font-size:14px!important;
+  line-height:1.55!important;
+}
+.city-picker-screen .city-results-layout:not([hidden]){
+  flex:0 1 30%!important;
+  min-height:95px!important;
+}
+@media(max-width:650px){
+  .city-picker-screen .city-inline-regions{min-height:160px!important;padding:11px!important}
+  .city-picker-screen .city-inline-regions-list{grid-auto-rows:minmax(60px,auto)!important;gap:8px!important}
+  .city-picker-screen .city-inline-region{min-height:60px!important;padding:9px 10px!important}
+  .city-picker-screen .city-region-name{font-size:13px!important}
+  .city-picker-screen .city-results-layout:not([hidden]){flex-basis:28%!important;min-height:86px!important}
+}
