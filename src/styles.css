@@ -5672,3 +5672,10 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .home-shortcut strong{font-size:clamp(11px,3.3vw,14px)!important}
  .home-shortcut small{font-size:clamp(9px,2.7vw,12px)!important}
 }
+
+
+/* Four shortcut tiles directly above the five prayer cards on the prayer page */
+.prayer-shortcuts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);direction:ltr;align-items:start;margin:18px 0 22px;padding:0 10px;}
+.prayer-shortcuts .home-shortcut{gap:4px;}
+.prayer-shortcuts .home-shortcut-icon{width:clamp(54px,7vw,82px);height:clamp(54px,7vw,82px);border-radius:22px;}
+@media(max-width:650px){.prayer-shortcuts{gap:4px;margin:14px 0 18px;padding:0 2px;}.prayer-shortcuts .home-shortcut{gap:3px;}.prayer-shortcuts .home-shortcut-icon{width:clamp(48px,14vw,65px);height:clamp(48px,14vw,65px);border-radius:17px;}.prayer-shortcuts .home-shortcut strong{font-size:clamp(11px,3.3vw,14px);}.prayer-shortcuts .home-shortcut small{font-size:clamp(9px,2.7vw,12px);}}
