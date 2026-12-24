@@ -1403,7 +1403,7 @@ function openPrayerLocationPicker(){
     count.textContent='';
     hint.textContent='اختر المحافظة من القائمة أعلاه لعرض المناطق والمدن التابعة لها.';
   };
-  const searchCities=async()=>{
+  const searchCities=async({submit=false}={})=>{
     const term=search.value.trim(),record=countryRecord();
     if(!record){hint.textContent='اختر البلد أولاً.';return}
     if(!selectedRegion){
@@ -1412,7 +1412,12 @@ function openPrayerLocationPicker(){
       const regionList=inlineRegions?.querySelector('.city-inline-regions-list');
       const regionButtons=[...(regionList?.querySelectorAll('[data-region]')||[])];
       const matches=regionButtons.filter(btn=>!q||normalizeCityName(btn.dataset.region).includes(q));
+      const exactMatches=q?regionButtons.filter(btn=>normalizeCityName(btn.dataset.region)===q):[];
       regionButtons.forEach(btn=>{btn.hidden=Boolean(q)&&!matches.includes(btn)});
+      if(submit&&q){
+        const chosen=exactMatches.length===1?exactMatches[0]:(matches.length===1?matches[0]:null);
+        if(chosen){openRegionPicker(chosen.dataset.region,chosen);return}
+      }
       if(q){
         count.textContent=matches.length.toLocaleString('ar')+' محافظة/منطقة';
         hint.textContent=matches.length?'اضغط على نتيجة البحث لفتح قائمة المناطق التابعة للمحافظة.':'لا توجد محافظة مطابقة في هذا البلد.';
@@ -1479,13 +1484,13 @@ function openPrayerLocationPicker(){
       if(error.name!=='AbortError'){resultsBox.innerHTML='<div class="city-empty-state">تعذر البحث الآن. حاول مرة أخرى.</div>';hint.textContent='تحقق من اتصال الإنترنت ثم أعد المحاولة.'}
     }
   };
-  const runLocationSearch=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{searchCities()},0)};
-  search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchCities,250)});
-  // Mobile keyboards may close with «تم» without firing another input event.
-  // Handle Enter, the native search event, and change so the results always open.
-  search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runLocationSearch();search.blur()}});
-  search.addEventListener('search',runLocationSearch);
-  search.addEventListener('change',runLocationSearch);
+  const runLocationSearch=(submit=false)=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{searchCities({submit})},0)};
+  search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>searchCities(),250)});
+  // Submit from the mobile keyboard's Done/Search key: resolve a unique governorate
+  // and open its dedicated locality screen immediately.
+  search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runLocationSearch(true);search.blur()}});
+  search.addEventListener('search',()=>runLocationSearch(true));
+  search.addEventListener('change',()=>runLocationSearch(true));
   document.getElementById('clearCitySearch').onclick=()=>{search.value='';runLocationSearch();search.focus()};
   country.onchange=()=>{
     if(activeController)activeController.abort();
