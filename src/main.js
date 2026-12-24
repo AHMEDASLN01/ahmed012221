@@ -1714,7 +1714,18 @@ function renderPrayer(){
           </div>
         </article>`).join('')}
       </section>
-      <section class="prayer-extra-times"><div><b>الشروق</b><strong id="prayerSunriseTime">--:--</strong></div><div><b>منتصف الليل</b><strong id="prayerMidnightTime">--:--</strong></div></section>
+      <section class="prayer-extra-times" aria-label="الأوقات الإضافية">
+        <article class="prayer-extra-card sunrise-extra-card">
+          <span class="prayer-extra-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 3v3M4.9 7.9 7 10M19.1 7.9 17 10M2 12h3M19 12h3"/></svg></span>
+          <span class="prayer-extra-copy"><b>الشروق</b><small>إشراقة يوم جديد</small></span>
+          <strong id="prayerSunriseTime">--:--</strong>
+        </article>
+        <article class="prayer-extra-card midnight-extra-card">
+          <span class="prayer-extra-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/><path d="m16.5 4 .7 1.8L19 6.5l-1.8.7-.7 1.8L15.8 7.2 14 6.5l1.8-.7z"/></svg></span>
+          <span class="prayer-extra-copy"><b>منتصف الليل</b><small>منتصف ساعات الليل</small></span>
+          <strong id="prayerMidnightTime">--:--</strong>
+        </article>
+      </section>
       <section class="prayer-log-heading"><h2>سجل الصلاة</h2><button data-action="calendar" aria-label="سجل الصلاة">▣</button></section>
       <div class="prayer-screen-space"></div>
     </main>
