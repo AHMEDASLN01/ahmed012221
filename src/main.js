@@ -1822,7 +1822,7 @@ function openPrayerCalendar(){
   };
   const current=hijriParts(today),year=current.year;
   const monthNames=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-  const digits=value=>String(value).replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const digits=value=>String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
   const firstOfHijriMonth=(targetYear,targetMonth)=>{
     const probe=new Date(today);probe.setDate(probe.getDate()-Math.max(0,(current.month-1)*29+current.day-1));
     probe.setDate(probe.getDate()+(targetYear-year)*354+(targetMonth-1)*29);
@@ -1849,7 +1849,7 @@ function openPrayerCalendar(){
     }
     return {month,name:monthNames[index],start,days};
   });
-  const dayOfWeekOffset=date=>(date.getDay()+1)%7;
+  const dayOfWeekOffset=date=>date.getDay();
   const monthHtml=months.map(item=>{
     const offset=dayOfWeekOffset(item.start);
     const cells=Array.from({length:offset},()=>'<span class="year-cal-blank" aria-hidden="true"></span>').concat(
