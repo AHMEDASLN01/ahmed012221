@@ -5616,3 +5616,10 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-calendar-today{position:relative;padding-left:64px}
 .prayer-calendar-today-btn{position:absolute;left:12px;top:50%;transform:translateY(-50%);padding:7px 11px;border:1px solid rgba(237,201,149,.3);border-radius:10px;background:rgba(237,201,149,.12);color:#f3d3a4;font-size:10px;font-weight:800;cursor:pointer}
 @media(max-width:390px){.prayer-calendar-dialog{padding:14px 11px}.prayer-month-calendar{padding:10px 7px}.prayer-calendar-weekdays,.prayer-calendar-grid{gap:3px}.prayer-calendar-weekdays span{font-size:8px}.prayer-calendar-day{min-height:44px;border-radius:8px}.prayer-calendar-day .prayer-day-hijri{font-size:13px}.prayer-calendar-today{padding:12px 56px 12px 9px;gap:9px}.prayer-calendar-today-btn{left:8px}}
+
+/* Calendar: make the phone's Gregorian day the primary visible number. */
+.prayer-calendar-day .prayer-day-gregorian{font-size:15px;font-weight:900;line-height:1.1;color:#fff}
+.prayer-calendar-day .prayer-day-hijri{font-size:8px;font-weight:700;line-height:1;color:rgba(255,255,255,.58)}
+.prayer-calendar-day.has-event .prayer-day-gregorian{color:#f5d29d}
+.prayer-calendar-day.is-white-day:not(.has-event) .prayer-day-gregorian{color:#c9e7f0}
+@media(max-width:390px){.prayer-calendar-day .prayer-day-gregorian{font-size:14px}.prayer-calendar-day .prayer-day-hijri{font-size:7px}}
