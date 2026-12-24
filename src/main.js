@@ -2020,9 +2020,6 @@ function renderQiblaPage(){
     },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
   };
   document.getElementById('qiblaLocate')?.addEventListener('click',()=>locateQibla(false));
-  updateQiblaCompass();
-    },error=>toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS'),{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
-  });
   locateQibla(true);
   updateQiblaCompass();
   startQiblaCompass();
