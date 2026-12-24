@@ -5111,3 +5111,43 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
   color:rgba(245,247,250,.78)!important;
   text-shadow:0 1px 3px rgba(0,0,0,.24)!important;
 }
+
+
+/* Daily prayer log — elegant glass journal */
+.prayer-screen .prayer-log-heading{display:flex;align-items:center;justify-content:space-between;margin:30px 2px 14px}
+.prayer-screen .prayer-log-heading h2{font-size:27px;font-weight:800;margin:0;color:#fff}
+.prayer-screen .prayer-log-heading>span{color:#f0c58b;font-size:23px}
+.prayer-log-card{position:relative;overflow:hidden;padding:22px;border-radius:27px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055));border:1px solid rgba(239,224,202,.28);box-shadow:0 15px 34px rgba(9,12,26,.2),inset 0 1px rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.prayer-log-card:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;top:-120px;left:-45px;background:rgba(231,190,135,.13);filter:blur(5px);pointer-events:none}
+.prayer-log-card-head{display:flex;align-items:center;justify-content:space-between;gap:15px;position:relative}
+.prayer-log-kicker{font-size:12px;font-weight:800;letter-spacing:.5px;color:#f0c58b}
+.prayer-log-card-head h3{font-size:25px;margin:4px 0 3px;color:#fff}
+.prayer-log-card-head p{font-size:14px;margin:0;color:rgba(255,255,255,.68)}
+.prayer-log-progress{width:72px;height:72px;flex:0 0 72px;border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(239,197,139,.14);border:1px solid rgba(239,197,139,.36);color:#ffe2b6}
+.prayer-log-progress strong{font-size:25px;line-height:1.05}.prayer-log-progress strong small{font-size:14px;color:rgba(255,255,255,.7)}.prayer-log-progress>span{font-size:10px;color:rgba(255,255,255,.72);margin-top:3px}
+.prayer-log-meter{height:7px;margin:18px 0 16px;border-radius:20px;background:rgba(255,255,255,.13);overflow:hidden}
+.prayer-log-meter>span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#d99c60,#ffe0aa);transition:width .3s ease}
+.prayer-log-prayers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.prayer-log-check{min-width:0;min-height:91px;padding:10px 3px 8px;border-radius:17px;background:rgba(7,17,30,.25);border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:.2s}
+.prayer-log-check-icon{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.10);color:#ffe0b2;font-size:18px;font-weight:900}
+.prayer-log-check b{font-size:13px;color:#fff;white-space:nowrap}
+.prayer-log-check small{font-size:10px;color:rgba(255,255,255,.58);white-space:nowrap}
+.prayer-log-check.is-done{background:rgba(222,174,111,.2);border-color:rgba(255,220,169,.62);box-shadow:inset 0 1px rgba(255,255,255,.12)}
+.prayer-log-check.is-done .prayer-log-check-icon{background:linear-gradient(145deg,#f5d49e,#c58a50);color:#2b2430}
+.prayer-log-check.is-done small{color:#ffe1b8}
+.prayer-log-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px;padding-top:13px;border-top:1px solid rgba(255,255,255,.12)}
+.prayer-log-foot>span{font-size:12px;color:rgba(255,255,255,.65)}
+.prayer-log-foot button{background:transparent;color:#ffdfb0;font-size:13px;font-weight:800;padding:5px 0}
+.prayer-log-foot button span{font-size:18px;margin-right:5px}
+.prayer-log-modal{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,9,18,.76);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.prayer-log-dialog{width:min(100%,430px);max-height:min(82vh,680px);overflow:auto;padding:22px;border-radius:26px;background:linear-gradient(150deg,#253448,#111d2b);border:1px solid rgba(239,211,173,.34);box-shadow:0 25px 80px rgba(0,0,0,.45);color:#fff}
+.prayer-log-dialog-head{display:flex;align-items:center;justify-content:space-between}
+.prayer-log-dialog-head span{font-size:12px;color:#edc58f}.prayer-log-dialog-head h3{font-size:25px;margin:3px 0 0}
+.prayer-log-dialog-head button{width:38px;height:38px;border-radius:13px;background:rgba(255,255,255,.1);font-size:27px;color:#fff}
+.prayer-log-dialog-note{font-size:13px;color:rgba(255,255,255,.65);margin:12px 0 17px}
+.prayer-log-history-row{display:grid;grid-template-columns:1fr 52px;gap:5px 10px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.prayer-log-history-row>div{display:flex;flex-direction:column;gap:3px}.prayer-log-history-row>div b{font-size:14px}.prayer-log-history-row>div small{font-size:11px;color:rgba(255,255,255,.58)}
+.prayer-log-history-row>strong{text-align:left;color:#ffdbac;font-size:17px}.prayer-log-history-row>strong small{font-size:11px;color:rgba(255,255,255,.58)}
+.prayer-log-history-track{grid-column:1 / -1;height:5px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden}.prayer-log-history-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#c78c56,#ffe0ae)}
+.prayer-log-dialog-tip{font-size:11px;text-align:center;color:rgba(255,255,255,.55);padding-top:16px}
+@media(max-width:420px){.prayer-log-card{padding:17px 13px}.prayer-log-prayers{gap:5px}.prayer-log-check{min-height:83px;border-radius:14px}.prayer-log-check b{font-size:11px}.prayer-log-check small{font-size:9px}.prayer-log-check-icon{width:27px;height:27px}}
