@@ -1814,7 +1814,8 @@ function formatPrayerHijriDate(date,options={day:'numeric',month:'long',year:'nu
 
 function openPrayerCalendar(){
   document.querySelector('.prayer-calendar-modal')?.remove();
-  const today=new Date();today.setHours(12,0,0,0);
+  let today=new Date();today.setHours(12,0,0,0);
+  const refreshDeviceToday=()=>{today=new Date();today.setHours(12,0,0,0)};
   const events={'1-1':'بداية العام الهجري','1-10':'يوم عاشوراء','3-12':'المولد النبوي الشريف','7-27':'ذكرى الإسراء والمعراج','8-15':'ليلة النصف من شعبان','9-1':'بداية شهر رمضان','9-17':'ذكرى غزوة بدر','9-27':'ليلة السابع والعشرين من رمضان','10-1':'عيد الفطر المبارك','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك'};
   const dateKey=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
   const sameMonth=(a,b)=>a.month===b.month&&a.year===b.year;
@@ -1835,6 +1836,7 @@ function openPrayerCalendar(){
     monthStart=findMonthStart(probe);selectedDate=new Date(monthStart);
   };
   const renderContent=()=>{
+    refreshDeviceToday();
     const current=getPrayerHijriParts(monthStart);
     const gridStart=new Date(monthStart);gridStart.setDate(monthStart.getDate()-(monthStart.getDay()+1)%7);
     const days=Array.from({length:42},(_,index)=>{
@@ -1873,7 +1875,7 @@ function openPrayerCalendar(){
     const action=e.target.closest('[data-cal-action]')?.dataset.calAction;
     if(action==='close'||e.target===modal){close();return}
     if(action==='prev'||action==='next'){shiftMonth(action==='next'?1:-1);modal.innerHTML=renderContent();return}
-    if(action==='today'){monthStart=findMonthStart(today);selectedDate=new Date(today);modal.innerHTML=renderContent();return}
+    if(action==='today'){refreshDeviceToday();monthStart=findMonthStart(today);selectedDate=new Date(today);modal.innerHTML=renderContent();return}
     const dateButton=e.target.closest('[data-cal-date]');
     if(dateButton){const parts=dateButton.dataset.calDate.split('-').map(Number);selectedDate=new Date(parts[0],parts[1]-1,parts[2],12);modal.innerHTML=renderContent()}
   });
