@@ -4790,3 +4790,5 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
   .city-picker-screen .city-inline-regions-list{grid-auto-rows:minmax(56px,auto)!important}
   .city-picker-screen .city-results-layout{flex-basis:20%!important;min-height:62px!important}
 }
+
+.city-picker-screen .city-inline-regions[hidden]{display:none!important}
