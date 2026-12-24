@@ -4838,3 +4838,93 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
   .city-picker-screen .city-region-name{font-size:13px!important}
   .city-picker-screen .city-results-layout:not([hidden]){flex-basis:28%!important;min-height:86px!important}
 }
+
+
+/* Black + green app theme for country, governorate and locality pickers */
+.prayer-location-modal.city-picker-modal{
+  background:#07110c!important;
+  color:#effaf2!important;
+}
+.city-picker-screen{
+  background:radial-gradient(ellipse at 50% -15%,#173d29 0%,#0b1d13 43%,#050b08 100%)!important;
+  color:#effaf2!important;
+}
+.city-picker-header h2,
+.city-country-control,
+.city-picker-close{color:#f2fff5!important}
+.city-search-box{
+  background:#10271a!important;
+  border:1px solid #24583a!important;
+  box-shadow:inset 0 1px 0 #ffffff0b,0 8px 22px #0005!important;
+  color:#70bd89!important;
+}
+.city-search-box input{color:#f0fff4!important}
+.city-search-box input::placeholder{color:#91a99a!important}
+.city-search-box button{color:#82c99a!important}
+.city-current-block h3,.city-popular-block h3,
+.city-list-heading>span{color:#e8f7ed!important}
+.city-current-chip{background:#11291c!important;color:#e7f8ec!important}
+.city-inline-regions{
+  border:1px solid #24583a!important;
+  background:linear-gradient(145deg,#102b1b 0%,#09170f 100%)!important;
+  box-shadow:0 12px 30px #0006,inset 0 1px 0 #ffffff0a!important;
+}
+.city-inline-regions-head b{color:#edfff2!important}
+.city-inline-regions-head small{color:#9bb6a3!important}
+.city-regions-count{background:#17452b!important;color:#9ce7b3!important}
+.city-inline-regions-list{scrollbar-color:#34764b #0b1a11!important}
+.city-inline-region{
+  border:1px solid #285b3b!important;
+  background:linear-gradient(145deg,#173c27,#10291b)!important;
+  color:#e5f7e9!important;
+  box-shadow:0 4px 12px #0004,inset 0 1px 0 #ffffff0b!important;
+}
+.city-inline-region:active,.city-inline-region:focus-visible,
+.city-inline-region.is-selected{
+  border-color:#55bd78!important;
+  background:linear-gradient(145deg,#22683b,#16482b)!important;
+  color:#fff!important;
+}
+.city-region-index{background:#205536!important;color:#a8edbb!important}
+.city-region-arrow{color:#83d49a!important}
+.city-inline-regions-empty,.city-picker-footnote{color:#9ab2a1!important}
+.city-results-layout:not([hidden]){background:#09170f!important}
+.city-results,.city-results-layout{scrollbar-color:#34764b #0b1a11!important}
+.city-list-heading{border-color:#244632!important}
+.city-result-row{
+  background:#0c1d13!important;
+  color:#e9f8ed!important;
+  border-bottom-color:#1c3c29!important;
+}
+.city-result-row small{color:#9bb3a2!important}
+.city-result-row.selected{color:#83e0a0!important}
+.city-letter-group h4{background:#153321!important;color:#e8f8ed!important}
+.city-empty-state,.city-loading{color:#a3b9aa!important}
+.city-picker-screen .city-results-layout[hidden]{display:none!important}
+.city-picker-screen .city-results-layout:not([hidden]){
+  border:1px solid #214b31!important;border-radius:16px!important;
+}
+.city-region-picker-overlay{
+  background:radial-gradient(ellipse at 50% -15%,#173d29 0%,#0b1d13 43%,#050b08 100%)!important;
+  color:#effaf2!important;
+}
+.region-picker-topbar{border-bottom-color:#244632!important}
+.region-picker-topbar .city-region-picker-back{
+  border-color:#2b6040!important;background:#153321!important;color:#edfff2!important;
+  box-shadow:0 3px 12px #0005!important;
+}
+.region-picker-heading b{color:#effaf2!important}
+.region-picker-heading small{color:#a0b8a7!important}
+.region-picker-count{background:#17452b!important;color:#a2e9b6!important}
+.city-region-picker-overlay .city-search-box{
+  background:#10271a!important;border-color:#24583a!important;
+}
+.city-region-picker-overlay .city-results,
+.city-region-picker-overlay #cityResults,
+.city-region-picker-overlay .city-result-row{
+  background:#0c1d13!important;color:#e9f8ed!important;
+}
+.city-region-picker-overlay .city-result-row{border-bottom-color:#1c3c29!important}
+.city-region-picker-overlay .city-result-row small{color:#9bb3a2!important}
+.city-region-picker-overlay .city-empty-state,
+.city-region-picker-overlay .city-loading{color:#a3b9aa!important}
