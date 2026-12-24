@@ -5944,3 +5944,7 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 }
 .qibla-tick{z-index:1}
 .qibla-cardinal{z-index:2}
+
+/* GPS shortcut anchored to the upper-left corner of the Qibla header */
+.qibla-header{position:relative}
+.qibla-header .qibla-location{position:absolute;left:0;top:0;z-index:5}
