@@ -2148,7 +2148,7 @@ function bind(){
   document.querySelectorAll('[data-home-shortcut]').forEach(btn=>btn.onclick=()=>{
     const target=btn.dataset.homeShortcut;
     if(target==='quran'){activeTab='quran';renderQuran();return}
-    if(target==='qibla'){qiblaReturnTab='home';renderQiblaPage();return}
+    if(target==='qibla'){qiblaReturnTab=btn.closest('.prayer-screen')?'prayer':'home';renderQiblaPage();return}
     toast(target==='dua'?'قسم الأدعية قيد التجهيز':'قسم المسبحة قيد التجهيز');
   });
 }
