@@ -2007,17 +2007,38 @@ function renderQiblaPage(){
     </main>`;
   document.getElementById('qiblaBack')?.addEventListener('click',()=>{stopQiblaCompass();activeTab='prayer';renderPrayer()});
   const locateQibla = (automatic=false) => {
-    if(!navigator.geolocation){if(!automatic)toast('المتصفح لا يدعم تحديد الموقع');return}
+    const status=document.getElementById('qiblaStatus');
+    if(!navigator.geolocation){
+      const message='تحديد الموقع غير مدعوم في هذا المتصفح';
+      if(status)status.textContent=message;
+      toast(message);
+      return;
+    }
+    if(status)status.textContent='جارٍ تحديد موقعك عبر GPS…';
     if(!automatic)toast('جارٍ تحديد موقعك…');
     navigator.geolocation.getCurrentPosition(async position=>{
-      const {latitude,longitude}=position.coords;
-      const previous=getSavedPrayerLocation()||{};
-      await applyPrayerLocation({countryName:previous.countryName||'موقعي الحالي',province:previous.province||'',city:previous.city||'موقعي الحالي',lat:latitude,lon:longitude});
-      updateQiblaCompass();
+      try{
+        const {latitude,longitude}=position.coords;
+        const previous=getSavedPrayerLocation()||{};
+        await applyPrayerLocation({countryName:previous.countryName||'موقعي الحالي',province:previous.province||'',city:previous.city||'موقعي الحالي',lat:latitude,lon:longitude});
+        updateQiblaCompass();
+        const currentStatus=document.getElementById('qiblaStatus');
+        if(currentStatus)currentStatus.textContent='تم تحديد موقعك — حرّك الهاتف لمعايرة البوصلة';
+      }catch(err){
+        const currentStatus=document.getElementById('qiblaStatus');
+        if(currentStatus)currentStatus.textContent='تم تحديد الإحداثيات، لكن تعذر تحديث بيانات الصلاة';
+        toast('تم تحديد الموقع لكن تعذر تحديث البيانات');
+      }
     },error=>{
-      if(!automatic)toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS');
-      else if(error.code===1)toast('اسمح للموقع بالوصول إلى GPS لتحديد القبلة بدقة');
-    },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
+      const message=error.code===1
+        ?'إذن الموقع مرفوض. فعّل Location للموقع من إعدادات Safari والآيفون'
+        :error.code===2
+          ?'تعذر الوصول إلى GPS. شغّل خدمات الموقع وحاول قرب نافذة'
+          :'انتهت مهلة GPS. اضغط أيقونة الموقع لإعادة المحاولة';
+      const currentStatus=document.getElementById('qiblaStatus');
+      if(currentStatus)currentStatus.textContent=message;
+      toast(message);
+    },{enableHighAccuracy:true,timeout:25000,maximumAge:0});
   };
   document.getElementById('qiblaLocate')?.addEventListener('click',()=>locateQibla(false));
   locateQibla(true);
