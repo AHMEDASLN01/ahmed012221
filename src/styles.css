@@ -5679,3 +5679,18 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-shortcuts .home-shortcut{gap:4px;}
 .prayer-shortcuts .home-shortcut-icon{width:clamp(54px,7vw,82px);height:clamp(54px,7vw,82px);border-radius:22px;}
 @media(max-width:650px){.prayer-shortcuts{gap:4px;margin:14px 0 18px;padding:0 2px;}.prayer-shortcuts .home-shortcut{gap:3px;}.prayer-shortcuts .home-shortcut-icon{width:clamp(48px,14vw,65px);height:clamp(48px,14vw,65px);border-radius:17px;}.prayer-shortcuts .home-shortcut strong{font-size:clamp(11px,3.3vw,14px);}.prayer-shortcuts .home-shortcut small{font-size:clamp(9px,2.7vw,12px);}}
+
+/* Refined premium shortcut artwork: emerald linework with warm gold inlays */
+.prayer-shortcuts .home-shortcut-icon{
+  background:linear-gradient(145deg,#fff0bd 0%,#e8cf8d 48%,#c9a85e 100%);
+  border:1px solid rgba(255,248,218,.9);
+  box-shadow:0 8px 18px rgba(0,0,0,.23),inset 0 2px 5px rgba(255,255,255,.78),inset 0 -2px 4px rgba(126,91,30,.13);
+}
+.prayer-shortcuts .home-shortcut-icon svg{
+  width:78%;height:78%;overflow:visible;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.22));
+}
+.prayer-shortcuts .home-shortcut strong{color:#f8f0dc;text-shadow:0 1px 4px rgba(0,0,0,.5);font-weight:850;letter-spacing:.1px}
+.prayer-shortcuts .home-shortcut small{color:#e8dcc0;text-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:700}
+.prayer-shortcuts .home-shortcut:focus-visible .home-shortcut-icon{outline:2px solid #f5df9d;outline-offset:4px}
+.prayer-shortcuts .home-shortcut:active .home-shortcut-icon{transform:translateY(1px) scale(.97)}
