@@ -1735,7 +1735,7 @@ function renderPrayerLogCard(){
   return `<section class="prayer-log-card" aria-label="سجل الصلاة اليوم">
     <div class="prayer-log-card-head">
       <div><span class="prayer-log-kicker">متابعة يومية</span><h3>صلوات اليوم</h3><p>${dateLabel}</p></div>
-      <div class="prayer-log-progress"><strong>${done}<small>/5</small></strong><span>صلوات</span></div>
+      <div class="prayer-log-progress" style="--log-progress:${percent}%"><strong>${done}<small>/5</small></strong><span>صلوات مكتملة</span></div>
     </div>
     <div class="prayer-log-meter"><span style="width:${percent}%"></span></div>
     <div class="prayer-log-prayers">${names.map((name,i)=>`<button type="button" class="prayer-log-check ${log[name]?'is-done':''}" data-prayer-log-toggle="${name}" aria-pressed="${!!log[name]}">
