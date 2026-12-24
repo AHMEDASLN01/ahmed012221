@@ -1980,7 +1980,6 @@ function renderQiblaPage(){
     },error=>toast(error.code===1?'اسمح بالوصول إلى موقعك':'تعذر تحديد موقعك، تحقق من GPS'),{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
   });
   updateQiblaCompass();
-  enableQiblaCompass();
 }
 
 function renderPrayer(){
