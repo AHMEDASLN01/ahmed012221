@@ -5990,3 +5990,12 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .year-calendar-nav button{height:66px}
  .year-calendar-nav svg{width:29px;height:29px}
 }
+
+
+/* Keep Hijri months in the exact right-to-left annual order. */
+.prayer-calendar-year-page .year-calendar-grid{direction:ltr;grid-auto-flow:row}
+.prayer-calendar-year-page .year-cal-month{direction:rtl;text-align:right}
+.prayer-calendar-year-page .year-cal-month:nth-child(3n+1){grid-column:3}
+.prayer-calendar-year-page .year-cal-month:nth-child(3n+2){grid-column:2}
+.prayer-calendar-year-page .year-cal-month:nth-child(3n){grid-column:1}
+.prayer-calendar-year-page .year-cal-days{direction:rtl}
