@@ -1231,15 +1231,14 @@ function openPrayerLocationPicker(){
     selectedRegion=region;
     search.value='';
     inlineRegions.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('is-selected',x.dataset.region===region));
-    const screen=modal.querySelector('.city-picker-screen');
     const originalParent=resultsBox.parentNode;
     const originalNext=resultsBox.nextSibling;
     const picker=document.createElement('section');
     picker.className='city-region-picker-overlay';
     picker.dir='rtl';
-    picker.style.cssText='position:absolute;inset:0;z-index:30;background:var(--surface,#fff);display:flex;flex-direction:column;padding:18px;overflow:hidden;border-radius:inherit;';
+    picker.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--surface,#fff);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);overflow:hidden;box-sizing:border-box;color:var(--text,#171a1d);';
     picker.innerHTML='<header style="display:flex;align-items:center;gap:12px;padding:4px 0 16px;border-bottom:1px solid rgba(128,128,128,.2);"><button type="button" class="city-region-picker-back" aria-label="رجوع" style="font-size:26px;border:0;background:transparent;cursor:pointer;">‹</button><div style="flex:1;min-width:0;"><b style="display:block;font-size:18px;">اختر المنطقة</b><small style="opacity:.7;">'+escapeCityHtml(region)+'</small></div><span class="city-region-picker-count" style="font-size:12px;opacity:.7;">جارٍ التحميل…</span></header><div class="city-region-picker-results" style="flex:1;overflow:auto;padding-top:12px;"></div>';
-    screen.appendChild(picker);
+    modal.appendChild(picker);
     picker.querySelector('.city-region-picker-results').appendChild(resultsBox);
     resultsBox.style.display='block';
     resultsBox.style.maxHeight='none';
