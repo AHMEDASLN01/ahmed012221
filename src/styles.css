@@ -4874,3 +4874,40 @@ body:has(#prayerLocationModal.city-picker-modal) .bottom-nav{display:none!import
  .prayer-screen .prayer-extra-copy small{font-size:9px!important}
  .prayer-screen .prayer-extra-card strong{font-size:22px!important}
 }
+
+
+/* Compact premium sunrise / midnight cards */
+.prayer-screen .prayer-extra-times{
+  gap:9px!important;margin:12px 0 25px!important;
+}
+.prayer-screen .prayer-extra-card{
+  min-height:82px!important;height:82px!important;padding:10px 11px!important;
+  grid-template-columns:34px minmax(0,1fr)!important;grid-template-rows:1fr auto!important;
+  column-gap:8px!important;row-gap:2px!important;border-radius:17px!important;
+  border:1px solid rgba(225,204,159,.22)!important;
+  background:linear-gradient(145deg,rgba(39,62,79,.96),rgba(18,35,52,.98))!important;
+  box-shadow:0 7px 15px rgba(5,13,24,.14),inset 0 1px rgba(255,255,255,.08)!important;
+}
+.prayer-screen .prayer-extra-card::after{width:72px!important;height:72px!important;left:-28px!important;top:-37px!important;opacity:.8!important}
+.prayer-screen .prayer-extra-icon{
+  width:32px!important;height:32px!important;border-radius:11px!important;
+  grid-row:1 / span 2!important;
+}
+.prayer-screen .prayer-extra-icon svg{width:19px!important;height:19px!important}
+.prayer-screen .prayer-extra-copy{gap:1px!important;align-self:end!important}
+.prayer-screen .prayer-extra-copy b{font-size:13px!important;line-height:1.25!important}
+.prayer-screen .prayer-extra-copy small{font-size:9px!important;line-height:1.2!important;opacity:.85!important}
+.prayer-screen .prayer-extra-card strong{
+  font-size:20px!important;line-height:1!important;align-self:start!important;
+  font-weight:800!important;letter-spacing:0!important;
+}
+.prayer-screen .prayer-extra-card strong small{font-size:10px!important}
+@media(max-width:390px){
+ .prayer-screen .prayer-extra-times{gap:7px!important}
+ .prayer-screen .prayer-extra-card{height:76px!important;min-height:76px!important;padding:9px 8px!important;grid-template-columns:28px minmax(0,1fr)!important;column-gap:6px!important;border-radius:15px!important}
+ .prayer-screen .prayer-extra-icon{width:27px!important;height:27px!important;border-radius:9px!important}
+ .prayer-screen .prayer-extra-icon svg{width:16px!important;height:16px!important}
+ .prayer-screen .prayer-extra-copy b{font-size:12px!important}
+ .prayer-screen .prayer-extra-copy small{font-size:8px!important}
+ .prayer-screen .prayer-extra-card strong{font-size:18px!important}
+}
