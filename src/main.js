@@ -1294,11 +1294,10 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     resultsBox.innerHTML='<div class="city-loading">جارٍ البحث عن المناطق التابعة للمحافظة…</div>';
     const safeRegion=String(region).replace(/\\/g,'\\\\').replace(/"/g,'\\"').trim();
     const countryName=record.arabic;
-    const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&q='+encodeURIComponent(safeRegion+', '+countryName);
     const fetchJson=async(url,options={})=>{
       if(signal.aborted)throw new DOMException('تم إلغاء الطلب','AbortError');
       const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),12000);
+      const timer=setTimeout(()=>controller.abort(),15000);
       const abort=()=>controller.abort();
       signal.addEventListener('abort',abort,{once:true});
       try{
@@ -1310,27 +1309,46 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
         signal.removeEventListener('abort',abort);
       }
     };
+    const overpassEndpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+    const escapeRegex=value=>String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     try{
       let areaId=null;
-      const geocoded=await fetchJson(nominatimUrl);
-      const inCountry=item=>String(item.address?.country_code||'').toUpperCase()===record.code;
-      const countryMatches=(geocoded||[]).filter(inCountry);
-      const match=countryMatches.find(item=>item.osm_type==='relation'&&(item.class==='boundary'||item.type==='administrative'))||countryMatches.find(item=>item.osm_type==='relation');
-      if(match?.osm_id)areaId=Number(match.osm_id)+3600000000;
+      // Accept a Nominatim result only when it is actually the requested
+      // administrative area; broad matches can otherwise select a nearby city.
+      try{
+        const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&namedetails=1&limit=12&q='+encodeURIComponent(region+', '+countryName);
+        const geocoded=await fetchJson(nominatimUrl);
+        const nameOf=item=>normalizeCityName(item.name||item.namedetails?.['name:ar']||item.namedetails?.['name:en']||item.namedetails?.name||'');
+        const match=(geocoded||[]).find(item=>
+          String(item.address?.country_code||'').toUpperCase()===record.code &&
+          item.osm_type==='relation' &&
+          (nameOf(item)===target || normalizeCityName(item.address?.state||item.address?.province||'')===target)
+        );
+        if(match?.osm_id)areaId=Number(match.osm_id)+3600000000;
+      }catch(error){
+        if(signal.aborted)return;
+      }
+      // Nominatim sometimes returns only a city point. Resolve the governorate
+      // directly inside the selected country's OSM boundary as a fallback.
       if(!areaId){
-        const relationQuery='[out:json][timeout:20];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(relation(area.country)["boundary"="administrative"]["name"="'+safeRegion+'"];relation(area.country)["boundary"="administrative"]["name:ar"="'+safeRegion+'"];);out ids tags;';
-        for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+        const escaped=escapeRegex(safeRegion);
+        const relationQuery='[out:json][timeout:25];area["ISO3166-1"="'+record.code+'"][admin_level=2]->.country;(relation(area.country)["boundary"="administrative"]["name"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:en"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["name:ar"~"^'+escaped+'$",i];relation(area.country)["boundary"="administrative"]["official_name"~"^'+escaped+'$",i];);out ids tags;';
+        for(const endpoint of overpassEndpoints){
           try{
             const data=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(relationQuery)});
-            const relation=(data.elements||[]).find(item=>item.type==='relation');
+            const relation=(data.elements||[]).find(item=>{
+              if(item.type!=='relation')return false;
+              const tags=item.tags||{};
+              return [tags.name,tags['name:en'],tags['name:ar'],tags.official_name].some(value=>normalizeCityName(value)===target);
+            });
             if(relation?.id){areaId=Number(relation.id)+3600000000;break}
           }catch(error){if(signal.aborted)return}
         }
       }
       if(!areaId)throw new Error('لم يتم العثور على حدود المحافظة');
-      const placesQuery='[out:json][timeout:25];area('+areaId+')->.region;(node(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];way(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];relation(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];);out center tags;';
+      const placesQuery='[out:json][timeout:30];area('+areaId+')->.region;(node(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];way(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];relation(area.region)["place"~"^(city|town|village|municipality|hamlet|locality|suburb|quarter|neighbourhood)$"];);out center tags;';
       let payload=null,lastError=null;
-      for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+      for(const endpoint of overpassEndpoints){
         try{
           payload=await fetchJson(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(placesQuery)});
           break;
