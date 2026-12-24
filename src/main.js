@@ -1752,6 +1752,8 @@ function bindPrayerLogToggles(){
     const card=document.querySelector('.prayer-log-card');
     if(card)card.outerHTML=renderPrayerLogCard();
     bindPrayerLogToggles();
+    // Replacing the card also replaces its history button, so restore its handler.
+    document.querySelector('[data-action="prayer-log-history"]')?.addEventListener('click',openPrayerLogHistory);
   });
 }
 function openPrayerLogHistory(){
