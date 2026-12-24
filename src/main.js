@@ -1100,6 +1100,7 @@ function openPrayerLocationPicker(){
         <div><h3>الموقع الحالي</h3><button type="button" class="city-current-chip" id="currentLocationChip"><span>●</span><b id="currentLocationName"></b></button></div>
         <button type="button" class="city-reset-location" id="resetCityLocation">إعادة تحديد الموقع</button>
       </section>
+      <section class="city-popular-block"><h3>مدن مشهورة</h3><div class="city-popular-list" id="popularCityList"></div></section>
       <div class="city-list-heading"><span>المحافظات والمدن</span><small id="cityResultCount">اختر المحافظة أولاً</small></div>
       <section class="city-inline-regions" id="cityInlineRegions" aria-label="قائمة المحافظات والولايات"><div class="city-inline-regions-head"><div><b>المحافظات والولايات</b><small>اختر منطقة لعرض المدن التابعة لها</small></div><span class="city-regions-count"></span></div><div class="city-inline-regions-list"></div></section>
       <div class="city-results-layout">
