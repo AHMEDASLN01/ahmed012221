@@ -6720,6 +6720,9 @@ body .prayer-calendar-year-page nav.year-calendar-nav button svg{
 .calendar-event-card{position:relative;display:flex;align-items:center;gap:15px;min-height:112px;padding:14px 16px;border:1px solid #e8e9e8;border-radius:19px;background:rgba(255,255,255,.92);box-shadow:0 5px 17px rgba(24,40,32,.045);overflow:hidden}
 .calendar-event-card:before{content:"";position:absolute;right:0;top:14px;bottom:14px;width:4px;border-radius:5px;background:#1a9b70}
 .calendar-event-card.event-eid:before{background:#c49a48}
+.calendar-event-card.event-countdown-active{border-color:rgba(218,174,83,.72);background:linear-gradient(115deg,rgba(255,250,237,.99),rgba(255,244,213,.97),rgba(255,250,237,.99));box-shadow:0 0 0 2px rgba(220,177,82,.12),0 0 13px rgba(224,174,63,.35),0 0 25px rgba(224,174,63,.2);animation:event-card-glow 1.8s ease-in-out infinite alternate}
+.calendar-event-card.event-countdown-active:before{box-shadow:0 0 12px rgba(224,174,63,.75)}
+@keyframes event-card-glow{from{box-shadow:0 0 0 2px rgba(220,177,82,.08),0 0 9px rgba(224,174,63,.25)}to{box-shadow:0 0 0 3px rgba(220,177,82,.2),0 0 18px rgba(224,174,63,.55),0 0 30px rgba(224,174,63,.25)}}
 .calendar-event-date{width:66px;min-width:66px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:#edf7f1;color:#147b58}
 .calendar-event-date strong{font-size:26px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
 .calendar-event-date span{font-size:11px;font-weight:800}
