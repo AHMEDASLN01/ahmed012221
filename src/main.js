@@ -1982,6 +1982,26 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   const closePicker=()=>{picker.hidden=true;trigger.setAttribute('aria-expanded','false')};
   const onKey=e=>{if(e.key==='Escape'&&!picker.hidden){closePicker();return}if(e.key==='Escape')close()};
   if(view==='moon'){
+    const info=modal.querySelectorAll('.moon-info-item b');
+    const selectMoonDay=day=>{
+      const entry=moonMonth.days.find(item=>item.day===Number(day));if(!entry)return;
+      const phase=moonPhaseInfo(entry.date),illum=Math.round(phase.illumination*100);
+      modal.querySelectorAll('.moon-calendar-day').forEach(button=>button.classList.toggle('is-today',Number(button.dataset.moonDay)===Number(day)));
+      if(info[0])info[0].textContent=digits(illum)+'٪';
+      if(info[1])info[1].textContent=digits(Math.round(phase.age))+' يوماً';
+      const meta=modal.querySelector('.moon-cosmic-meta b');
+      if(meta)meta.textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric',calendar:'islamic-umalqura'}).format(entry.date);
+    };
+    modal.querySelectorAll('.moon-calendar-day').forEach(button=>button.addEventListener('click',()=>selectMoonDay(button.dataset.moonDay)));
+    const previous=modal.querySelector('.moon-month-prev'),next=modal.querySelector('.moon-month-next');
+    previous?.addEventListener('click',()=>{
+      const m=activeMonth===1?12:activeMonth-1,y=activeMonth===1?year-1:year;
+      openPrayerCalendar(y,calendarType,'moon',m);
+    });
+    next?.addEventListener('click',()=>{
+      const m=activeMonth===12?1:activeMonth+1,y=activeMonth===12?year+1:year;
+      openPrayerCalendar(y,calendarType,'moon',m);
+    });
     const scrubber=modal.querySelector('.moon-phase-scrubber');
     const shadow=modal.querySelector('.moon-hero-shadow');
     const phaseTitle=modal.querySelector('.moon-hero-phase');
