@@ -6965,7 +6965,7 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
 
 
 /* Dua & Adhkar */
-.dua-screen{min-height:100vh;padding:0 0 calc(112px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% -12%,rgba(183,145,74,.22),transparent 42%),#101923;color:#f8f0dc;font-family:inherit}
+.dua-screen{min-height:100vh;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% -12%,rgba(183,145,74,.22),transparent 42%),#101923;color:#f8f0dc;font-family:inherit}
 .dua-header{display:flex;align-items:center;gap:14px;padding:24px clamp(16px,4vw,34px) 18px;max-width:900px;margin:auto}
 .dua-back{width:44px;height:44px;flex:0 0 44px;border:1px solid rgba(226,197,133,.32);border-radius:15px;background:rgba(255,255,255,.07);font-size:25px;color:#f2d99d}
 .dua-header>div{flex:1}.dua-header small{color:#d1b77e;font-size:12px;font-weight:700}.dua-header h1{font-family:Georgia,serif;font-size:clamp(24px,5vw,34px);direction:ltr;text-align:right;margin:3px 0;color:#f7e8c2}.dua-header p{margin:0;color:#c9c3b4;font-size:14px}.dua-header-mark{font-size:38px;color:#c5a15c;opacity:.8}
