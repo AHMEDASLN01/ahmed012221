@@ -2354,11 +2354,46 @@ dua25:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/
 };
 function renderDuaIcon(id){return '<svg class="dua-line-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(duaIconPaths[id]||duaIconPaths.dua25)+'</svg>'}
 let duaSelectedSection=null,duaSearchQuery='',duaShowFavorites=false;
+let duaSelectedItemIndex=null,duaCurrentCount=0,duaShowFloralCard=false;
 function getDuaFavorites(){try{return JSON.parse(localStorage.getItem('hilal-dua-favorites')||'[]')}catch(e){return []}}
+
+function renderDuaItemPage(section){
+ const index=Math.max(0,Math.min(section.items.length-1,Number(duaSelectedItemIndex)||0));
+ duaSelectedItemIndex=index;
+ const item=section.items[index],id=section.id+'-'+index,favorites=getDuaFavorites(),saved=favorites.includes(id);
+ const pct=Math.round(((index+1)/section.items.length)*100);
+ const safeTitle=escapeQuranText(section.title);
+ app.innerHTML='<main class="dua-screen dua-reader-screen" dir="rtl">'+
+ '<header class="dua-reader-header"><div class="dua-reader-title"><h1>'+safeTitle+'</h1><small>'+(index+1)+' من '+section.items.length+'</small></div>'+
+ '<button class="dua-reader-back" id="duaReaderBack" aria-label="رجوع">→</button>'+
+ '<div class="dua-reader-tools"><button id="duaReaderFavorite" class="'+(saved?'is-saved':'')+'" aria-label="حفظ">'+(saved?'★':'☆')+'</button><button id="duaReaderReset" aria-label="إعادة">↻</button></div></header>'+
+ '<div class="dua-reader-progress"><span><i style="width:'+pct+'%"></i></span><b></b></div>'+
+ '<article class="dua-reader-card '+(duaShowFloralCard?'floral':'')+'"><div class="dua-reader-card-tools">'+
+ '<button id="duaReaderResetTop" aria-label="إعادة العد">↻</button><button id="duaReaderShare" aria-label="مشاركة">•</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button id="duaReaderTheme" aria-label="تغيير الخلفية">▧</button><strong>ذِكر</strong></div>'+
+ '<p class="dua-reader-text">'+escapeQuranText(item)+'</p>'+
+ '<footer>'+safeTitle+' · من موسوعة الأذكار والأدعية</footer></article>'+
+ '<button class="dua-reader-counter" id="duaReaderCount"><span>اضغط للعد</span><b>'+duaCurrentCount+' / ٣</b></button>'+
+ '<nav class="dua-reader-navigation"><button id="duaReaderNext" '+(index>=section.items.length-1?'disabled':'')+'>التالي <span>‹</span></button><button id="duaReaderPrevious" '+(index<=0?'disabled':'')+'><span>›</span> السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
+ const goBack=()=>{duaSelectedItemIndex=null;renderDua()};
+ document.getElementById('duaReaderBack').onclick=goBack;
+ const toggleFavorite=()=>{let list=getDuaFavorites();list=list.includes(id)?list.filter(x=>x!==id):list.concat(id);localStorage.setItem('hilal-dua-favorites',JSON.stringify(list));renderDuaItemPage(section)};
+ document.getElementById('duaReaderFavorite').onclick=toggleFavorite;
+ const reset=()=>{duaCurrentCount=0;renderDuaItemPage(section)};
+ document.getElementById('duaReaderReset').onclick=reset;
+ document.getElementById('duaReaderResetTop').onclick=reset;
+ document.getElementById('duaReaderCount').onclick=()=>{duaCurrentCount=(duaCurrentCount+1)%4;renderDuaItemPage(section)};
+ document.getElementById('duaReaderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(item);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}};
+ document.getElementById('duaReaderShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:section.title,text:item});else{await navigator.clipboard.writeText(item);toast('تم نسخ النص للمشاركة')}}catch(e){}};
+ document.getElementById('duaReaderTheme').onclick=()=>{duaShowFloralCard=!duaShowFloralCard;renderDuaItemPage(section)};
+ document.getElementById('duaReaderNext').onclick=()=>{if(index<section.items.length-1){duaSelectedItemIndex=index+1;duaCurrentCount=0;renderDuaItemPage(section)}};
+ document.getElementById('duaReaderPrevious').onclick=()=>{if(index>0){duaSelectedItemIndex=index-1;duaCurrentCount=0;renderDuaItemPage(section)}};
+ window.scrollTo({top:0,behavior:'instant'});
+}
 function renderDua(){
  activeTab='dua';
  const favorites=getDuaFavorites(),query=duaSearchQuery.trim().toLocaleLowerCase('ar');
  const selected=duaLibrary.find(section=>section.id===duaSelectedSection);
+ if(selected&&duaSelectedItemIndex!==null){renderDuaItemPage(selected);return;}
  const totalItems=duaLibrary.reduce((sum,section)=>sum+section.items.length,0);
  const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
@@ -2366,15 +2401,16 @@ function renderDua(){
  const itemCards=selected?selected.items.map((item,index)=>{
   const id=selected.id+'-'+index,isFav=favorites.includes(id);
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
-  return '<article class="dua-card dua-entry"><div class="dua-card-top"><span class="dua-card-category">'+escapeQuranText(selected.title)+'</span><button type="button" class="dua-favorite '+(isFav?'active':'')+'" data-dua-favorite="'+id+'" aria-label="إضافة للمفضلة">'+(isFav?'♥':'♡')+'</button></div><p class="dua-arabic">'+escapeQuranText(item)+'</p><div class="dua-card-foot"><span class="dua-source">من الموسوعة المرفقة</span><button type="button" class="dua-copy" data-dua-copy="'+id+'">نسخ الدعاء</button></div></article>';
+  return '<article class="dua-card dua-entry" data-dua-view="'+index+'" role="button" tabindex="0"><div class="dua-card-top"><span class="dua-card-category">'+escapeQuranText(selected.title)+'</span><button type="button" class="dua-favorite '+(isFav?'active':'')+'" data-dua-favorite="'+id+'" aria-label="إضافة للمفضلة">'+(isFav?'♥':'♡')+'</button></div><p class="dua-arabic">'+escapeQuranText(item)+'</p><div class="dua-card-foot"><span class="dua-source">من الموسوعة المرفقة</span><button type="button" class="dua-copy" data-dua-copy="'+id+'">نسخ الدعاء</button></div></article>';
  }).join(''):'';
  app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>25 باباً من الأذكار والأدعية</b><span>'+totalItems+' نصاً مرتبة حسب المناسبة</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-library-toolbar"><span>'+(selected?renderDuaIcon(selected.id)+' '+escapeQuranText(selected.title):'اختر القسم الذي تريده')+'</span><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaShowFavorites?'active':'')+'">♡ المفضلة</button></div>'+(selected?'<div class="dua-detail-intro"><span class="dua-detail-icon">'+renderDuaIcon(selected.id)+'</span><div><h2>'+escapeQuranText(selected.title)+'</h2><p>'+escapeQuranText(selected.description)+'</p><small>'+selected.items.length+' أذكار وأدعية في هذا القسم</small></div></div><section class="dua-list">'+(itemCards||'<div class="dua-empty">لا توجد أذكار مطابقة في هذا القسم.</div>')+'</section>':'<section class="dua-topic-grid">'+(categoryCards||'<div class="dua-empty">لا توجد أقسام مطابقة للبحث.</div>')+'</section>')+'<p class="dua-library-note">هذه موسوعة مختارة موسعة وليست حصرًا لكل ما ورد في المصادر. قد تختلف ألفاظ بعض الأذكار باختلاف الروايات.</p></main><div class="toast" aria-live="polite"></div>';
- document.getElementById('duaBack').onclick=()=>{if(duaSelectedSection){duaSelectedSection=null;duaShowFavorites=false;renderDua()}else{activeTab='home';render()}};
+ document.getElementById('duaBack').onclick=()=>{if(duaSelectedItemIndex!==null){duaSelectedItemIndex=null;renderDua()}else if(duaSelectedSection){duaSelectedSection=null;duaShowFavorites=false;renderDua()}else{activeTab='home';render()}};
  document.querySelectorAll('[data-dua-open]').forEach(btn=>btn.onclick=()=>{duaSelectedSection=btn.dataset.duaOpen;duaShowFavorites=false;renderDua()});
  document.getElementById('duaSearch').oninput=e=>{duaSearchQuery=e.target.value;const pos=e.target.selectionStart;renderDua();const input=document.getElementById('duaSearch');input.focus();input.setSelectionRange(pos,pos)};
  document.getElementById('duaSearchClear').onclick=()=>{duaSearchQuery='';renderDua()};
  document.getElementById('duaFavoritesOnly').onclick=()=>{duaShowFavorites=!duaShowFavorites;renderDua()};
- document.querySelectorAll('[data-dua-favorite]').forEach(btn=>btn.onclick=()=>{let saved=getDuaFavorites();const id=btn.dataset.duaFavorite;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem('hilal-dua-favorites',JSON.stringify(saved));renderDua()});
+ document.querySelectorAll('[data-dua-view]').forEach(card=>{const open=()=>{duaSelectedItemIndex=Number(card.dataset.duaView);duaCurrentCount=0;renderDua()};card.addEventListener('click',e=>{if(!e.target.closest('button'))open()});card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();open()}})});
+ document.querySelectorAll('[data-dua-favorite]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();let saved=getDuaFavorites();const id=btn.dataset.duaFavorite;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem('hilal-dua-favorites',JSON.stringify(saved));renderDua()});
  document.querySelectorAll('[data-dua-copy]').forEach(btn=>btn.onclick=async()=>{const [sectionId,index]=btn.dataset.duaCopy.split('-');const section=duaLibrary.find(x=>x.id===sectionId),item=section?.items[Number(index)];try{await navigator.clipboard.writeText(item||'');toast('تم نسخ النص')}catch(e){toast('تعذر النسخ من المتصفح')}});
  window.scrollTo({top:0,behavior:'instant'});
 }
