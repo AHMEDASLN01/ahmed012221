@@ -1983,6 +1983,44 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   const onKey=e=>{if(e.key==='Escape'&&!picker.hidden){closePicker();return}if(e.key==='Escape')close()};
   if(view==='moon'){
     const info=modal.querySelectorAll('.moon-info-item b');
+    const moonApiDate=date=>date.getFullYear()+'-'+(date.getMonth()+1)+'-'+date.getDate();
+    const moonClock=value=>{
+      if(!value)return 'غير متاح';
+      const match=String(value).match(/(\\d{1,2}):(\\d{2})/);
+      if(!match)return 'غير متاح';
+      const h=Number(match[1]),m=match[2],suffix=h<12?'ص':'م';
+      return digits((h%12)||12)+':'+digits(m)+' '+suffix;
+    };
+    const loadMoonDayData=async date=>{
+      if(!moonLocation||!Number.isFinite(Number(moonLocation.lat))||!Number.isFinite(Number(moonLocation.lon))){
+        if(info[2])info[2].textContent='حدّد الموقع';
+        if(info[3])info[3].textContent='حدّد الموقع';
+        return;
+      }
+      try{
+        const tz=-new Date().getTimezoneOffset()/60;
+        const url='https://aa.usno.navy.mil/api/rstt/oneday?date='+encodeURIComponent(moonApiDate(date))+'&coords='+encodeURIComponent(Number(moonLocation.lat)+', '+Number(moonLocation.lon))+'&tz='+encodeURIComponent(tz);
+        const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
+        if(!response.ok)throw new Error('Moon data unavailable');
+        const payload=await response.json(),data=payload?.properties?.data;
+        if(!data||payload.error)throw new Error('Invalid moon data');
+        const raw=String(data.fracillum??'').replace('%','').trim();
+        let illumination=Number.parseFloat(raw);
+        if(Number.isFinite(illumination)){
+          if(illumination<=1)illumination*=100;
+          if(info[0])info[0].textContent=digits(Math.round(illumination))+'٪';
+        }
+        const events=Array.isArray(data.moondata)?data.moondata:[];
+        const rise=events.find(event=>event.phen==='R');
+        const set=events.find(event=>event.phen==='S');
+        if(info[2])info[2].textContent=moonClock(rise?.time);
+        if(info[3])info[3].textContent=moonClock(set?.time);
+      }catch(error){
+        if(info[2])info[2].textContent='تعذّر التحميل';
+        if(info[3])info[3].textContent='تعذّر التحميل';
+      }
+    };
+    loadMoonDayData(today);
     const selectMoonDay=day=>{
       const entry=moonMonth.days.find(item=>item.day===Number(day));if(!entry)return;
       const phase=moonPhaseInfo(entry.date),illum=Math.round(phase.illumination*100);
@@ -1991,6 +2029,11 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
       if(info[1])info[1].textContent=digits(Math.round(phase.age))+' يوماً';
       const meta=modal.querySelector('.moon-cosmic-meta b');
       if(meta)meta.textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric',calendar:'islamic-umalqura'}).format(entry.date);
+      const phaseTitle=modal.querySelector('.moon-hero-phase');
+      const phaseCaption=modal.querySelector('.moon-hero-caption');
+      if(phaseTitle)phaseTitle.textContent=phase.name;
+      if(phaseCaption)phaseCaption.textContent='معاينة '+digits(entry.day)+' '+moonMonth.name+' • '+digits(illum)+'٪ إضاءة';
+      loadMoonDayData(entry.date);
     };
     modal.querySelectorAll('.moon-calendar-day').forEach(button=>button.addEventListener('click',()=>selectMoonDay(button.dataset.moonDay)));
     const previous=modal.querySelector('.moon-month-prev'),next=modal.querySelector('.moon-month-next');
