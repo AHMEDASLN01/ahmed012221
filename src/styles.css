@@ -6896,3 +6896,29 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-nav button.active{
 }
 
 body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-header{direction:ltr!important}
+
+/* Moon settings panel and saved display controls */
+.moon-settings-panel{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(12px)}
+.moon-settings-card{width:min(100%,470px);max-height:min(86vh,720px);overflow:auto;padding:22px;border-radius:26px;color:#f7f5ef;background:linear-gradient(155deg,#202124,#0d0e10);border:1px solid rgba(222,190,119,.22);box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.moon-settings-card>header{display:flex;align-items:center;justify-content:space-between}
+.moon-settings-card>header small{color:#d7b86e;font-size:11px}
+.moon-settings-card h2{margin:4px 0;color:#fff;font-size:23px}
+.moon-settings-close{width:38px;height:38px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0d;color:#fff;font-size:25px}
+.moon-settings-intro{margin:12px 0 18px;color:#aeb1b5;font-size:12px;line-height:1.8}
+.moon-settings-options{display:grid;gap:9px}
+.moon-settings-option{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 12px;border:1px solid #ffffff12;border-radius:16px;background:#ffffff08;cursor:pointer}
+.moon-settings-option>span{display:grid;gap:5px}
+.moon-settings-option b{color:#f5f2e9;font-size:13px}
+.moon-settings-option small{color:#a6a7a8;font-size:10px}
+.moon-settings-option input{position:absolute;opacity:0;pointer-events:none}
+.moon-settings-option i{width:43px;height:24px;flex:none;border-radius:20px;background:#555;position:relative;transition:.2s}
+.moon-settings-option i:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#eee;transition:.2s}
+.moon-settings-option input:checked+i{background:#b18b43}
+.moon-settings-option input:checked+i:after{right:22px;background:#fff}
+.moon-settings-card>footer{display:flex;gap:10px;margin-top:18px}
+.moon-settings-card>footer button{flex:1;min-height:43px;border-radius:14px;font-weight:800}
+.moon-settings-reset{color:#d6c9ad;background:#ffffff0b;border:1px solid #ffffff20}
+.moon-settings-done{color:#17130b;background:linear-gradient(135deg,#f0d99d,#b58b42);border:0}
+.moon-hide-track .moon-phase-track,.moon-hide-stats .moon-cosmic-stats,.moon-hide-calendar .moon-cosmic-calendar{display:none!important}
+.moon-hide-stars .moon-cosmic-stars{display:none!important}
+.moon-large-orb .moon-hero-orbit{width:min(86vw,410px)}
