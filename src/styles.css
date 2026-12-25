@@ -5973,6 +5973,49 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .prayer-calendar-year-page .year-calendar-prev:disabled,
 .prayer-calendar-year-page .year-calendar-next:disabled{opacity:.35;cursor:default}
 
+
+/* Elegant visible Hijri year selector */
+.prayer-calendar-year-page .year-calendar-year-picker{
+  display:flex!important;align-items:center;justify-content:center!important;
+  gap:10px!important;margin:22px 0 24px!important;padding:10px 12px!important;
+  min-height:0!important;width:max-content;max-width:100%;margin-inline:auto!important;
+  border:1px solid rgba(24,173,122,.22);border-radius:20px;
+  background:linear-gradient(135deg,#fff 0%,#f7fbf8 100%);
+  box-shadow:0 8px 24px rgba(17,87,63,.08),inset 0 1px 0 #fff;
+}
+.prayer-calendar-year-page .year-calendar-year-picker .year-calendar-title{display:none!important}
+.prayer-calendar-year-page #hijriYearSelect{
+  position:static!important;inset:auto!important;opacity:1!important;
+  appearance:none;-webkit-appearance:none;
+  width:160px!important;max-width:48vw;height:46px!important;
+  padding:0 16px!important;border:1px solid rgba(24,173,122,.35)!important;
+  border-radius:13px!important;background:#f1faf5!important;color:#087a56!important;
+  font:800 19px/1 inherit!important;text-align:center;text-align-last:center;
+  direction:rtl;cursor:pointer;box-shadow:inset 0 1px 3px rgba(0,0,0,.04);
+}
+.prayer-calendar-year-page #hijriYearSelect:focus{
+  outline:2px solid rgba(24,173,122,.25);outline-offset:2px;
+}
+.prayer-calendar-year-page #hijriYearSelect option{
+  background:#fff;color:#17251f;font-weight:600;
+}
+.prayer-calendar-year-page .year-calendar-prev,
+.prayer-calendar-year-page .year-calendar-next{
+  flex:0 0 42px!important;width:42px!important;height:42px!important;
+  border:1px solid rgba(24,173,122,.2)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#1ab982,#087c59)!important;color:#fff!important;
+  font-size:27px!important;font-weight:700;line-height:1;
+  box-shadow:0 4px 10px rgba(8,124,89,.18)!important;
+}
+.prayer-calendar-year-page .year-calendar-prev:disabled,
+.prayer-calendar-year-page .year-calendar-next:disabled{opacity:.3!important}
+@media(max-width:520px){
+ .prayer-calendar-year-page .year-calendar-year-picker{padding:8px!important;gap:7px!important}
+ .prayer-calendar-year-page #hijriYearSelect{width:142px!important;font-size:17px!important}
+ .prayer-calendar-year-page .year-calendar-prev,
+ .prayer-calendar-year-page .year-calendar-next{flex-basis:38px!important;width:38px!important;height:38px!important}
+}
+
 /* Annual Hijri calendar — clean light layout inspired by the supplied reference. */
 .prayer-calendar-year-page{min-height:100dvh!important;padding:0!important;background:#f1f1f4!important;color:#090909!important;overflow-x:hidden}
 .prayer-calendar-year-page .year-calendar-shell{position:relative;box-sizing:border-box;width:100%;max-width:920px;min-height:100dvh;margin:0 auto;padding:20px clamp(18px,5.2vw,46px) 124px;background:#f1f1f4;color:#090909;font-family:inherit}
