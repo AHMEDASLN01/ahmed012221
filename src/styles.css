@@ -6331,3 +6331,18 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .hijri-adjust-control{display:flex;align-items:center;justify-content:center;gap:20px;margin:19px 0 10px}
 .hijri-adjust-control button{width:48px;height:48px;border:0;border-radius:15px;background:linear-gradient(145deg,#19b982,#087c59);color:white;font-size:27px;box-shadow:0 5px 14px rgba(8,124,89,.2);cursor:pointer}
 .hijri-adjust-control strong{min-width:82px;color:#087b58;font-size:20px;font-weight:900}
+
+
+/* Calendar system switch: Hijri / Gregorian */
+.prayer-calendar-year-page .calendar-type-switch{
+  display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin:0 0 12px;
+  border:1px solid #e4eee7;border-radius:13px;background:#f4f8f5;
+}
+.prayer-calendar-year-page .calendar-type-switch button{
+  min-height:37px;border:0;border-radius:10px;background:transparent;color:#71867b;
+  font:800 13px inherit;cursor:pointer;
+}
+.prayer-calendar-year-page .calendar-type-switch button.active{
+  color:#fff;background:linear-gradient(145deg,#19b982,#087c59);
+  box-shadow:0 3px 9px rgba(8,124,89,.18);
+}
