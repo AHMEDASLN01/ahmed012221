@@ -6780,3 +6780,61 @@ body .prayer-calendar-year-page nav.year-calendar-nav button svg{
 .moon-disclaimer,.moon-no-phases{margin:14px 4px 0;color:#8b958e;font-size:10px;line-height:1.8}
 .prayer-calendar-year-page .year-calendar-nav button.active[data-year-tab="moon"]{color:#9a7130!important;background:linear-gradient(145deg,#fff8e8,#f7edda)!important;border-color:rgba(190,150,75,.28)!important}
 @media(max-width:520px){.prayer-calendar-year-page .calendar-moon-page{padding:0;margin-top:4px}.moon-current-card{gap:11px;padding:17px 12px;border-radius:20px}.moon-current-orb{width:66px;height:66px;flex-basis:66px;font-size:40px}.moon-current-copy h2{font-size:18px}.moon-illumination{padding-inline-start:8px}.moon-illumination strong{font-size:15px}.moon-stats-grid b{font-size:13px}}
+
+
+/* Cosmic moon screen inspired by the supplied reference */
+body:has(.calendar-moon-page.moon-cosmic-view) .prayer-calendar-year-page,
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{
+  background:#030405!important;color:#f5f5f3!important;
+}
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-header,
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-year-picker,
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-divider{display:none!important}
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-nav{
+  background:rgba(22,23,25,.92)!important;border-color:rgba(255,255,255,.1)!important;
+  box-shadow:0 10px 35px rgba(0,0,0,.5)!important;backdrop-filter:blur(18px)
+}
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-nav button{color:#bfc1c3!important}
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-nav button.active{
+  color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.12)!important
+}
+.prayer-calendar-year-page .calendar-moon-page.moon-cosmic-view{
+  position:relative;isolation:isolate;overflow:hidden;width:100%;max-width:760px;
+  min-height:calc(100vh - 24px);margin:0 auto 110px;padding:24px clamp(18px,5vw,42px) 34px;
+  color:#f5f5f3;background:radial-gradient(ellipse at 50% 24%,#202124 0%,#0b0c0e 35%,#020304 75%);
+}
+.moon-cosmic-stars{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(2px 2px at 8% 15%,#fff 45%,transparent 70%),radial-gradient(1.5px 1.5px at 84% 11%,#c9d2df 45%,transparent 70%),radial-gradient(2px 2px at 20% 48%,#fff 45%,transparent 70%),radial-gradient(1px 1px at 72% 39%,#fff 45%,transparent 70%),radial-gradient(1.5px 1.5px at 91% 62%,#fff 45%,transparent 70%),radial-gradient(2px 2px at 12% 79%,#dce3ed 45%,transparent 70%),radial-gradient(1px 1px at 55% 88%,#fff 45%,transparent 70%);
+  background-size:290px 310px,360px 390px,410px 370px,330px 430px,390px 360px,440px 410px,350px 390px}
+.moon-cosmic-meta{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;margin:4px 0 24px}
+.moon-cosmic-meta span{color:#aeb1b5;font-size:14px}
+.moon-cosmic-meta b{color:#f5f5f3;font-size:18px;font-weight:800}
+.moon-hero-orbit{position:relative;width:min(72vw,350px);aspect-ratio:1;margin:0 auto;display:grid;place-items:center}
+.moon-hero-glow{position:absolute;inset:5%;border-radius:50%;background:#e2e2d6;filter:blur(36px);opacity:.2}
+.moon-realistic-orb{position:relative;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 0 18px rgba(235,235,221,.3)) drop-shadow(0 0 42px rgba(224,224,211,.18))}
+.moon-hero-phase{margin:18px 0 3px;text-align:center;color:#fff;font-size:27px;font-weight:900}
+.moon-hero-caption{text-align:center;margin:0;color:#aeb0b2;font-size:13px}
+.moon-phase-track{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.5vw,12px);height:65px;margin:14px 0 22px}
+.moon-track-day{height:clamp(15px,5vw,48px);width:3px;border-radius:5px;background:rgba(255,255,255,.2);display:flex;align-items:flex-start;justify-content:center}
+.moon-track-day:nth-child(3n){height:clamp(24px,6vw,55px)}
+.moon-track-day:nth-child(5n){height:clamp(31px,7vw,63px)}
+.moon-track-day.is-today{height:clamp(39px,8vw,67px);background:#fff;box-shadow:0 0 12px rgba(255,255,255,.4)}
+.moon-track-day.is-today i{width:9px;height:9px;margin-top:-17px;border-radius:50%;background:#12bd8b;box-shadow:0 0 12px #12bd8b}
+.moon-cosmic-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:22px 18px;border-radius:27px;background:rgba(28,29,31,.9);border:1px solid rgba(255,255,255,.045);box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.moon-cosmic-stats>div{display:flex;flex-direction:column;gap:8px;padding:7px 8px}
+.moon-cosmic-stats span{color:#a7a9ac;font-size:12px}
+.moon-cosmic-stats b{color:#fff;font-size:24px;font-weight:850}
+.moon-cosmic-calendar{margin-top:16px;padding:20px 17px;border-radius:27px;background:rgba(28,29,31,.92);border:1px solid rgba(255,255,255,.045)}
+.moon-cosmic-calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.moon-cosmic-calendar-head b{font-size:18px;color:#fff}.moon-cosmic-calendar-head span{font-size:11px;color:#9da0a3}
+.moon-cosmic-view .moon-phase-row{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07);box-shadow:none}
+.moon-cosmic-view .moon-phase-symbol{background:rgba(255,255,255,.08)}
+.moon-cosmic-view .moon-phase-row b{color:#f4f4f2}
+.moon-cosmic-view .moon-phase-row small,.moon-cosmic-view .moon-phase-age{color:#b4b6b8}
+.moon-cosmic-view .moon-disclaimer,.moon-cosmic-view .moon-no-phases{color:#85898d}
+@media(max-width:520px){
+ .prayer-calendar-year-page .calendar-moon-page.moon-cosmic-view{padding:17px 18px 28px;min-height:calc(100vh - 12px)}
+ .moon-cosmic-meta{margin-bottom:14px}.moon-hero-orbit{width:min(76vw,320px)}
+ .moon-hero-phase{font-size:25px}.moon-cosmic-stats{padding:18px 13px;border-radius:24px}
+ .moon-cosmic-stats b{font-size:21px}.moon-cosmic-calendar{padding:17px 13px;border-radius:24px}
+}
