@@ -1971,7 +1971,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     const nextType=btn.dataset.calendarType;
     const nextYear=nextType==='gregorian'?gregorianCurrent:current.year;
     try{localStorage.setItem('hilal-calendar-type',nextType)}catch(e){}
-    openPrayerCalendar(nextYear,nextType);
+    openPrayerCalendar(nextYear,nextType,view,view==='month'?activeMonth:undefined);
   }));
   picker?.querySelector('.year-picker-search')?.addEventListener('input',e=>{const q=e.target.value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));picker.querySelectorAll('.year-option').forEach(btn=>{btn.hidden=!btn.dataset.yearValue.includes(q)})});
   picker?.querySelectorAll('.year-option').forEach(btn=>btn.addEventListener('click',()=>{closePicker();selectYear(Number(btn.dataset.yearValue))}));
