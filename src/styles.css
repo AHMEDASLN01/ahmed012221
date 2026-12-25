@@ -6750,3 +6750,33 @@ body .prayer-calendar-year-page nav.year-calendar-nav button svg{
  .calendar-event-info h3{font-size:14px}
  .calendar-event-info p{font-size:10px}
 }
+
+
+/* Lunar phases calendar view */
+.prayer-calendar-year-page .calendar-moon-page{width:min(100%,690px);margin:8px auto 120px;padding:0 3px;color:#26352d}
+.calendar-moon-page .moon-current-card{display:flex;align-items:center;gap:15px;padding:22px 18px;border:1px solid #e8dfc9;border-radius:24px;background:radial-gradient(circle at 15% 15%,rgba(230,203,143,.35),transparent 42%),linear-gradient(135deg,#fffdf7,#f5f2e9);box-shadow:0 10px 28px rgba(46,52,40,.08)}
+.moon-current-orb{width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#f5e8c7 55%,#d9c28f);font-size:49px;box-shadow:0 0 0 7px rgba(208,179,116,.12),0 8px 20px rgba(131,105,54,.15)}
+.moon-current-copy{min-width:0;flex:1}
+.moon-current-copy>span,.moon-stats-grid span{color:#8b806b;font-size:11px;font-weight:800}
+.moon-current-copy h2{margin:4px 0;color:#6f572a;font-size:21px;font-weight:900}
+.moon-current-copy p{margin:0;color:#8a877c;font-size:11px;line-height:1.7}
+.moon-illumination{display:flex;flex-direction:column;align-items:center;gap:4px;padding-inline-start:12px;border-inline-start:1px solid #e7dfcf}
+.moon-illumination strong{color:#997432;font-size:18px;font-weight:900}
+.moon-illumination small{color:#978d7a;font-size:10px}
+.moon-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 24px}
+.moon-stats-grid>div{display:flex;flex-direction:column;gap:6px;padding:14px 15px;border:1px solid #e8ebe7;border-radius:17px;background:#fff;box-shadow:0 5px 15px rgba(30,50,38,.04)}
+.moon-stats-grid b{color:#28684e;font-size:15px;font-weight:900}
+.moon-phase-heading{display:flex;align-items:center;justify-content:space-between;margin:0 3px 12px}
+.moon-phase-heading h2{margin:0 0 3px;color:#1d3b2c;font-size:19px;font-weight:900}
+.moon-phase-heading p{margin:0;color:#87928a;font-size:11px}
+.moon-phase-heading>span{font-size:27px}
+.moon-phase-list{display:grid;gap:9px}
+.moon-phase-row{display:flex;align-items:center;gap:13px;min-height:70px;padding:12px 15px;border:1px solid #e8ebe7;border-radius:17px;background:linear-gradient(110deg,#fff,#f8faf8);box-shadow:0 4px 13px rgba(30,50,38,.035)}
+.moon-phase-symbol{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#f5f0e4;font-size:27px}
+.moon-phase-row>div{display:flex;flex:1;flex-direction:column;gap:4px}
+.moon-phase-row b{color:#31483b;font-size:13px;font-weight:900}
+.moon-phase-row small{color:#89938b;font-size:10px}
+.moon-phase-age{color:#a1844b;font-size:11px;font-weight:800;white-space:nowrap}
+.moon-disclaimer,.moon-no-phases{margin:14px 4px 0;color:#8b958e;font-size:10px;line-height:1.8}
+.prayer-calendar-year-page .year-calendar-nav button.active[data-year-tab="moon"]{color:#9a7130!important;background:linear-gradient(145deg,#fff8e8,#f7edda)!important;border-color:rgba(190,150,75,.28)!important}
+@media(max-width:520px){.prayer-calendar-year-page .calendar-moon-page{padding:0;margin-top:4px}.moon-current-card{gap:11px;padding:17px 12px;border-radius:20px}.moon-current-orb{width:66px;height:66px;flex-basis:66px;font-size:40px}.moon-current-copy h2{font-size:18px}.moon-illumination{padding-inline-start:8px}.moon-illumination strong{font-size:15px}.moon-stats-grid b{font-size:13px}}
