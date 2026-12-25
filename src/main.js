@@ -1998,7 +1998,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
         return;
       }
       try{
-        const tz=-new Date().getTimezoneOffset()/60;
+        const tz=-date.getTimezoneOffset()/60;
         const url='https://aa.usno.navy.mil/api/rstt/oneday?date='+encodeURIComponent(moonApiDate(date))+'&coords='+encodeURIComponent(Number(moonLocation.lat)+', '+Number(moonLocation.lon))+'&tz='+encodeURIComponent(tz);
         const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
         if(!response.ok)throw new Error('Moon data unavailable');
