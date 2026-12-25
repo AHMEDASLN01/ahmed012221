@@ -1916,7 +1916,6 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   }).join('');
   const eventDefinitions=[
     {month:1,day:10,title:'يوم عاشوراء',kind:'صيام مستحب',description:'يوم مبارك يُستحب صيامه.'},
-    {month:7,day:27,title:'الإسراء والمعراج',kind:'مناسبة',description:'ذكرى رحلة الإسراء والمعراج.'},
     {month:8,day:15,title:'ليلة النصف من شعبان',kind:'ليلة مباركة',description:'ليلة النصف من شهر شعبان.'},
     {month:9,day:1,title:'أول أيام رمضان',kind:'بداية شهر',description:'بداية شهر الصيام والقيام.'},
     {month:9,day:27,title:'ليلة القدر (موعد تقديري)',kind:'ليلة مباركة',description:'ليلة مباركة يُلتمس فضلها في العشر الأواخر.'},
