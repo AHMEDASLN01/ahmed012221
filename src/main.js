@@ -1,4 +1,5 @@
 import './styles.css';
+import duaLibrary from './dua-library.json';
 
 const prayers = [
   { name: 'الفجر', time: '05:40', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 33h34M12 33a12 12 0 0 1 24 0"/><path d="M24 5v6M10 14l4 4M38 14l-4 4M6 25h5M37 25h5" opacity=".8"/><path d="M17 33a7 7 0 0 1 14 0" class="icon-accent"/><path d="M9 39h30" opacity=".45"/></svg>' },
@@ -2323,62 +2324,30 @@ function renderQiblaPage(){
 }
 
 
-const duaCategories=['الكل','أذكار الصباح','أذكار المساء','بعد الصلاة','النوم والاستيقاظ','البيت والمسجد','الطعام والشراب','أدعية قرآنية','أدعية نبوية','أدعية متنوعة'];
-const duaItems=[
-{id:'m1',cat:'أذكار الصباح',title:'آية الكرسي',text:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',count:1,source:'سورة البقرة: ٢٥٥'},
-{id:'m2',cat:'أذكار الصباح',title:'سيد الاستغفار',text:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',count:1,source:'صحيح البخاري'},
-{id:'m3',cat:'أذكار الصباح',title:'أصبحنا وأصبح الملك لله',text:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ',count:1,source:'صحيح مسلم'},
-{id:'m4',cat:'أذكار الصباح',title:'رضيت بالله رباً',text:'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا',count:3,source:'أبو داود والترمذي'},
-{id:'m5',cat:'أذكار الصباح',title:'بسم الله الذي لا يضر',text:'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',count:3,source:'أبو داود والترمذي'},
-{id:'m6',cat:'أذكار الصباح',title:'سورة الإخلاص والمعوذتان',text:'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ\\n\\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ\\n\\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',count:3,source:'أبو داود والترمذي'},
-{id:'m7',cat:'أذكار الصباح',title:'اللهم بك أصبحنا',text:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',count:1,source:'أبو داود والترمذي'},
-{id:'e1',cat:'أذكار المساء',title:'أمسينا وأمسى الملك لله',text:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا',count:1,source:'صحيح مسلم'},
-{id:'e2',cat:'أذكار المساء',title:'اللهم بك أمسينا',text:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',count:1,source:'أبو داود والترمذي'},
-{id:'a1',cat:'بعد الصلاة',title:'الاستغفار بعد السلام',text:'أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ. اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',count:1,source:'صحيح مسلم'},
-{id:'a2',cat:'بعد الصلاة',title:'التسبيح',text:'سُبْحَانَ اللَّهِ',count:33,source:'صحيح مسلم'},
-{id:'a3',cat:'بعد الصلاة',title:'التحميد',text:'الْحَمْدُ لِلَّهِ',count:33,source:'صحيح مسلم'},
-{id:'a4',cat:'بعد الصلاة',title:'التكبير',text:'اللَّهُ أَكْبَرُ',count:34,source:'صحيح مسلم'},
-{id:'a5',cat:'بعد الصلاة',title:'التهليل',text:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',count:1,source:'صحيح مسلم'},
-{id:'s1',cat:'النوم والاستيقاظ',title:'باسمك اللهم أموت وأحيا',text:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',count:1,source:'صحيح البخاري'},
-{id:'s2',cat:'النوم والاستيقاظ',title:'دعاء النوم',text:'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ',count:1,source:'صحيح البخاري ومسلم'},
-{id:'s3',cat:'النوم والاستيقاظ',title:'الحمد لله الذي أحيانا',text:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',count:1,source:'صحيح البخاري'},
-{id:'h1',cat:'البيت والمسجد',title:'عند الخروج من المنزل',text:'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',count:1,source:'أبو داود والترمذي'},
-{id:'h2',cat:'البيت والمسجد',title:'دخول المسجد',text:'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',count:1,source:'صحيح مسلم'},
-{id:'h3',cat:'البيت والمسجد',title:'الخروج من المسجد',text:'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',count:1,source:'صحيح مسلم'},
-{id:'f1',cat:'الطعام والشراب',title:'قبل الطعام',text:'بِسْمِ اللَّهِ',count:1,source:'صحيح البخاري ومسلم'},
-{id:'f2',cat:'الطعام والشراب',title:'بعد الطعام',text:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',count:1,source:'أبو داود والترمذي'},
-{id:'q1',cat:'أدعية قرآنية',title:'دعاء الخير في الدنيا والآخرة',text:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',count:1,source:'سورة البقرة: ٢٠١'},
-{id:'q2',cat:'أدعية قرآنية',title:'دعاء التيسير',text:'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي',count:1,source:'سورة طه: ٢٥–٢٦'},
-{id:'q3',cat:'أدعية قرآنية',title:'دعاء زيادة العلم',text:'رَبِّ زِدْنِي عِلْمًا',count:1,source:'سورة طه: ١١٤'},
-{id:'q4',cat:'أدعية قرآنية',title:'دعاء المغفرة والرحمة',text:'رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ',count:1,source:'سورة الأعراف: ٢٣'},
-{id:'q5',cat:'أدعية قرآنية',title:'دعاء الثبات',text:'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ',count:1,source:'سورة آل عمران: ٨'},
-{id:'p1',cat:'أدعية نبوية',title:'طلب العفو والعافية',text:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ',count:1,source:'أبو داود وابن ماجه'},
-{id:'p2',cat:'أدعية نبوية',title:'دعاء الهم والحزن',text:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',count:1,source:'صحيح البخاري'},
-{id:'p3',cat:'أدعية نبوية',title:'طلب الهداية والتقوى',text:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',count:1,source:'صحيح مسلم'},
-{id:'p4',cat:'أدعية نبوية',title:'يا مقلب القلوب',text:'يَا مُقَلِّبَ الْقُلُوبِ، ثَبِّتْ قَلْبِي عَلَى دِينِكَ',count:1,source:'الترمذي'},
-{id:'d1',cat:'أدعية متنوعة',title:'طلب العون على الذكر',text:'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',count:1,source:'أبو داود والنسائي'},
-{id:'d2',cat:'أدعية متنوعة',title:'دعاء الكرب',text:'لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ',count:1,source:'صحيح البخاري ومسلم'}
-];
-let duaActiveCategory='الكل',duaSearchQuery='';
-function getDuaCounts(){try{return JSON.parse(localStorage.getItem('hilal-dua-counts')||'{}')}catch(e){return {}}}
+
+let duaSelectedSection=null,duaSearchQuery='',duaShowFavorites=false;
 function getDuaFavorites(){try{return JSON.parse(localStorage.getItem('hilal-dua-favorites')||'[]')}catch(e){return []}}
 function renderDua(){
  activeTab='dua';
- const counts=getDuaCounts(),favorites=getDuaFavorites();
- const filtered=duaItems.filter(item=>(duaActiveCategory==='الكل'||duaActiveCategory==='المفضلة'||item.cat===duaActiveCategory)&&(item.title+' '+item.text+' '+item.cat).includes(duaSearchQuery.trim())&&(duaActiveCategory!=='المفضلة'||favorites.includes(item.id)));
- const cards=filtered.map(item=>{
-  const n=Number(counts[item.id]||0),done=n>=item.count,isFav=favorites.includes(item.id);
-  return '<article class="dua-card"><div class="dua-card-top"><span class="dua-card-category">'+item.cat+'</span><button class="dua-favorite '+(isFav?'active':'')+'" data-dua-favorite="'+item.id+'" aria-label="إضافة للمفضلة">'+(isFav?'♥':'♡')+'</button></div><h3>'+item.title+'</h3><p class="dua-arabic">'+escapeQuranText(item.text).replace(/\\n/g,'<br>')+'</p><div class="dua-card-foot"><span class="dua-source">'+item.source+'</span><div class="dua-actions"><button class="dua-copy" data-dua-copy="'+item.id+'">نسخ</button><button class="dua-counter '+(done?'done':'')+'" data-dua-count="'+item.id+'"><span>'+(done?'✓':n)+'</span><small> / '+item.count+'</small></button></div></div></article>';
- }).join('');
- app.innerHTML='<main class="dua-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>'+duaItems.length+' ذكراً ودعاءً</b><span>اقرأ واذكر الله بقلب حاضر</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-categories" role="tablist" aria-label="تصنيفات الأذكار">'+duaCategories.map(cat=>'<button type="button" class="dua-category '+(duaActiveCategory===cat?'active':'')+'" data-dua-category="'+cat+'">'+cat+'</button>').join('')+'</div><div class="dua-list-heading"><div><h2>'+(duaActiveCategory==='الكل'?'الأذكار والأدعية':duaActiveCategory)+'</h2><small>'+filtered.length+' عنصر</small></div><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaActiveCategory==='المفضلة'?'active':'')+'">♡ المفضلة</button></div><section class="dua-list">'+(cards||'<div class="dua-empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</div>')+'</section><div class="dua-bottom-space"></div></main><div class="toast" aria-live="polite"></div>';
- document.getElementById('duaBack').onclick=()=>{activeTab='home';render()};
- document.querySelectorAll('[data-dua-category]').forEach(btn=>btn.onclick=()=>{duaActiveCategory=btn.dataset.duaCategory;renderDua()});
+ const favorites=getDuaFavorites(),query=duaSearchQuery.trim().toLocaleLowerCase('ar');
+ const selected=duaLibrary.find(section=>section.id===duaSelectedSection);
+ const totalItems=duaLibrary.reduce((sum,section)=>sum+section.items.length,0);
+ const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
+ const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
+ const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).map(section=>'<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'"><span class="dua-topic-icon">'+section.icon+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية</b></button>').join('');
+ const itemCards=selected?selected.items.map((item,index)=>{
+  const id=selected.id+'-'+index,isFav=favorites.includes(id);
+  if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
+  return '<article class="dua-card dua-entry"><div class="dua-card-top"><span class="dua-card-category">'+escapeQuranText(selected.title)+'</span><button type="button" class="dua-favorite '+(isFav?'active':'')+'" data-dua-favorite="'+id+'" aria-label="إضافة للمفضلة">'+(isFav?'♥':'♡')+'</button></div><p class="dua-arabic">'+escapeQuranText(item)+'</p><div class="dua-card-foot"><span class="dua-source">من الموسوعة المرفقة</span><button type="button" class="dua-copy" data-dua-copy="'+id+'">نسخ الدعاء</button></div></article>';
+ }).join(''):'';
+ app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>25 باباً من الأذكار والأدعية</b><span>'+totalItems+' نصاً مرتبة حسب المناسبة</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-library-toolbar"><span>'+(selected?selected.icon+' '+escapeQuranText(selected.title):'اختر القسم الذي تريده')+'</span><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaShowFavorites?'active':'')+'">♡ المفضلة</button></div>'+(selected?'<div class="dua-detail-intro"><span class="dua-detail-icon">'+selected.icon+'</span><div><h2>'+escapeQuranText(selected.title)+'</h2><p>'+escapeQuranText(selected.description)+'</p><small>'+selected.items.length+' أذكار وأدعية في هذا القسم</small></div></div><section class="dua-list">'+(itemCards||'<div class="dua-empty">لا توجد أذكار مطابقة في هذا القسم.</div>')+'</section>':'<section class="dua-topic-grid">'+(categoryCards||'<div class="dua-empty">لا توجد أقسام مطابقة للبحث.</div>')+'</section>')+'<p class="dua-library-note">هذه موسوعة مختارة موسعة وليست حصرًا لكل ما ورد في المصادر. قد تختلف ألفاظ بعض الأذكار باختلاف الروايات.</p></main><div class="toast" aria-live="polite"></div>';
+ document.getElementById('duaBack').onclick=()=>{if(duaSelectedSection){duaSelectedSection=null;duaShowFavorites=false;renderDua()}else{activeTab='home';render()}};
+ document.querySelectorAll('[data-dua-open]').forEach(btn=>btn.onclick=()=>{duaSelectedSection=btn.dataset.duaOpen;duaShowFavorites=false;renderDua()});
  document.getElementById('duaSearch').oninput=e=>{duaSearchQuery=e.target.value;const pos=e.target.selectionStart;renderDua();const input=document.getElementById('duaSearch');input.focus();input.setSelectionRange(pos,pos)};
  document.getElementById('duaSearchClear').onclick=()=>{duaSearchQuery='';renderDua()};
- document.getElementById('duaFavoritesOnly').onclick=()=>{duaActiveCategory=duaActiveCategory==='المفضلة'?'الكل':'المفضلة';renderDua()};
- document.querySelectorAll('[data-dua-count]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.duaCount,item=duaItems.find(x=>x.id===id),saved=getDuaCounts();saved[id]=Math.min(item.count,Number(saved[id]||0)+1);localStorage.setItem('hilal-dua-counts',JSON.stringify(saved));const done=saved[id]>=item.count;btn.classList.toggle('done',done);btn.innerHTML='<span>'+(done?'✓':saved[id])+'</span><small> / '+item.count+'</small>';if(done)toast('تقبّل الله منك')});
+ document.getElementById('duaFavoritesOnly').onclick=()=>{duaShowFavorites=!duaShowFavorites;renderDua()};
  document.querySelectorAll('[data-dua-favorite]').forEach(btn=>btn.onclick=()=>{let saved=getDuaFavorites();const id=btn.dataset.duaFavorite;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem('hilal-dua-favorites',JSON.stringify(saved));renderDua()});
- document.querySelectorAll('[data-dua-copy]').forEach(btn=>btn.onclick=async()=>{const item=duaItems.find(x=>x.id===btn.dataset.duaCopy);try{await navigator.clipboard.writeText(item.title+'\\n'+item.text+'\\n'+item.source);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}});
+ document.querySelectorAll('[data-dua-copy]').forEach(btn=>btn.onclick=async()=>{const [sectionId,index]=btn.dataset.duaCopy.split('-');const section=duaLibrary.find(x=>x.id===sectionId),item=section?.items[Number(index)];try{await navigator.clipboard.writeText(item||'');toast('تم نسخ النص')}catch(e){toast('تعذر النسخ من المتصفح')}});
  window.scrollTo({top:0,behavior:'instant'});
 }
 
