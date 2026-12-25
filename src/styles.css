@@ -6278,3 +6278,56 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .year-picker-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:48vh}
  .year-picker-list .year-option{min-height:41px;font-size:13px}
 }
+
+
+/* Functional overflow menu and calendar date tools */
+.prayer-calendar-year-page .year-calendar-header{position:relative}
+.prayer-calendar-year-page .year-calendar-menu{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:40px;height:40px;border:1px solid rgba(20,160,112,.18)!important;border-radius:13px!important;
+  background:linear-gradient(145deg,#fff,#eff9f3)!important;box-shadow:0 4px 13px rgba(13,80,57,.09)!important;
+}
+.prayer-calendar-year-page .year-calendar-menu span{display:block;width:4px;height:4px;border-radius:50%;background:#0b8b61}
+.prayer-calendar-year-page .year-calendar-actions{
+  position:absolute;z-index:80;top:58px;right:12px;width:min(270px,calc(100vw - 48px));
+  padding:8px;border:1px solid rgba(18,150,105,.16);border-radius:18px;
+  background:rgba(255,255,255,.98);box-shadow:0 16px 42px rgba(12,44,31,.2);
+}
+.prayer-calendar-year-page .year-calendar-actions button{
+  width:100%;display:flex;align-items:center;gap:12px;padding:13px 12px;border:0;border-radius:12px;
+  background:transparent;color:#183b2d;text-align:right;cursor:pointer;font:inherit;
+}
+.prayer-calendar-year-page .year-calendar-actions button+button{border-top:1px solid #edf3ef}
+.prayer-calendar-year-page .year-calendar-actions button:hover{background:#eff9f3}
+.prayer-calendar-year-page .year-calendar-actions button span{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  background:#e8f6ee;color:#0b8b61;font-size:19px
+}
+.prayer-calendar-year-page .year-calendar-actions button b{font-size:14px;font-weight:800}
+.calendar-action-dialog{
+  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;
+  background:rgba(5,17,12,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)
+}
+.calendar-action-card{
+  position:relative;width:min(420px,100%);padding:25px 20px 22px;border:1px solid rgba(24,173,122,.2);
+  border-radius:25px;background:linear-gradient(150deg,#fff 0%,#f4faf6 100%);
+  box-shadow:0 24px 70px rgba(0,0,0,.25);color:#183b2d;text-align:center
+}
+.calendar-action-close{
+  position:absolute;top:12px;left:12px;width:34px;height:34px;border:0;border-radius:11px;
+  background:#eaf5ee;color:#187a56;font-size:23px;cursor:pointer
+}
+.calendar-action-symbol{width:48px;height:48px;margin:0 auto 10px;display:grid;place-items:center;border-radius:16px;background:#e5f5eb;color:#0b8b61;font-size:25px}
+.calendar-action-card h2{margin:0 0 17px;font-size:20px;font-weight:900}
+.calendar-date-pair{display:grid;gap:10px}
+.calendar-date-pair>div{padding:14px 12px;border:1px solid #e2eee6;border-radius:15px;background:#fff}
+.calendar-date-pair small{display:block;margin-bottom:6px;color:#789087;font-size:12px}
+.calendar-date-pair strong{display:block;color:#087b58;font-size:17px;font-weight:900}
+.calendar-action-note{margin:0 0 14px;color:#71877c;font-size:13px;line-height:1.7}
+.calendar-fast-list{display:grid;gap:7px;text-align:right}
+.calendar-fast-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;border:1px solid #e4eee7;border-radius:12px;background:#fff;font-size:12px}
+.calendar-fast-row b{color:#0a875e;font-size:11px;white-space:nowrap}
+.calendar-action-foot{display:block;margin-top:13px;color:#87988f;font-size:11px}
+.hijri-adjust-control{display:flex;align-items:center;justify-content:center;gap:20px;margin:19px 0 10px}
+.hijri-adjust-control button{width:48px;height:48px;border:0;border-radius:15px;background:linear-gradient(145deg,#19b982,#087c59);color:white;font-size:27px;box-shadow:0 5px 14px rgba(8,124,89,.2);cursor:pointer}
+.hijri-adjust-control strong{min-width:82px;color:#087b58;font-size:20px;font-weight:900}
