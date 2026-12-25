@@ -6036,7 +6036,7 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
 .year-cal-day{font-size:clamp(11px,1.55vw,15px);font-weight:600;color:#161616;font-variant-numeric:tabular-nums}
 .year-cal-day.is-current{width:27px;height:27px;border-radius:50%;background:#18ad7a;color:#fff;font-weight:900}
 .year-calendar-next-year{margin:104px 0 6px;text-align:right;font-size:clamp(34px,5vw,48px);font-weight:900;color:#080808}
-.year-calendar-nav{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 42px),730px);min-height:92px;padding:10px 18px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:4px;border-radius:60px;background:rgba(255,255,255,.97);box-shadow:0 12px 40px rgba(0,0,0,.13)}
+.year-calendar-nav{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 42px),730px);min-height:92px;padding:10px 18px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:4px;border-radius:60px;background:rgba(255,255,255,.97);box-shadow:0 12px 40px rgba(0,0,0,.13)}
 .year-calendar-nav button{height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:#111;cursor:pointer}
 .year-calendar-nav svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .year-calendar-nav button[data-year-tab="year"] svg rect{fill:currentColor;stroke:none}
