@@ -2080,7 +2080,13 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   modal.querySelector('.month-view-prev')?.addEventListener('click',()=>moveMonth(-1));
   modal.querySelector('.month-view-next')?.addEventListener('click',()=>moveMonth(1));
   document.addEventListener('keydown',onKey);
-  app.innerHTML='';app.appendChild(modal);window.scrollTo({top:0,behavior:'instant'});
+  app.innerHTML='';app.appendChild(modal);
+  if(view==='moon'){
+    const root=modal.querySelector('.calendar-moon-page.moon-cosmic-view');
+    const defaults={track:true,stats:true,calendar:true,stars:true,large:false};
+    try{const prefs={...defaults,...JSON.parse(localStorage.getItem('hilal-moon-settings')||'{}')};root?.classList.toggle('moon-hide-track',!prefs.track);root?.classList.toggle('moon-hide-stats',!prefs.stats);root?.classList.toggle('moon-hide-calendar',!prefs.calendar);root?.classList.toggle('moon-hide-stars',!prefs.stars);root?.classList.toggle('moon-large-orb',!!prefs.large)}catch(e){}
+  }
+  window.scrollTo({top:0,behavior:'instant'});
 }
 let qiblaOrientationHandler=null;
 let qiblaHeading=0;
