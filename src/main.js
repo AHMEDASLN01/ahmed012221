@@ -1995,9 +1995,18 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     };
     const restoreMoon=()=>{scrubber.value=String(todayIndex);previewMoon()};
     scrubber?.addEventListener('input',previewMoon);
+    // Preview only while the user is holding the slider; always restore the real current moon on release.
+    scrubber?.addEventListener('pointerdown',()=>{
+      window.addEventListener('pointerup',restoreMoon,{once:true});
+      window.addEventListener('pointercancel',restoreMoon,{once:true});
+      window.addEventListener('blur',restoreMoon,{once:true});
+    });
+    scrubber?.addEventListener('touchstart',()=>{
+      window.addEventListener('touchend',restoreMoon,{once:true,passive:true});
+      window.addEventListener('touchcancel',restoreMoon,{once:true,passive:true});
+    },{passive:true});
     scrubber?.addEventListener('change',restoreMoon);
-    scrubber?.addEventListener('pointerup',restoreMoon);
-    scrubber?.addEventListener('touchend',restoreMoon,{passive:true});
+    scrubber?.addEventListener('keyup',restoreMoon);
   }
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
   const menuButton=modal.querySelector('.year-calendar-menu');
