@@ -6730,6 +6730,7 @@ body .prayer-calendar-year-page nav.year-calendar-nav button svg{
 .calendar-event-info p{margin:0;color:#758078;font-size:11px;line-height:1.6}
 .calendar-event-info small{display:block;margin-top:5px;color:#a18a58;font-size:10px;font-weight:750}
 .calendar-event-star{color:#c7a45a;font-size:23px}
+.calendar-event-countdown{position:absolute;left:12px;top:50%;transform:translateY(-50%);min-width:58px;padding:7px 9px;border:1px solid rgba(196,154,72,.28);border-radius:12px;background:linear-gradient(145deg,#fffaf0,#f5eedf);color:#8b6a2e;font-size:11px;font-weight:900;text-align:center;white-space:nowrap;box-shadow:0 3px 10px rgba(90,70,30,.07)}
 .calendar-events-note{margin:15px 4px 0;color:#89928d;font-size:10px;line-height:1.7}
 .calendar-events-empty{padding:35px 18px;text-align:center;border:1px dashed #cfd9d2;border-radius:18px;color:#78877e;background:#fff}
 .prayer-calendar-year-page .year-calendar-nav button.active[data-year-tab="events"]{background:rgba(196,154,72,.12);color:#a47b2e}
