@@ -1805,19 +1805,61 @@ function openPrayerLogHistory(){
   requestAnimationFrame(()=>overlay.querySelector('.prayer-log-dialog')?.focus());
 }
 
+function getHijriAdjustment(){
+  try{return Math.max(-3,Math.min(3,Number(localStorage.getItem('hilal-hijri-adjustment')||0)))}catch(e){return 0}
+}
+function getAdjustedHijriDate(date){
+  const adjusted=new Date(date);adjusted.setDate(adjusted.getDate()+getHijriAdjustment());return adjusted;
+}
 function getPrayerHijriParts(date){
-  const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);
+  const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(getAdjustedHijriDate(date));
   return Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
 }
 function formatPrayerHijriDate(date,options={day:'numeric',month:'long',year:'numeric'}){
-  return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',options).format(date);
+  return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',options).format(getAdjustedHijriDate(date));
+}
+function openCalendarHeaderAction(action){
+  document.querySelector('.calendar-action-dialog')?.remove();
+  const today=new Date();today.setHours(12,0,0,0);
+  const digits=value=>String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  const overlay=document.createElement('div');overlay.className='calendar-action-dialog';
+  let title='',body='';
+  if(action==='today'){
+    title='تاريخ اليوم';
+    body='<div class="calendar-date-pair"><div><small>التاريخ الهجري</small><strong>'+formatPrayerHijriDate(today,{day:'numeric',month:'long',year:'numeric'})+'</strong></div><div><small>التاريخ الميلادي</small><strong>'+new Intl.DateTimeFormat('ar',{day:'numeric',month:'long',year:'numeric'}).format(today)+'</strong></div></div>';
+  }else if(action==='fasting'){
+    title='أيام الصيام';
+    const upcoming=[];
+    for(let i=0;i<35&&upcoming.length<6;i++){
+      const d=new Date(today);d.setDate(today.getDate()+i);
+      const hijri=getPrayerHijriParts(d),weekday=d.getDay();
+      if(weekday===1||weekday===4||[13,14,15].includes(hijri.day)){
+        const reasons=[];if(weekday===1)reasons.push('الاثنين');if(weekday===4)reasons.push('الخميس');if([13,14,15].includes(hijri.day))reasons.push('الأيام البيض');
+        upcoming.push('<div class="calendar-fast-row"><span>'+new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(d)+'</span><b>'+reasons.join(' • ')+'</b></div>');
+      }
+    }
+    body='<p class="calendar-action-note">مواعيد مقترحة لصيام التطوع القادم</p><div class="calendar-fast-list">'+upcoming.join('')+'</div><small class="calendar-action-foot">الأيام البيض: ١٣ و١٤ و١٥ من كل شهر هجري.</small>';
+  }else{
+    title='تعديل التاريخ الهجري';
+    body='<p class="calendar-action-note">قدّم أو أخّر التاريخ الهجري ليتوافق مع الرؤية المحلية للهلال.</p><div class="hijri-adjust-control"><button type="button" data-adjust="-1" aria-label="إنقاص يوم">−</button><strong>'+digits(getHijriAdjustment())+' يوم</strong><button type="button" data-adjust="1" aria-label="زيادة يوم">+</button></div><small class="calendar-action-foot">التعديل الحالي يطبّق على تواريخ التطبيق فقط.</small>';
+  }
+  overlay.innerHTML='<div class="calendar-action-card" role="dialog" aria-modal="true" aria-label="'+title+'"><button class="calendar-action-close" type="button" aria-label="إغلاق">×</button><div class="calendar-action-symbol">'+(action==='today'?'☾':action==='fasting'?'✧':'☷')+'</div><h2>'+title+'</h2>'+body+'</div>';
+  const close=()=>overlay.remove();
+  overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('.calendar-action-close'))close()});
+  overlay.querySelectorAll('[data-adjust]').forEach(btn=>btn.addEventListener('click',()=>{
+    const next=Math.max(-3,Math.min(3,getHijriAdjustment()+Number(btn.dataset.adjust)));
+    try{localStorage.setItem('hilal-hijri-adjustment',String(next))}catch(e){}
+    openCalendarHeaderAction('adjust');
+    const headerDate=document.querySelector('.prayer-heading p');if(headerDate)headerDate.textContent=formatPrayerHijriDate(new Date());
+  }));
+  document.body.appendChild(overlay);
 }
 
 function openPrayerCalendar(selectedYear){
   document.querySelector('.prayer-calendar-page')?.remove();
   const today=new Date();today.setHours(12,0,0,0);
   const hijriParts=date=>{
-    const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);
+    const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(getAdjustedHijriDate(date));
     return Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
   };
   const current=hijriParts(today),year=Number(selectedYear)||current.year;
@@ -1881,7 +1923,16 @@ function openPrayerCalendar(selectedYear){
   const closePicker=()=>{picker.hidden=true;trigger.setAttribute('aria-expanded','false')};
   const onKey=e=>{if(e.key==='Escape'&&!picker.hidden){closePicker();return}if(e.key==='Escape')close()};
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
-  modal.querySelector('.year-calendar-menu')?.addEventListener('click',()=>toast('خيارات التقويم قيد التجهيز'));
+  const menuButton=modal.querySelector('.year-calendar-menu');
+  menuButton?.addEventListener('click',()=>{
+    modal.querySelector('.year-calendar-actions')?.remove();
+    const panel=document.createElement('div');panel.className='year-calendar-actions';
+    panel.innerHTML='<button type="button" data-calendar-action="today"><span>☾</span><b>اليوم الهجري والميلادي</b></button><button type="button" data-calendar-action="fasting"><span>✧</span><b>الصيام</b></button><button type="button" data-calendar-action="adjust"><span>☷</span><b>تعديل الهجري</b></button>';
+    modal.querySelector('.year-calendar-shell')?.appendChild(panel);
+    panel.querySelectorAll('[data-calendar-action]').forEach(item=>item.addEventListener('click',()=>{panel.remove();openCalendarHeaderAction(item.dataset.calendarAction)}));
+    const dismiss=e=>{if(!panel.contains(e.target)&&e.target!==menuButton){panel.remove();document.removeEventListener('click',dismiss,true)}};
+    setTimeout(()=>document.addEventListener('click',dismiss,true),0);
+  });
   const selectYear=y=>{if(y>=1357&&y<=1499)openPrayerCalendar(y)};
   trigger?.addEventListener('click',()=>{picker.hidden=!picker.hidden;trigger.setAttribute('aria-expanded',String(!picker.hidden));if(!picker.hidden){const search=picker.querySelector('.year-picker-search');search.value='';picker.querySelectorAll('.year-option').forEach(btn=>btn.hidden=false);search.focus()}});
   picker?.querySelector('.year-picker-close')?.addEventListener('click',closePicker);
