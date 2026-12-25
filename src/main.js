@@ -1855,7 +1855,7 @@ function openCalendarHeaderAction(action){
   document.body.appendChild(overlay);
 }
 
-function openPrayerCalendar(selectedYear,calendarType){
+function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth){
   if(!calendarType){try{calendarType=localStorage.getItem('hilal-calendar-type')||'hijri'}catch(e){calendarType='hijri'}}
   if(calendarType!=='gregorian')calendarType='hijri';
   document.querySelector('.prayer-calendar-page')?.remove();
@@ -1897,31 +1897,35 @@ function openPrayerCalendar(selectedYear,calendarType){
     return {month,name:monthNames[index],start,days};
   });
   const dayOfWeekOffset=date=>date.getDay();
-  const monthHtml=months.map(item=>{
+  const activeMonth=Number(selectedMonth)||((year===(isGregorian?gregorianCurrent:current.year))?(isGregorian?today.getMonth()+1:current.month):1);
+  const visibleMonths=view==='month'?months.filter(item=>item.month===activeMonth):months;
+  const monthHtml=visibleMonths.map(item=>{
     const offset=dayOfWeekOffset(item.start);
+    const weekdays=view==='month'?['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].map(d=>'<span class="year-cal-weekday">'+d+'</span>').join(''):'';
     const cells=Array.from({length:offset},()=>'<span class="year-cal-blank" aria-hidden="true"></span>').concat(
       item.days.map(entry=>{
         const isToday=isGregorian?(year===gregorianCurrent&&entry.day===today.getDate()&&item.month===today.getMonth()+1):(year===current.year&&entry.day===current.day&&item.month===current.month);
         return '<span class="year-cal-day'+(isToday?' is-current':'')+'"'+(isToday?' aria-current="date"':'')+'>'+digits(entry.day)+'</span>';
       })
     ).join('');
-    return '<section class="year-cal-month"><h3'+(year===current.year&&item.month===current.month?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+cells+'</div></section>';
+    return '<section class="year-cal-month'+(view==='month'?' single-month-view':'')+'"><h3'+(year===(isGregorian?gregorianCurrent:current.year)&&item.month===(isGregorian?today.getMonth()+1:current.month)?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+weekdays+cells+'</div></section>';
   }).join('');
   const minYear=isGregorian?1938:1357,maxYear=isGregorian?2076:1499;
   const yearOptions=Array.from({length:maxYear-minYear+1},(_,i)=>minYear+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>'+(isGregorian?'م':'هـ')+'</small></button>').join('');
   const modal=document.createElement('main');
   modal.className='prayer-calendar-page prayer-calendar-year-page';
   modal.innerHTML='<div class="year-calendar-shell" dir="rtl">'+
-    '<header class="year-calendar-header"><button class="year-calendar-menu" type="button" aria-label="المزيد"><span></span><span></span><span></span></button><h1>السنة</h1><button class="year-calendar-back" type="button" aria-label="العودة إلى الصلاة">›</button></header>'+
+    '<header class="year-calendar-header"><button class="year-calendar-menu" type="button" aria-label="المزيد"><span></span><span></span><span></span></button><h1>'+(view==='month'?'الشهر':'السنة')+'</h1><button class="year-calendar-back" type="button" aria-label="العودة إلى الصلاة">›</button></header>'+
     '<div class="year-calendar-year-picker"><button type="button" class="year-calendar-prev" aria-label="السنة السابقة">‹</button><button type="button" class="year-picker-trigger" aria-expanded="false" aria-controls="yearPickerPanel"><span class="year-picker-caption">'+(isGregorian?'السنة الميلادية':'السنة الهجرية')+'</span><strong>'+digits(year)+(isGregorian?' م':' هـ')+'</strong><span class="year-picker-chevron">⌄</span></button><button type="button" class="year-calendar-next" aria-label="السنة التالية">›</button></div>'+
     '<section class="year-picker-panel" id="yearPickerPanel" hidden><div class="year-picker-panel-head"><div><strong>اختر السنة</strong><small>'+(isGregorian?'من ١٩٣٨ م إلى ٢٠٧٦ م':'من ١٣٥٧ هـ إلى ١٤٩٩ هـ')+'</small></div><button type="button" class="year-picker-close" aria-label="إغلاق">×</button></div><label class="year-picker-search-wrap"><span>⌕</span><input class="year-picker-search" type="search" placeholder="ابحث عن سنة..." inputmode="numeric"></label><div class="calendar-type-switch"><button type="button" data-calendar-type="hijri" class="'+(!isGregorian?'active':'')+'">هجري</button><button type="button" data-calendar-type="gregorian" class="'+(isGregorian?'active':'')+'">ميلادي</button></div><div class="year-picker-list">'+yearOptions+'</div><div class="year-picker-footer">'+(maxYear-minYear+1)+' سنة '+(isGregorian?'ميلادية':'هجرية')+' متاحة</div></section>'+
     '<div class="year-calendar-divider"></div>'+
-    '<div class="year-calendar-grid">'+monthHtml+'</div>'+
+    (view==='month'?'<div class="month-view-switch"><button type="button" class="month-view-prev" aria-label="الشهر السابق">‹</button><strong>'+monthNames[activeMonth-1]+' '+digits(year)+(isGregorian?' م':' هـ')+'</strong><button type="button" class="month-view-next" aria-label="الشهر التالي">›</button></div>':'')+
+    '<div class="year-calendar-grid'+(view==='month'?' single-month-grid':'')+'">'+monthHtml+'</div>'+
     '<nav class="year-calendar-nav" aria-label="أقسام التقويم">'+
       '<button type="button" data-year-tab="events"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg><span>المناسبات</span></button>'+
       '<button type="button" data-year-tab="moon"><svg viewBox="0 0 24 24"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg><span>القمر</span></button>'+
-      '<button type="button" data-year-tab="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span>الشهر</span></button>'+
-      '<button type="button" class="active" data-year-tab="year"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg><span>السنة</span></button>'+
+      '<button type="button" class="'+(view==='month'?'active':'')+'" data-year-tab="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span>الشهر</span></button>'+
+      '<button type="button" class="'+(view==='year'?'active':'')+'" data-year-tab="year"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg><span>السنة</span></button>'+
     '</nav></div>';
   const close=()=>{if(!modal.isConnected)return;document.removeEventListener('keydown',onKey);renderPrayer()};
   const picker=modal.querySelector('#yearPickerPanel');
@@ -1954,9 +1958,13 @@ function openPrayerCalendar(selectedYear,calendarType){
   modal.querySelector('.year-calendar-prev')?.addEventListener('click',()=>selectYear(Math.max(minYear,year-1)));
   modal.querySelector('.year-calendar-next')?.addEventListener('click',()=>selectYear(Math.min(maxYear,year+1)));
   modal.querySelectorAll('[data-year-tab]').forEach(btn=>btn.addEventListener('click',()=>{
-    if(btn.dataset.yearTab==='year')return;
-    toast(btn.dataset.yearTab==='month'?'عرض الشهر قيد التجهيز':btn.dataset.yearTab==='moon'?'مراحل القمر قيد التجهيز':'المناسبات قيد التجهيز');
+    if(btn.dataset.yearTab==='year'){openPrayerCalendar(year,calendarType,'year');return;}
+    if(btn.dataset.yearTab==='month'){openPrayerCalendar(year,calendarType,'month',activeMonth);return;}
+    toast(btn.dataset.yearTab==='moon'?'مراحل القمر قيد التجهيز':'المناسبات قيد التجهيز');
   }));
+  const moveMonth=delta=>{let y=year,m=activeMonth+delta;if(m<1){m=12;y--}if(m>12){m=1;y++}if(y>=minYear&&y<=maxYear)openPrayerCalendar(y,calendarType,'month',m)};
+  modal.querySelector('.month-view-prev')?.addEventListener('click',()=>moveMonth(-1));
+  modal.querySelector('.month-view-next')?.addEventListener('click',()=>moveMonth(1));
   document.addEventListener('keydown',onKey);
   app.innerHTML='';app.appendChild(modal);window.scrollTo({top:0,behavior:'instant'});
 }
