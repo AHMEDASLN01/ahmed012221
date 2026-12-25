@@ -1856,7 +1856,11 @@ function openCalendarHeaderAction(action){
 }
 
 function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth){
-  if(!calendarType){try{calendarType=localStorage.getItem('hilal-calendar-type')||'hijri'}catch(e){calendarType='hijri'}}
+  if(!calendarType){
+    calendarType=window.hilalCalendarType||'';
+    try{calendarType=localStorage.getItem('hilal-calendar-type')||sessionStorage.getItem('hilal-calendar-type')||calendarType||'hijri'}catch(e){calendarType=calendarType||'hijri'}
+  }
+  window.hilalCalendarType=calendarType;
   if(calendarType!=='gregorian')calendarType='hijri';
   document.querySelector('.prayer-calendar-page')?.remove();
   const today=new Date();today.setHours(12,0,0,0);
@@ -1970,7 +1974,9 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   picker?.querySelectorAll('[data-calendar-type]').forEach(btn=>btn.addEventListener('click',()=>{
     const nextType=btn.dataset.calendarType;
     const nextYear=nextType==='gregorian'?gregorianCurrent:current.year;
+    window.hilalCalendarType=nextType;
     try{localStorage.setItem('hilal-calendar-type',nextType)}catch(e){}
+    try{sessionStorage.setItem('hilal-calendar-type',nextType)}catch(e){}
     openPrayerCalendar(nextYear,nextType,view,view==='month'?activeMonth:undefined);
   }));
   picker?.querySelector('.year-picker-search')?.addEventListener('input',e=>{const q=e.target.value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));picker.querySelectorAll('.year-option').forEach(btn=>{btn.hidden=!btn.dataset.yearValue.includes(q)})});
