@@ -6551,3 +6551,12 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
   .prayer-calendar-year-page .year-calendar-grid.single-month-grid .year-cal-blank{height:clamp(39px,11vw,50px)}
   .prayer-calendar-year-page .year-calendar-grid.single-month-grid .year-cal-day.is-current{height:clamp(39px,11vw,50px)}
 }
+
+
+/* Main bottom navigation icons: clean white instead of emerald */
+.bottom-nav .nav-item .nav-icon svg,
+.bottom-nav .nav-item .nav-icon svg .nav-accent,
+.bottom-nav .nav-item.active .nav-icon svg .nav-accent{
+  stroke:#ffffff!important;
+}
+.bottom-nav .nav-item{color:#ffffff!important}
