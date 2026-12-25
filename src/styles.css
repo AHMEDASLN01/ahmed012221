@@ -6922,3 +6922,43 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-header{direction:l
 .moon-hide-track .moon-phase-track,.moon-hide-stats .moon-cosmic-stats,.moon-hide-calendar .moon-cosmic-calendar{display:none!important}
 .moon-hide-stars .moon-cosmic-stars{display:none!important}
 .moon-large-orb .moon-hero-orbit{width:min(86vw,410px)}
+
+/* Lunar calendar layout inspired by the supplied reference */
+body:has(.calendar-moon-page.moon-cosmic-view) .prayer-calendar-year-page{background:#030405!important}
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:transparent!important}
+.prayer-calendar-year-page .calendar-moon-page.moon-cosmic-view{padding:22px 18px 30px!important;min-height:100vh;background:transparent!important;display:flex;flex-direction:column;gap:16px}
+.moon-cosmic-view .moon-cosmic-meta{margin:0 0 2px;gap:5px}
+.moon-info-panel{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px;padding:28px 22px;border-radius:30px;background:#181818;border:1px solid rgba(255,255,255,.025);min-height:245px;align-content:space-between}
+.moon-info-item{display:flex;flex-direction:column;gap:13px}
+.moon-info-item:nth-child(odd){align-items:flex-start;text-align:right}
+.moon-info-item:nth-child(even){align-items:flex-end;text-align:left}
+.moon-info-item span{color:#aaa;font-size:clamp(14px,3.5vw,19px)}
+.moon-info-item b{color:#fff;font-size:clamp(25px,6vw,37px);font-weight:800;white-space:nowrap}
+.moon-month-card{background:#181818;border-radius:30px;padding:22px 15px 30px;min-height:560px;border:1px solid rgba(255,255,255,.025);flex:1}
+.moon-month-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;color:#fff}
+.moon-month-header b{font-size:clamp(19px,4.8vw,25px)}
+.moon-month-header button{width:42px;height:38px;border:0;background:transparent;color:#c9c9c9;font-size:34px;line-height:1}
+.moon-weekdays,.moon-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));direction:rtl;text-align:center}
+.moon-weekdays{margin-bottom:22px}
+.moon-weekdays span{font-size:14px;color:#b8b8b8}
+.moon-month-grid{row-gap:16px}
+.moon-calendar-blank{min-height:64px}
+.moon-calendar-day{min-width:0;min-height:64px;padding:5px 1px;border:0;border-radius:19px;background:transparent;color:#c9c9c9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.moon-calendar-day span{font-size:19px;line-height:1.2}
+.moon-calendar-day.is-today{background:#08b982;color:#fff}
+.moon-mini-phase{display:block;position:relative;width:29px;height:29px;border-radius:50%;background:#090b0f;border:1.5px solid #343a40;overflow:hidden;box-shadow:inset 0 0 3px #000}
+.moon-mini-phase:before{content:"";position:absolute;inset:0;border-radius:50%;background:#f1efdf;box-shadow:inset -3px 0 4px #c9c5b5}
+.moon-mini-phase.new:before{opacity:0}
+.moon-mini-phase.waxing-crescent:before{clip-path:ellipse(34% 50% at 100% 50%)}
+.moon-mini-phase.first-quarter:before{clip-path:inset(0 0 0 50%)}
+.moon-mini-phase.waxing-gibbous:before{clip-path:ellipse(43% 50% at 75% 50%)}
+.moon-mini-phase.full:before{clip-path:circle(49%)}
+.moon-mini-phase.waning-gibbous:before{clip-path:ellipse(43% 50% at 25% 50%)}
+.moon-mini-phase.last-quarter:before{clip-path:inset(0 50% 0 0)}
+.moon-mini-phase.waning-crescent:before{clip-path:ellipse(34% 50% at 0% 50%)}
+.moon-calendar-day.is-today .moon-mini-phase{border-color:#e5e5e5}
+.moon-calendar-day.is-today span{font-weight:900}
+.moon-hide-stats .moon-info-panel,.moon-hide-calendar .moon-month-card{display:none!important}
+.moon-hide-track .moon-month-card{display:none!important}
+.moon-hide-stars .moon-cosmic-stars{display:none!important}
+@media(max-width:420px){.moon-info-panel{min-height:210px;padding:23px 18px}.moon-month-card{padding:19px 10px 25px}.moon-calendar-day{min-height:57px}.moon-mini-phase{width:26px;height:26px}.moon-calendar-day span{font-size:17px}}
