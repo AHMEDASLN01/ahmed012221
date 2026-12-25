@@ -1910,6 +1910,27 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     ).join('');
     return '<section class="year-cal-month'+(view==='month'?' single-month-view':'')+'"><h3'+(year===(isGregorian?gregorianCurrent:current.year)&&item.month===(isGregorian?today.getMonth()+1:current.month)?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+weekdays+cells+'</div></section>';
   }).join('');
+  const eventDefinitions=[
+    {month:1,day:1,title:'رأس السنة الهجرية',kind:'مناسبة',description:'بداية عام هجري جديد.'},
+    {month:1,day:10,title:'يوم عاشوراء',kind:'صيام مستحب',description:'يوم مبارك يُستحب صيامه.'},
+    {month:3,day:12,title:'المولد النبوي الشريف',kind:'مناسبة',description:'ذكرى مولد النبي محمد ﷺ.'},
+    {month:7,day:27,title:'الإسراء والمعراج',kind:'مناسبة',description:'ذكرى رحلة الإسراء والمعراج.'},
+    {month:8,day:15,title:'ليلة النصف من شعبان',kind:'ليلة مباركة',description:'ليلة النصف من شهر شعبان.'},
+    {month:9,day:1,title:'أول أيام رمضان',kind:'بداية شهر',description:'بداية شهر الصيام والقيام.'},
+    {month:9,day:27,title:'ليلة القدر (موعد تقديري)',kind:'ليلة مباركة',description:'ليلة مباركة يُلتمس فضلها في العشر الأواخر.'},
+    {month:10,day:1,title:'عيد الفطر المبارك',kind:'عيد',description:'أول أيام عيد الفطر.'},
+    {month:12,day:9,title:'يوم عرفة',kind:'صيام مستحب',description:'يوم عظيم، ويُستحب لغير الحاج صيامه.'},
+    {month:12,day:10,title:'عيد الأضحى المبارك',kind:'عيد',description:'أول أيام عيد الأضحى.'}
+  ];
+  const eventMatches=[];
+  months.forEach(monthItem=>monthItem.days.forEach(entry=>{
+    const hp=hijriParts(entry.date);
+    if(eventDefinitions.some(ev=>ev.month===hp.month&&ev.day===hp.day)){
+      const ev=eventDefinitions.find(item=>item.month===hp.month&&item.day===hp.day);
+      eventMatches.push({...ev,date:entry.date,hijriDay:hp.day,hijriMonth:hp.month});
+    }
+  }));
+  const eventHtml='<section class="calendar-events-page"><div class="calendar-events-heading"><span class="events-heading-icon">✦</span><div><h2>مناسبات العام</h2><p>'+(isGregorian?'المناسبات الإسلامية الموافقة لعام ':'مناسبات السنة الهجرية ')+digits(year)+(isGregorian?' م':' هـ')+'</p></div></div>'+(eventMatches.length?'<div class="calendar-events-list">'+eventMatches.map((ev,index)=>'<article class="calendar-event-card '+(ev.kind==='عيد'?'event-eid':'')+'"><div class="calendar-event-date"><strong>'+digits(ev.date.getDate())+'</strong><span>'+monthNames[isGregorian?ev.date.getMonth():ev.hijriMonth-1]+'</span></div><div class="calendar-event-info"><span class="calendar-event-kind">'+ev.kind+'</span><h3>'+ev.title+'</h3><p>'+ev.description+'</p><small>'+digits(ev.hijriDay)+' '+['','محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'][ev.hijriMonth]+' هـ</small></div><span class="calendar-event-star">✧</span></article>').join('')+'</div>':'<div class="calendar-events-empty">لا توجد مناسبات ظاهرة لهذا العام.</div>')+'<p class="calendar-events-note">* التواريخ مبنية على تقويم أم القرى وقد تختلف بحسب ثبوت رؤية الهلال.</p></section>';
   const minYear=isGregorian?1938:1357,maxYear=isGregorian?2076:1499;
   const yearOptions=Array.from({length:maxYear-minYear+1},(_,i)=>minYear+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>'+(isGregorian?'م':'هـ')+'</small></button>').join('');
   const modal=document.createElement('main');
@@ -1920,9 +1941,9 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     '<section class="year-picker-panel" id="yearPickerPanel" hidden><div class="year-picker-panel-head"><div><strong>اختر السنة</strong><small>'+(isGregorian?'من ١٩٣٨ م إلى ٢٠٧٦ م':'من ١٣٥٧ هـ إلى ١٤٩٩ هـ')+'</small></div><button type="button" class="year-picker-close" aria-label="إغلاق">×</button></div><label class="year-picker-search-wrap"><span>⌕</span><input class="year-picker-search" type="search" placeholder="ابحث عن سنة..." inputmode="numeric"></label><div class="calendar-type-switch"><button type="button" data-calendar-type="hijri" class="'+(!isGregorian?'active':'')+'">هجري</button><button type="button" data-calendar-type="gregorian" class="'+(isGregorian?'active':'')+'">ميلادي</button></div><div class="year-picker-list">'+yearOptions+'</div><div class="year-picker-footer">'+(maxYear-minYear+1)+' سنة '+(isGregorian?'ميلادية':'هجرية')+' متاحة</div></section>'+
     '<div class="year-calendar-divider"></div>'+
     (view==='month'?'<div class="month-view-switch"><button type="button" class="month-view-prev" aria-label="الشهر السابق">‹</button><strong>'+monthNames[activeMonth-1]+' '+digits(year)+(isGregorian?' م':' هـ')+'</strong><button type="button" class="month-view-next" aria-label="الشهر التالي">›</button></div>':'')+
-    '<div class="year-calendar-grid'+(view==='month'?' single-month-grid':'')+'">'+monthHtml+'</div>'+
+    (view==='events'?eventHtml:'<div class="year-calendar-grid'+(view==='month'?' single-month-grid':'')+'">'+monthHtml+'</div>')+
     '<nav class="year-calendar-nav" aria-label="أقسام التقويم">'+
-      '<button type="button" data-year-tab="events"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg><span>المناسبات</span></button>'+
+      '<button type="button" class="'+(view==='events'?'active':'')+'" data-year-tab="events"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/><path d="M19 18.5l.8 1.6 1.7.3-1.2 1.1.3 1.7-1.6-.8-1.5.8.3-1.7-1.2-1.1 1.7-.3z"/></svg><span>المناسبات</span></button>'+
       '<button type="button" data-year-tab="moon"><svg viewBox="0 0 24 24"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg><span>القمر</span></button>'+
       '<button type="button" class="'+(view==='month'?'active':'')+'" data-year-tab="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span>الشهر</span></button>'+
       '<button type="button" class="'+(view==='year'?'active':'')+'" data-year-tab="year"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg><span>السنة</span></button>'+
@@ -1960,7 +1981,8 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   modal.querySelectorAll('[data-year-tab]').forEach(btn=>btn.addEventListener('click',()=>{
     if(btn.dataset.yearTab==='year'){openPrayerCalendar(year,calendarType,'year');return;}
     if(btn.dataset.yearTab==='month'){openPrayerCalendar(year,calendarType,'month',activeMonth);return;}
-    toast(btn.dataset.yearTab==='moon'?'مراحل القمر قيد التجهيز':'المناسبات قيد التجهيز');
+    if(btn.dataset.yearTab==='events'){openPrayerCalendar(year,calendarType,'events');return;}
+    toast('مراحل القمر قيد التجهيز');
   }));
   const moveMonth=delta=>{let y=year,m=activeMonth+delta;if(m<1){m=12;y--}if(m>12){m=1;y++}if(y>=minYear&&y<=maxYear)openPrayerCalendar(y,calendarType,'month',m)};
   modal.querySelector('.month-view-prev')?.addEventListener('click',()=>moveMonth(-1));
