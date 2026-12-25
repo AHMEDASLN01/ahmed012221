@@ -6985,3 +6985,19 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
 .dua-empty{padding:35px 15px;text-align:center;color:#c8bda6;border:1px dashed rgba(220,197,151,.25);border-radius:18px}.dua-bottom-space{height:15px}
 @media(max-width:900px){.dua-header,.dua-welcome,.dua-search,.dua-categories,.dua-list-heading,.dua-list{margin-left:14px;margin-right:14px}.dua-welcome{margin-top:8px}}
 @media(max-width:520px){.dua-header{padding-top:18px}.dua-welcome{padding:20px 14px 15px;border-radius:19px}.dua-welcome-bottom{font-size:10px}.dua-card{padding:14px 13px 12px}.dua-card-foot{align-items:flex-start}.dua-source{max-width:110px;line-height:1.6}.dua-arabic{font-size:21px}.dua-category{padding:9px 12px}.dua-list{gap:10px}}
+
+
+/* Categorized Dua & Adhkar library */
+.dua-library-toolbar{max-width:840px;margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f1dfb6;font-size:14px;font-weight:800}
+.dua-topic-grid{max-width:840px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.dua-topic-card{min-width:0;min-height:150px;padding:17px 13px 14px;border:1px solid rgba(215,185,123,.28);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));color:#f7edda;text-align:right;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:0 9px 22px rgba(0,0,0,.14);transition:transform .18s,border-color .18s}
+.dua-topic-card:active{transform:scale(.98)}.dua-topic-card:hover{border-color:rgba(226,195,132,.7)}
+.dua-topic-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,rgba(210,174,104,.24),rgba(255,255,255,.06));font-size:25px}
+.dua-topic-title{font-size:14px;font-weight:800;line-height:1.55;color:#f8e8c5}.dua-topic-card small{font-size:11px;color:#c3bdaf;line-height:1.5}.dua-topic-card b{margin-top:auto;color:#d9bb7d;font-size:10px}
+.dua-detail-intro{max-width:840px;margin:0 auto 16px;padding:17px;border:1px solid rgba(220,194,142,.24);border-radius:20px;background:rgba(255,255,255,.055);display:flex;align-items:center;gap:14px}
+.dua-detail-icon{width:58px;height:58px;flex:0 0 58px;border-radius:18px;display:grid;place-items:center;background:rgba(209,174,105,.16);font-size:31px}
+.dua-detail-intro h2{margin:0 0 4px;color:#f7e8c7;font-size:18px}.dua-detail-intro p{margin:0 0 5px;color:#c6c0b2;font-size:12px}.dua-detail-intro small{color:#d4b879;font-size:10px}
+.dua-entry .dua-arabic{white-space:pre-line;text-align:right;line-height:2.05;margin:12px 0 15px}.dua-entry .dua-card-foot{align-items:center}
+.dua-library-note{max-width:840px;margin:22px auto 8px;padding:13px 15px;border:1px solid rgba(220,197,151,.14);border-radius:14px;color:#bdb6a6;font-size:11px;line-height:1.8;text-align:center;background:rgba(255,255,255,.035)}
+@media(max-width:900px){.dua-library-toolbar,.dua-topic-grid,.dua-detail-intro,.dua-library-note{margin-left:14px;margin-right:14px}}
+@media(max-width:560px){.dua-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dua-topic-card{min-height:142px;padding:14px 11px}.dua-topic-title{font-size:13px}.dua-library-toolbar{font-size:12px}.dua-detail-intro{padding:14px}.dua-detail-icon{width:50px;height:50px;flex-basis:50px}}
