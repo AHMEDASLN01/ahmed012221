@@ -1860,12 +1860,13 @@ function openPrayerCalendar(selectedYear){
     ).join('');
     return '<section class="year-cal-month"><h3'+(year===current.year&&item.month===current.month?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+cells+'</div></section>';
   }).join('');
-  const yearOptions=Array.from({length:143},(_,i)=>1357+i).map(y=>'<option value="'+y+'"'+(y===year?' selected':'')+'>'+digits(y)+' هـ</option>').join('');
+  const yearOptions=Array.from({length:143},(_,i)=>1357+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>هـ</small></button>').join('');
   const modal=document.createElement('main');
   modal.className='prayer-calendar-page prayer-calendar-year-page';
   modal.innerHTML='<div class="year-calendar-shell" dir="rtl">'+
     '<header class="year-calendar-header"><button class="year-calendar-menu" type="button" aria-label="المزيد"><span></span><span></span><span></span></button><h1>السنة</h1><button class="year-calendar-back" type="button" aria-label="العودة إلى الصلاة">›</button></header>'+
-    '<div class="year-calendar-year-picker"><button type="button" class="year-calendar-prev" aria-label="السنة السابقة">‹</button><label class="year-calendar-title" for="hijriYearSelect">'+digits(year)+' هـ</label><select id="hijriYearSelect" aria-label="اختر السنة الهجرية">'+yearOptions+'</select><button type="button" class="year-calendar-next" aria-label="السنة التالية">›</button></div>'+
+    '<div class="year-calendar-year-picker"><button type="button" class="year-calendar-prev" aria-label="السنة السابقة">‹</button><button type="button" class="year-picker-trigger" aria-expanded="false" aria-controls="yearPickerPanel"><span class="year-picker-caption">السنة الهجرية</span><strong>'+digits(year)+' هـ</strong><span class="year-picker-chevron">⌄</span></button><button type="button" class="year-calendar-next" aria-label="السنة التالية">›</button></div>'+
+    '<section class="year-picker-panel" id="yearPickerPanel" hidden><div class="year-picker-panel-head"><div><strong>اختر السنة</strong><small>من ١٣٥٧ هـ إلى ١٤٩٩ هـ</small></div><button type="button" class="year-picker-close" aria-label="إغلاق">×</button></div><label class="year-picker-search-wrap"><span>⌕</span><input class="year-picker-search" type="search" placeholder="ابحث عن سنة..." inputmode="numeric"></label><div class="year-picker-list">'+yearOptions+'</div><div class="year-picker-footer">١٤٣ سنة هجرية متاحة</div></section>'+
     '<div class="year-calendar-divider"></div>'+
     '<div class="year-calendar-grid">'+monthHtml+'</div>'+
     '<nav class="year-calendar-nav" aria-label="أقسام التقويم">'+
@@ -1875,11 +1876,18 @@ function openPrayerCalendar(selectedYear){
       '<button type="button" class="active" data-year-tab="year"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg><span>السنة</span></button>'+
     '</nav></div>';
   const close=()=>{if(!modal.isConnected)return;document.removeEventListener('keydown',onKey);renderPrayer()};
-  const onKey=e=>{if(e.key==='Escape')close()};
+  const picker=modal.querySelector('#yearPickerPanel');
+  const trigger=modal.querySelector('.year-picker-trigger');
+  const closePicker=()=>{picker.hidden=true;trigger.setAttribute('aria-expanded','false')};
+  const onKey=e=>{if(e.key==='Escape'&&!picker.hidden){closePicker();return}if(e.key==='Escape')close()};
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
   modal.querySelector('.year-calendar-menu')?.addEventListener('click',()=>toast('خيارات التقويم قيد التجهيز'));
   const selectYear=y=>{if(y>=1357&&y<=1499)openPrayerCalendar(y)};
-  modal.querySelector('#hijriYearSelect')?.addEventListener('change',e=>selectYear(Number(e.target.value)));
+  trigger?.addEventListener('click',()=>{picker.hidden=!picker.hidden;trigger.setAttribute('aria-expanded',String(!picker.hidden));if(!picker.hidden){const search=picker.querySelector('.year-picker-search');search.value='';picker.querySelectorAll('.year-option').forEach(btn=>btn.hidden=false);search.focus()}});
+  picker?.querySelector('.year-picker-close')?.addEventListener('click',closePicker);
+  picker?.querySelector('.year-picker-search')?.addEventListener('input',e=>{const q=e.target.value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));picker.querySelectorAll('.year-option').forEach(btn=>{btn.hidden=!btn.dataset.yearValue.includes(q)})});
+  picker?.querySelectorAll('.year-option').forEach(btn=>btn.addEventListener('click',()=>{closePicker();selectYear(Number(btn.dataset.yearValue))}));
+  picker?.addEventListener('click',e=>{if(e.target===picker)closePicker()});
   modal.querySelector('.year-calendar-prev')?.addEventListener('click',()=>selectYear(year-1));
   modal.querySelector('.year-calendar-next')?.addEventListener('click',()=>selectYear(year+1));
   modal.querySelectorAll('[data-year-tab]').forEach(btn=>btn.addEventListener('click',()=>{
