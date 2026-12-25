@@ -1860,7 +1860,7 @@ function openPrayerCalendar(selectedYear){
     ).join('');
     return '<section class="year-cal-month"><h3'+(year===current.year&&item.month===current.month?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+cells+'</div></section>';
   }).join('');
-  const yearOptions=Array.from({length:101},(_,i)=>1400+i).map(y=>'<option value="'+y+'"'+(y===year?' selected':'')+'>'+digits(y)+' هـ</option>').join('');
+  const yearOptions=Array.from({length:143},(_,i)=>1357+i).map(y=>'<option value="'+y+'"'+(y===year?' selected':'')+'>'+digits(y)+' هـ</option>').join('');
   const modal=document.createElement('main');
   modal.className='prayer-calendar-page prayer-calendar-year-page';
   modal.innerHTML='<div class="year-calendar-shell" dir="rtl">'+
@@ -1878,7 +1878,7 @@ function openPrayerCalendar(selectedYear){
   const onKey=e=>{if(e.key==='Escape')close()};
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
   modal.querySelector('.year-calendar-menu')?.addEventListener('click',()=>toast('خيارات التقويم قيد التجهيز'));
-  const selectYear=y=>{if(y>=1400&&y<=1500)openPrayerCalendar(y)};
+  const selectYear=y=>{if(y>=1357&&y<=1499)openPrayerCalendar(y)};
   modal.querySelector('#hijriYearSelect')?.addEventListener('change',e=>selectYear(Number(e.target.value)));
   modal.querySelector('.year-calendar-prev')?.addEventListener('click',()=>selectYear(year-1));
   modal.querySelector('.year-calendar-next')?.addEventListener('click',()=>selectYear(year+1));
