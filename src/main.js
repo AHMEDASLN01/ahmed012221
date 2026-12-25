@@ -2008,14 +2008,49 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     scrubber?.addEventListener('change',restoreMoon);
     scrubber?.addEventListener('keyup',restoreMoon);
   }
+
+/* Personal moon display preferences */
+(function applySavedMoonPreferences(){
+  const root=document.querySelector('.calendar-moon-page.moon-cosmic-view');
+  if(!root)return;
+  const defaults={track:true,stats:true,calendar:true,stars:true,large:false};
+  try{
+    const prefs={...defaults,...JSON.parse(localStorage.getItem('hilal-moon-settings')||'{}')};
+    root.classList.toggle('moon-hide-track',!prefs.track);
+    root.classList.toggle('moon-hide-stats',!prefs.stats);
+    root.classList.toggle('moon-hide-calendar',!prefs.calendar);
+    root.classList.toggle('moon-hide-stars',!prefs.stars);
+    root.classList.toggle('moon-large-orb',!!prefs.large);
+  }catch(e){}
+})();
+
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
   const menuButton=modal.querySelector('.year-calendar-menu');
   menuButton?.addEventListener('click',()=>{
     modal.querySelector('.year-calendar-actions')?.remove();
     const panel=document.createElement('div');panel.className='year-calendar-actions';
-    panel.innerHTML='<button type="button" data-calendar-action="today"><span>☾</span><b>اليوم الهجري والميلادي</b></button><button type="button" data-calendar-action="fasting"><span>✧</span><b>الصيام</b></button><button type="button" data-calendar-action="adjust"><span>☷</span><b>تعديل الهجري</b></button>';
+    panel.innerHTML='<button type="button" data-calendar-action="moon-settings"><span>⚙</span><b>إعدادات القمر</b></button><button type="button" data-calendar-action="today"><span>☾</span><b>اليوم الهجري والميلادي</b></button><button type="button" data-calendar-action="fasting"><span>✧</span><b>الصيام</b></button><button type="button" data-calendar-action="adjust"><span>☷</span><b>تعديل الهجري</b></button>';
     modal.querySelector('.year-calendar-shell')?.appendChild(panel);
-    panel.querySelectorAll('[data-calendar-action]').forEach(item=>item.addEventListener('click',()=>{panel.remove();openCalendarHeaderAction(item.dataset.calendarAction)}));
+    panel.querySelectorAll('[data-calendar-action]').forEach(item=>item.addEventListener('click',()=>{
+      panel.remove();
+      if(item.dataset.calendarAction==='moon-settings'){
+        const defaults={track:true,stats:true,calendar:true,stars:true,large:false};
+        let prefs=defaults;
+        try{prefs={...defaults,...JSON.parse(localStorage.getItem('hilal-moon-settings')||'{}')}}catch(e){}
+        const settings=document.createElement('section');settings.className='moon-settings-panel';settings.setAttribute('role','dialog');settings.setAttribute('aria-modal','true');settings.setAttribute('aria-label','إعدادات القمر');
+        const options=[['track','إظهار شريط أطوار القمر','التنقل بين أيام الشهر'],['stats','إظهار معلومات القمر','نسبة الإضاءة وعمر القمر'],['calendar','إظهار تقويم الأطوار','مواعيد المحاق والبدر والتربيع'],['stars','إظهار خلفية النجوم','نجوم وخلفية فضائية'],['large','تكبير صورة القمر','عرض أكبر لصورة القمر']];
+        settings.innerHTML='<div class="moon-settings-card"><header><div><small>تخصيص العرض</small><h2>إعدادات القمر</h2></div><button type="button" class="moon-settings-close" aria-label="إغلاق">×</button></header><p class="moon-settings-intro">تحكّم بعناصر صفحة القمر واحفظ تفضيلاتك على هذا الجهاز.</p><div class="moon-settings-options">'+options.map(([key,title,desc])=>'<label class="moon-settings-option"><span><b>'+title+'</b><small>'+desc+'</small></span><input type="checkbox" data-moon-pref="'+key+'" '+(prefs[key]?'checked':'')+'><i></i></label>').join('')+'</div><footer><button type="button" class="moon-settings-reset">استعادة الافتراضي</button><button type="button" class="moon-settings-done">حفظ الإعدادات</button></footer></div>';
+        modal.querySelector('.year-calendar-shell')?.appendChild(settings);
+        const applyPrefs=()=>{const root=modal.querySelector('.calendar-moon-page');if(!root)return;root.classList.toggle('moon-hide-track',!prefs.track);root.classList.toggle('moon-hide-stats',!prefs.stats);root.classList.toggle('moon-hide-calendar',!prefs.calendar);root.classList.toggle('moon-hide-stars',!prefs.stars);root.classList.toggle('moon-large-orb',!!prefs.large)};
+        settings.querySelectorAll('[data-moon-pref]').forEach(input=>input.addEventListener('change',()=>{prefs[input.dataset.moonPref]=input.checked;applyPrefs()}));
+        settings.querySelector('.moon-settings-close').addEventListener('click',()=>settings.remove());
+        settings.querySelector('.moon-settings-reset').addEventListener('click',()=>{prefs={...defaults};settings.querySelectorAll('[data-moon-pref]').forEach(input=>input.checked=prefs[input.dataset.moonPref]);applyPrefs()});
+        settings.querySelector('.moon-settings-done').addEventListener('click',()=>{try{localStorage.setItem('hilal-moon-settings',JSON.stringify(prefs))}catch(e){}applyPrefs();settings.remove()});
+        applyPrefs();
+        return;
+      }
+      openCalendarHeaderAction(item.dataset.calendarAction);
+    }));
     const dismiss=e=>{if(!panel.contains(e.target)&&e.target!==menuButton){panel.remove();document.removeEventListener('click',dismiss,true)}};
     setTimeout(()=>document.addEventListener('click',dismiss,true),0);
   });
