@@ -6708,3 +6708,39 @@ body .prayer-calendar-year-page nav.year-calendar-nav button svg{
     border-radius:14px!important;
   }
 }
+
+
+/* Islamic occasions view */
+.prayer-calendar-year-page .calendar-events-page{max-width:690px;margin:8px auto 30px;padding:0 2px}
+.calendar-events-heading{display:flex;align-items:center;gap:14px;margin:8px 0 20px;padding:18px 20px;border:1px solid #e7e9e7;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f0f8f3 100%);box-shadow:0 7px 22px rgba(20,50,35,.055)}
+.events-heading-icon{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:16px;background:linear-gradient(145deg,#d8b66a,#f4e4b8);color:#fff;font-size:27px;box-shadow:0 5px 14px rgba(181,143,61,.2)}
+.calendar-events-heading h2{margin:0 0 4px;color:#172d25;font-size:21px;font-weight:900}
+.calendar-events-heading p{margin:0;color:#77877f;font-size:12px;font-weight:650}
+.calendar-events-list{display:grid;gap:11px}
+.calendar-event-card{position:relative;display:flex;align-items:center;gap:15px;min-height:112px;padding:14px 16px;border:1px solid #e8e9e8;border-radius:19px;background:rgba(255,255,255,.92);box-shadow:0 5px 17px rgba(24,40,32,.045);overflow:hidden}
+.calendar-event-card:before{content:"";position:absolute;right:0;top:14px;bottom:14px;width:4px;border-radius:5px;background:#1a9b70}
+.calendar-event-card.event-eid:before{background:#c49a48}
+.calendar-event-date{width:66px;min-width:66px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:#edf7f1;color:#147b58}
+.calendar-event-date strong{font-size:26px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.calendar-event-date span{font-size:11px;font-weight:800}
+.calendar-event-info{min-width:0;flex:1}
+.calendar-event-kind{display:inline-flex;padding:3px 9px;border-radius:20px;background:#eef5f0;color:#388267;font-size:10px;font-weight:800}
+.event-eid .calendar-event-kind{background:#fbf4e5;color:#98732e}
+.calendar-event-info h3{margin:6px 0 3px;color:#1d2924;font-size:16px;font-weight:900}
+.calendar-event-info p{margin:0;color:#758078;font-size:11px;line-height:1.6}
+.calendar-event-info small{display:block;margin-top:5px;color:#a18a58;font-size:10px;font-weight:750}
+.calendar-event-star{color:#c7a45a;font-size:23px}
+.calendar-events-note{margin:15px 4px 0;color:#89928d;font-size:10px;line-height:1.7}
+.calendar-events-empty{padding:35px 18px;text-align:center;border:1px dashed #cfd9d2;border-radius:18px;color:#78877e;background:#fff}
+.prayer-calendar-year-page .year-calendar-nav button.active[data-year-tab="events"]{background:rgba(196,154,72,.12);color:#a47b2e}
+.prayer-calendar-year-page .year-calendar-nav button.active[data-year-tab="events"] svg{stroke:currentColor}
+@media(max-width:520px){
+ .prayer-calendar-year-page .calendar-events-page{margin-top:3px}
+ .calendar-events-heading{padding:14px;border-radius:18px;margin-bottom:14px}
+ .calendar-events-heading h2{font-size:18px}
+ .calendar-event-card{min-height:104px;padding:11px 12px;gap:11px;border-radius:16px}
+ .calendar-event-date{width:58px;min-width:58px;height:66px}
+ .calendar-event-date strong{font-size:23px}
+ .calendar-event-info h3{font-size:14px}
+ .calendar-event-info p{font-size:10px}
+}
