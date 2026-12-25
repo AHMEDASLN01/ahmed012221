@@ -1950,8 +1950,8 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   const moonLocation=typeof getSavedPrayerLocation==='function'?getSavedPrayerLocation():null;
   const moonDateLabel=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric',calendar:'islamic-umalqura'}).format(today);
   const moonTrack=moonMonth.days.map(entry=>'<span class="moon-track-day'+(entry.date.toDateString()===today.toDateString()?' is-today':'')+'" title="'+digits(entry.day)+'"><i></i></span>').join('');
-  const weekdayShort=['ح','ن','ث','ر','خ','ج','س'];
-  const monthOffset=moonMonth.start.getDay();
+  const weekdayShort=['س','ح','ن','ث','ر','خ','ج'];
+  const monthOffset=(moonMonth.start.getDay()+1)%7;
   const moonCalendarCells=Array.from({length:monthOffset},()=>'<span class="moon-calendar-blank"></span>').concat(moonMonth.days.map(entry=>{
     const phase=moonPhaseInfo(entry.date),illum=Math.round(phase.illumination*100),age=Math.round(phase.age);
     const isToday=entry.date.toDateString()===today.toDateString();
