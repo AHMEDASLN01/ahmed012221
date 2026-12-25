@@ -1950,7 +1950,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   const moonLocation=typeof getSavedPrayerLocation==='function'?getSavedPrayerLocation():null;
   const moonDateLabel=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric',calendar:'islamic-umalqura'}).format(today);
   const moonTrack=moonMonth.days.map(entry=>'<span class="moon-track-day'+(entry.date.toDateString()===today.toDateString()?' is-today':'')+'" title="'+digits(entry.day)+'"><i></i></span>').join('');
-  const moonHtml='<section class="calendar-moon-page moon-cosmic-view"><div class="moon-cosmic-stars" aria-hidden="true"></div><div class="moon-cosmic-meta"><span>'+escapeQuranText(moonLocation?.city||'موقعك الحالي')+'</span><b>'+moonDateLabel+'</b></div><div class="moon-hero-orbit"><div class="moon-hero-glow"></div><img class="moon-realistic-orb" src="https://upload.wikimedia.org/wikipedia/commons/2/2d/Full_Moon_%2815984763045%29.jpg" alt="صورة فوتوغرافية حقيقية لسطح القمر" loading="eager"><span class="moon-hero-shadow" aria-hidden="true"></span></div><h2 class="moon-hero-phase">'+moonToday.name+'</h2><p class="moon-hero-caption">'+moonToday.description+'</p><div class="moon-phase-track" aria-label="تقدم الدورة القمرية">'+moonTrack+'</div><div class="moon-cosmic-stats"><div><span>الإضاءة</span><b>'+digits(Math.round(moonToday.illumination*100))+'٪</b></div><div><span>عمر القمر</span><b>'+digits(moonToday.age.toFixed(1))+' يوماً</b></div><div><span>الدورة القمرية</span><b>٢٩٫٥٣ يوماً</b></div></div><div class="moon-cosmic-calendar"><div class="moon-cosmic-calendar-head"><b>'+moonMonth.name+' '+digits(year)+(isGregorian?' م':' هـ')+'</b><span>التقويم القمري</span></div><div class="moon-phase-list">'+(moonMilestones.length?moonMilestones.join(''):'<p class="moon-no-phases">لا تتوفر مراحل لهذا الشهر.</p>')+'</div></div><p class="moon-disclaimer">مواعيد الأطوار تقريبية ومحسوبة فلكياً، وقد تختلف رؤية الهلال حسب الموقع والظروف الجوية.</p></section>';
+  const moonHtml='<section class="calendar-moon-page moon-cosmic-view"><div class="moon-cosmic-stars" aria-hidden="true"></div><div class="moon-cosmic-meta"><span>'+escapeQuranText(moonLocation?.city||'موقعك الحالي')+'</span><b>'+moonDateLabel+'</b></div><div class="moon-hero-orbit"><div class="moon-hero-glow"></div><img class="moon-realistic-orb" src="https://upload.wikimedia.org/wikipedia/commons/2/2d/Full_Moon_%2815984763045%29.jpg" alt="صورة فوتوغرافية حقيقية لسطح القمر" loading="eager"><span class="moon-hero-shadow" aria-hidden="true"></span></div><h2 class="moon-hero-phase">'+moonToday.name+'</h2><p class="moon-hero-caption">'+moonToday.description+'</p><div class="moon-phase-track" aria-label="استعراض أطوار القمر">'+moonTrack+'<input class="moon-phase-scrubber" type="range" min="0" max="'+Math.max(0,moonMonth.days.length-1)+'" step="1" value="'+Math.max(0,moonMonth.days.findIndex(entry=>entry.date.toDateString()===today.toDateString()))+'" aria-label="حرّك لمعاينة أطوار القمر"></div><div class="moon-cosmic-stats"><div><span>الإضاءة</span><b>'+digits(Math.round(moonToday.illumination*100))+'٪</b></div><div><span>عمر القمر</span><b>'+digits(moonToday.age.toFixed(1))+' يوماً</b></div><div><span>الدورة القمرية</span><b>٢٩٫٥٣ يوماً</b></div></div><div class="moon-cosmic-calendar"><div class="moon-cosmic-calendar-head"><b>'+moonMonth.name+' '+digits(year)+(isGregorian?' م':' هـ')+'</b><span>التقويم القمري</span></div><div class="moon-phase-list">'+(moonMilestones.length?moonMilestones.join(''):'<p class="moon-no-phases">لا تتوفر مراحل لهذا الشهر.</p>')+'</div></div><p class="moon-disclaimer">مواعيد الأطوار تقريبية ومحسوبة فلكياً، وقد تختلف رؤية الهلال حسب الموقع والظروف الجوية.</p></section>';
   const minYear=isGregorian?1938:1357,maxYear=isGregorian?2076:1499;
   const yearOptions=Array.from({length:maxYear-minYear+1},(_,i)=>minYear+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>'+(isGregorian?'م':'هـ')+'</small></button>').join('');
   const modal=document.createElement('main');
@@ -1973,6 +1973,32 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
   const trigger=modal.querySelector('.year-picker-trigger');
   const closePicker=()=>{picker.hidden=true;trigger.setAttribute('aria-expanded','false')};
   const onKey=e=>{if(e.key==='Escape'&&!picker.hidden){closePicker();return}if(e.key==='Escape')close()};
+  if(view==='moon'){
+    const scrubber=modal.querySelector('.moon-phase-scrubber');
+    const shadow=modal.querySelector('.moon-hero-shadow');
+    const phaseTitle=modal.querySelector('.moon-hero-phase');
+    const phaseCaption=modal.querySelector('.moon-hero-caption');
+    const stats=modal.querySelectorAll('.moon-cosmic-stats b');
+    const todayIndex=Math.max(0,moonMonth.days.findIndex(entry=>entry.date.toDateString()===today.toDateString()));
+    const previewMoon=()=>{
+      const index=Number(scrubber.value),entry=moonMonth.days[index];if(!entry)return;
+      const phase=moonPhaseInfo(entry.date),cycle=((phase.age%29.530588)+29.530588)%29.530588;
+      const illumination=(1-Math.cos(2*Math.PI*cycle/29.530588))/2;
+      const waxing=cycle<14.765,darkness=Math.max(0,Math.min(1,1-illumination));
+      const shadeWidth=Math.max(0,Math.min(88,darkness*88));
+      shadow.style.background='radial-gradient(ellipse '+Math.max(12,shadeWidth)+'% 68% at '+(waxing?'100%':'0%')+' 50%,rgba(0,0,0,.99) 0%,rgba(0,0,0,.94) 55%,rgba(0,0,0,.35) 82%,transparent 100%)';
+      phaseTitle.textContent=phase.name;
+      phaseCaption.textContent='معاينة '+digits(entry.day)+' '+moonMonth.name+' • '+digits(Math.round(illumination*100))+'٪ إضاءة';
+      modal.querySelectorAll('.moon-track-day').forEach((bar,i)=>bar.classList.toggle('is-selected',i===index));
+      if(stats[0])stats[0].textContent=digits(Math.round(illumination*100))+'٪';
+      if(stats[1])stats[1].textContent=digits(phase.age.toFixed(1))+' يوماً';
+    };
+    const restoreMoon=()=>{scrubber.value=String(todayIndex);previewMoon()};
+    scrubber?.addEventListener('input',previewMoon);
+    scrubber?.addEventListener('change',restoreMoon);
+    scrubber?.addEventListener('pointerup',restoreMoon);
+    scrubber?.addEventListener('touchend',restoreMoon,{passive:true});
+  }
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
   const menuButton=modal.querySelector('.year-calendar-menu');
   menuButton?.addEventListener('click',()=>{
