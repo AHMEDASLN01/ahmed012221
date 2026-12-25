@@ -1855,15 +1855,17 @@ function openCalendarHeaderAction(action){
   document.body.appendChild(overlay);
 }
 
-function openPrayerCalendar(selectedYear){
+function openPrayerCalendar(selectedYear,calendarType='hijri'){
   document.querySelector('.prayer-calendar-page')?.remove();
   const today=new Date();today.setHours(12,0,0,0);
   const hijriParts=date=>{
     const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(getAdjustedHijriDate(date));
     return Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
   };
-  const current=hijriParts(today),year=Number(selectedYear)||current.year;
-  const monthNames=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+  const current=hijriParts(today),gregorianCurrent=today.getFullYear();
+  const isGregorian=calendarType==='gregorian';
+  const year=Number(selectedYear)||(isGregorian?gregorianCurrent:current.year);
+  const monthNames=isGregorian?['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']:['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
   const digits=value=>String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
   const firstOfHijriMonth=(targetYear,targetMonth)=>{
     const probe=new Date(today);probe.setDate(probe.getDate()-Math.max(0,(current.month-1)*29+current.day-1));
@@ -1881,10 +1883,11 @@ function openPrayerCalendar(selectedYear){
     return probe;
   };
   const months=Array.from({length:12},(_,index)=>{
-    const month=index+1,start=firstOfHijriMonth(year,month),days=[];
-    const cursor=new Date(start);
-    for(let i=0;i<31;i++){
-      const p=hijriParts(cursor);
+    const month=index+1;
+    const start=isGregorian?new Date(year,month-1,1,12):firstOfHijriMonth(year,month);
+    const days=[],cursor=new Date(start);
+    for(let i=0;i<32;i++){
+      const p=isGregorian?{year:cursor.getFullYear(),month:cursor.getMonth()+1,day:cursor.getDate()}:hijriParts(cursor);
       if(p.year!==year||p.month!==month)break;
       days.push({day:p.day,date:new Date(cursor)});
       cursor.setDate(cursor.getDate()+1);
@@ -1896,19 +1899,20 @@ function openPrayerCalendar(selectedYear){
     const offset=dayOfWeekOffset(item.start);
     const cells=Array.from({length:offset},()=>'<span class="year-cal-blank" aria-hidden="true"></span>').concat(
       item.days.map(entry=>{
-        const isToday=year===current.year&&entry.day===current.day&&item.month===current.month;
+        const isToday=isGregorian?(year===gregorianCurrent&&entry.day===today.getDate()&&item.month===today.getMonth()+1):(year===current.year&&entry.day===current.day&&item.month===current.month);
         return '<span class="year-cal-day'+(isToday?' is-current':'')+'"'+(isToday?' aria-current="date"':'')+'>'+digits(entry.day)+'</span>';
       })
     ).join('');
     return '<section class="year-cal-month"><h3'+(year===current.year&&item.month===current.month?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+cells+'</div></section>';
   }).join('');
-  const yearOptions=Array.from({length:143},(_,i)=>1357+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>هـ</small></button>').join('');
+  const minYear=isGregorian?1938:1357,maxYear=isGregorian?2076:1499;
+  const yearOptions=Array.from({length:maxYear-minYear+1},(_,i)=>minYear+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>'+(isGregorian?'م':'هـ')+'</small></button>').join('');
   const modal=document.createElement('main');
   modal.className='prayer-calendar-page prayer-calendar-year-page';
   modal.innerHTML='<div class="year-calendar-shell" dir="rtl">'+
     '<header class="year-calendar-header"><button class="year-calendar-menu" type="button" aria-label="المزيد"><span></span><span></span><span></span></button><h1>السنة</h1><button class="year-calendar-back" type="button" aria-label="العودة إلى الصلاة">›</button></header>'+
-    '<div class="year-calendar-year-picker"><button type="button" class="year-calendar-prev" aria-label="السنة السابقة">‹</button><button type="button" class="year-picker-trigger" aria-expanded="false" aria-controls="yearPickerPanel"><span class="year-picker-caption">السنة الهجرية</span><strong>'+digits(year)+' هـ</strong><span class="year-picker-chevron">⌄</span></button><button type="button" class="year-calendar-next" aria-label="السنة التالية">›</button></div>'+
-    '<section class="year-picker-panel" id="yearPickerPanel" hidden><div class="year-picker-panel-head"><div><strong>اختر السنة</strong><small>من ١٣٥٧ هـ إلى ١٤٩٩ هـ</small></div><button type="button" class="year-picker-close" aria-label="إغلاق">×</button></div><label class="year-picker-search-wrap"><span>⌕</span><input class="year-picker-search" type="search" placeholder="ابحث عن سنة..." inputmode="numeric"></label><div class="year-picker-list">'+yearOptions+'</div><div class="year-picker-footer">١٤٣ سنة هجرية متاحة</div></section>'+
+    '<div class="year-calendar-year-picker"><button type="button" class="year-calendar-prev" aria-label="السنة السابقة">‹</button><button type="button" class="year-picker-trigger" aria-expanded="false" aria-controls="yearPickerPanel"><span class="year-picker-caption">'+(isGregorian?'السنة الميلادية':'السنة الهجرية')+'</span><strong>'+digits(year)+(isGregorian?' م':' هـ')+'</strong><span class="year-picker-chevron">⌄</span></button><button type="button" class="year-calendar-next" aria-label="السنة التالية">›</button></div>'+
+    '<section class="year-picker-panel" id="yearPickerPanel" hidden><div class="year-picker-panel-head"><div><strong>اختر السنة</strong><small>'+(isGregorian?'من ١٩٣٨ م إلى ٢٠٧٦ م':'من ١٣٥٧ هـ إلى ١٤٩٩ هـ')+'</small></div><button type="button" class="year-picker-close" aria-label="إغلاق">×</button></div><label class="year-picker-search-wrap"><span>⌕</span><input class="year-picker-search" type="search" placeholder="ابحث عن سنة..." inputmode="numeric"></label><div class="calendar-type-switch"><button type="button" data-calendar-type="hijri" class="'+(!isGregorian?'active':'')+'">هجري</button><button type="button" data-calendar-type="gregorian" class="'+(isGregorian?'active':'')+'">ميلادي</button></div><div class="year-picker-list">'+yearOptions+'</div><div class="year-picker-footer">'+(maxYear-minYear+1)+' سنة '+(isGregorian?'ميلادية':'هجرية')+' متاحة</div></section>'+
     '<div class="year-calendar-divider"></div>'+
     '<div class="year-calendar-grid">'+monthHtml+'</div>'+
     '<nav class="year-calendar-nav" aria-label="أقسام التقويم">'+
@@ -1933,14 +1937,19 @@ function openPrayerCalendar(selectedYear){
     const dismiss=e=>{if(!panel.contains(e.target)&&e.target!==menuButton){panel.remove();document.removeEventListener('click',dismiss,true)}};
     setTimeout(()=>document.addEventListener('click',dismiss,true),0);
   });
-  const selectYear=y=>{if(y>=1357&&y<=1499)openPrayerCalendar(y)};
+  const selectYear=y=>{if(y>=minYear&&y<=maxYear)openPrayerCalendar(y,calendarType)};
   trigger?.addEventListener('click',()=>{picker.hidden=!picker.hidden;trigger.setAttribute('aria-expanded',String(!picker.hidden));if(!picker.hidden){const search=picker.querySelector('.year-picker-search');search.value='';picker.querySelectorAll('.year-option').forEach(btn=>btn.hidden=false);search.focus()}});
   picker?.querySelector('.year-picker-close')?.addEventListener('click',closePicker);
+  picker?.querySelectorAll('[data-calendar-type]').forEach(btn=>btn.addEventListener('click',()=>{
+    const nextType=btn.dataset.calendarType;
+    const nextYear=nextType==='gregorian'?gregorianCurrent:current.year;
+    openPrayerCalendar(nextYear,nextType);
+  }));
   picker?.querySelector('.year-picker-search')?.addEventListener('input',e=>{const q=e.target.value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));picker.querySelectorAll('.year-option').forEach(btn=>{btn.hidden=!btn.dataset.yearValue.includes(q)})});
   picker?.querySelectorAll('.year-option').forEach(btn=>btn.addEventListener('click',()=>{closePicker();selectYear(Number(btn.dataset.yearValue))}));
   picker?.addEventListener('click',e=>{if(e.target===picker)closePicker()});
-  modal.querySelector('.year-calendar-prev')?.addEventListener('click',()=>selectYear(year-1));
-  modal.querySelector('.year-calendar-next')?.addEventListener('click',()=>selectYear(year+1));
+  modal.querySelector('.year-calendar-prev')?.addEventListener('click',()=>selectYear(Math.max(minYear,year-1)));
+  modal.querySelector('.year-calendar-next')?.addEventListener('click',()=>selectYear(Math.min(maxYear,year+1)));
   modal.querySelectorAll('[data-year-tab]').forEach(btn=>btn.addEventListener('click',()=>{
     if(btn.dataset.yearTab==='year')return;
     toast(btn.dataset.yearTab==='month'?'عرض الشهر قيد التجهيز':btn.dataset.yearTab==='moon'?'مراحل القمر قيد التجهيز':'المناسبات قيد التجهيز');
