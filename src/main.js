@@ -1813,19 +1813,19 @@ function formatPrayerHijriDate(date,options={day:'numeric',month:'long',year:'nu
   return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',options).format(date);
 }
 
-function openPrayerCalendar(){
+function openPrayerCalendar(selectedYear){
   document.querySelector('.prayer-calendar-page')?.remove();
   const today=new Date();today.setHours(12,0,0,0);
   const hijriParts=date=>{
     const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date);
     return Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
   };
-  const current=hijriParts(today),year=current.year;
+  const current=hijriParts(today),year=Number(selectedYear)||current.year;
   const monthNames=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
   const digits=value=>String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
   const firstOfHijriMonth=(targetYear,targetMonth)=>{
     const probe=new Date(today);probe.setDate(probe.getDate()-Math.max(0,(current.month-1)*29+current.day-1));
-    probe.setDate(probe.getDate()+(targetYear-year)*354+(targetMonth-1)*29);
+    probe.setDate(probe.getDate()+(targetYear-current.year)*354+(targetMonth-1)*29);
     for(let offset=-5;offset<=5;offset++){
       const candidate=new Date(probe);candidate.setDate(probe.getDate()+offset);
       const p=hijriParts(candidate);
@@ -1854,20 +1854,20 @@ function openPrayerCalendar(){
     const offset=dayOfWeekOffset(item.start);
     const cells=Array.from({length:offset},()=>'<span class="year-cal-blank" aria-hidden="true"></span>').concat(
       item.days.map(entry=>{
-        const isToday=entry.day===current.day&&item.month===current.month;
+        const isToday=year===current.year&&entry.day===current.day&&item.month===current.month;
         return '<span class="year-cal-day'+(isToday?' is-current':'')+'"'+(isToday?' aria-current="date"':'')+'>'+digits(entry.day)+'</span>';
       })
     ).join('');
-    return '<section class="year-cal-month"><h3'+(item.month===current.month?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+cells+'</div></section>';
+    return '<section class="year-cal-month"><h3'+(year===current.year&&item.month===current.month?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+cells+'</div></section>';
   }).join('');
+  const yearOptions=Array.from({length:101},(_,i)=>1400+i).map(y=>'<option value="'+y+'"'+(y===year?' selected':'')+'>'+digits(y)+' هـ</option>').join('');
   const modal=document.createElement('main');
   modal.className='prayer-calendar-page prayer-calendar-year-page';
   modal.innerHTML='<div class="year-calendar-shell" dir="rtl">'+
     '<header class="year-calendar-header"><button class="year-calendar-menu" type="button" aria-label="المزيد"><span></span><span></span><span></span></button><h1>السنة</h1><button class="year-calendar-back" type="button" aria-label="العودة إلى الصلاة">›</button></header>'+
-    '<div class="year-calendar-title">'+digits(year)+' هـ</div>'+
+    '<div class="year-calendar-year-picker"><button type="button" class="year-calendar-prev" aria-label="السنة السابقة">‹</button><label class="year-calendar-title" for="hijriYearSelect">'+digits(year)+' هـ</label><select id="hijriYearSelect" aria-label="اختر السنة الهجرية">'+yearOptions+'</select><button type="button" class="year-calendar-next" aria-label="السنة التالية">›</button></div>'+
     '<div class="year-calendar-divider"></div>'+
     '<div class="year-calendar-grid">'+monthHtml+'</div>'+
-    '<div class="year-calendar-next-year">'+digits(year+1)+' هـ</div>'+
     '<nav class="year-calendar-nav" aria-label="أقسام التقويم">'+
       '<button type="button" data-year-tab="events"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg><span>المناسبات</span></button>'+
       '<button type="button" data-year-tab="moon"><svg viewBox="0 0 24 24"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/></svg><span>القمر</span></button>'+
@@ -1878,6 +1878,10 @@ function openPrayerCalendar(){
   const onKey=e=>{if(e.key==='Escape')close()};
   modal.querySelector('.year-calendar-back')?.addEventListener('click',close);
   modal.querySelector('.year-calendar-menu')?.addEventListener('click',()=>toast('خيارات التقويم قيد التجهيز'));
+  const selectYear=y=>{if(y>=1400&&y<=1500)openPrayerCalendar(y)};
+  modal.querySelector('#hijriYearSelect')?.addEventListener('change',e=>selectYear(Number(e.target.value)));
+  modal.querySelector('.year-calendar-prev')?.addEventListener('click',()=>selectYear(year-1));
+  modal.querySelector('.year-calendar-next')?.addEventListener('click',()=>selectYear(year+1));
   modal.querySelectorAll('[data-year-tab]').forEach(btn=>btn.addEventListener('click',()=>{
     if(btn.dataset.yearTab==='year')return;
     toast(btn.dataset.yearTab==='month'?'عرض الشهر قيد التجهيز':btn.dataset.yearTab==='moon'?'مراحل القمر قيد التجهيز':'المناسبات قيد التجهيز');
