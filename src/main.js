@@ -1915,9 +1915,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     return '<section class="year-cal-month'+(view==='month'?' single-month-view':'')+'"><h3'+(year===(isGregorian?gregorianCurrent:current.year)&&item.month===(isGregorian?today.getMonth()+1:current.month)?' class="is-current-month"':'')+'>'+item.name+'</h3><div class="year-cal-days">'+weekdays+cells+'</div></section>';
   }).join('');
   const eventDefinitions=[
-    {month:1,day:1,title:'رأس السنة الهجرية',kind:'مناسبة',description:'بداية عام هجري جديد.'},
     {month:1,day:10,title:'يوم عاشوراء',kind:'صيام مستحب',description:'يوم مبارك يُستحب صيامه.'},
-    {month:3,day:12,title:'المولد النبوي الشريف',kind:'مناسبة',description:'ذكرى مولد النبي محمد ﷺ.'},
     {month:7,day:27,title:'الإسراء والمعراج',kind:'مناسبة',description:'ذكرى رحلة الإسراء والمعراج.'},
     {month:8,day:15,title:'ليلة النصف من شعبان',kind:'ليلة مباركة',description:'ليلة النصف من شهر شعبان.'},
     {month:9,day:1,title:'أول أيام رمضان',kind:'بداية شهر',description:'بداية شهر الصيام والقيام.'},
