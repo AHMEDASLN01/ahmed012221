@@ -1943,7 +1943,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth)
     const dismiss=e=>{if(!panel.contains(e.target)&&e.target!==menuButton){panel.remove();document.removeEventListener('click',dismiss,true)}};
     setTimeout(()=>document.addEventListener('click',dismiss,true),0);
   });
-  const selectYear=y=>{if(y>=minYear&&y<=maxYear)openPrayerCalendar(y,calendarType)};
+  const selectYear=y=>{if(y>=minYear&&y<=maxYear)openPrayerCalendar(y,calendarType,view,view==='month'?activeMonth:undefined)};
   trigger?.addEventListener('click',()=>{picker.hidden=!picker.hidden;trigger.setAttribute('aria-expanded',String(!picker.hidden));if(!picker.hidden){const search=picker.querySelector('.year-picker-search');search.value='';picker.querySelectorAll('.year-option').forEach(btn=>btn.hidden=false);search.focus()}});
   picker?.querySelector('.year-picker-close')?.addEventListener('click',closePicker);
   picker?.querySelectorAll('[data-calendar-type]').forEach(btn=>btn.addEventListener('click',()=>{
