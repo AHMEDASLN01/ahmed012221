@@ -2325,6 +2325,34 @@ function renderQiblaPage(){
 
 
 
+const duaIconPaths={
+dua1:'<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',
+dua2:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',
+dua3:'<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/><path d="m16 4 .7 1.8 1.8.7-1.8.7L16 9l-.7-1.8-1.8-.7 1.8-.7Z"/>',
+dua4:'<path d="M12 3c-2.5 3.5-6 7-6 11a6 6 0 0 0 12 0c0-4-3.5-7.5-6-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+dua5:'<path d="M4 10 12 4l8 6v10H4z"/><path d="M9 20v-6h6v6M2 10l10-8 10 8"/>',
+dua6:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/><path d="M12 4V2"/>',
+dua7:'<path d="m3 11 9-8 9 8v9H3z"/><path d="M9 20v-6h6v6"/>',
+dua8:'<path d="M5 21V4h14v17M9 21v-6h6v6"/><path d="M9 8h6m-6 3h6"/>',
+dua9:'<path d="M3 10h18M5 10l2 10h10l2-10M8 10V6h8v4M10 6V4h4v2"/>',
+dua10:'<path d="M6 3h12l2 4-8 14L4 7z"/><path d="M4 7h16M9 7l3 14 3-14"/>',
+dua11:'<path d="M4 12h3l2-6 4 12 2-6h5"/>',
+dua12:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/><path d="M12 8v4m0 3h.01"/>',
+dua13:'<path d="M12 3v3m0 12v3M4.2 6.2l2.1 2.1m11.4 7.4 2.1 2.1M3 12h3m12 0h3M4.2 17.8l2.1-2.1m11.4-7.4 2.1-2.1"/>',
+dua14:'<path d="M3 16l2-6h14l2 6v3H3z"/><path d="M5 10l2-4h10l2 4M7 19v2m10-2v2"/>',
+dua15:'<path d="M3 4h18l-2 8H5L3 4Z"/><path d="M5 12v8h14v-8M9 20v-5h6v5"/>',
+dua16:'<path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z"/><path d="M9 12h6m-3-3v6"/>',
+dua17:'<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/><path d="m17 3 .5 1.5L19 5l-1.5.5L17 7l-.5-1.5L15 5l1.5-.5Z"/>',
+dua18:'<path d="M5 3h11l3 3v15H5z"/><path d="M16 3v4h4M8 11h8m-8 4h8m-8 4h5"/>',
+dua19:'<path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3z"/>',
+dua20:'<path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6M4 21h16"/>',
+dua21:'<path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M12 9v6m-3-3h6"/>',
+dua22:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.2a4 4 0 0 1 0 7.6"/>',
+dua23:'<path d="M12 3v18M5 7h14M7 7l-3 6h6L7 7Zm10 0-3 6h6l-3-6Z"/>',
+dua24:'<path d="M4 21h16M6 21V9l6-5 6 5v12M9 21v-7h6v7"/>',
+dua25:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/>'
+};
+function renderDuaIcon(id){return '<svg class="dua-line-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(duaIconPaths[id]||duaIconPaths.dua25)+'</svg>'}
 let duaSelectedSection=null,duaSearchQuery='',duaShowFavorites=false;
 function getDuaFavorites(){try{return JSON.parse(localStorage.getItem('hilal-dua-favorites')||'[]')}catch(e){return []}}
 function renderDua(){
@@ -2340,7 +2368,7 @@ function renderDua(){
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
   return '<article class="dua-card dua-entry"><div class="dua-card-top"><span class="dua-card-category">'+escapeQuranText(selected.title)+'</span><button type="button" class="dua-favorite '+(isFav?'active':'')+'" data-dua-favorite="'+id+'" aria-label="إضافة للمفضلة">'+(isFav?'♥':'♡')+'</button></div><p class="dua-arabic">'+escapeQuranText(item)+'</p><div class="dua-card-foot"><span class="dua-source">من الموسوعة المرفقة</span><button type="button" class="dua-copy" data-dua-copy="'+id+'">نسخ الدعاء</button></div></article>';
  }).join(''):'';
- app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>25 باباً من الأذكار والأدعية</b><span>'+totalItems+' نصاً مرتبة حسب المناسبة</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-library-toolbar"><span>'+(selected?selected.icon+' '+escapeQuranText(selected.title):'اختر القسم الذي تريده')+'</span><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaShowFavorites?'active':'')+'">♡ المفضلة</button></div>'+(selected?'<div class="dua-detail-intro"><span class="dua-detail-icon">'+selected.icon+'</span><div><h2>'+escapeQuranText(selected.title)+'</h2><p>'+escapeQuranText(selected.description)+'</p><small>'+selected.items.length+' أذكار وأدعية في هذا القسم</small></div></div><section class="dua-list">'+(itemCards||'<div class="dua-empty">لا توجد أذكار مطابقة في هذا القسم.</div>')+'</section>':'<section class="dua-topic-grid">'+(categoryCards||'<div class="dua-empty">لا توجد أقسام مطابقة للبحث.</div>')+'</section>')+'<p class="dua-library-note">هذه موسوعة مختارة موسعة وليست حصرًا لكل ما ورد في المصادر. قد تختلف ألفاظ بعض الأذكار باختلاف الروايات.</p></main><div class="toast" aria-live="polite"></div>';
+ app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>25 باباً من الأذكار والأدعية</b><span>'+totalItems+' نصاً مرتبة حسب المناسبة</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-library-toolbar"><span>'+(selected?renderDuaIcon(selected.id)+' '+escapeQuranText(selected.title):'اختر القسم الذي تريده')+'</span><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaShowFavorites?'active':'')+'">♡ المفضلة</button></div>'+(selected?'<div class="dua-detail-intro"><span class="dua-detail-icon">'+selected.icon+'</span><div><h2>'+escapeQuranText(selected.title)+'</h2><p>'+escapeQuranText(selected.description)+'</p><small>'+selected.items.length+' أذكار وأدعية في هذا القسم</small></div></div><section class="dua-list">'+(itemCards||'<div class="dua-empty">لا توجد أذكار مطابقة في هذا القسم.</div>')+'</section>':'<section class="dua-topic-grid">'+(categoryCards||'<div class="dua-empty">لا توجد أقسام مطابقة للبحث.</div>')+'</section>')+'<p class="dua-library-note">هذه موسوعة مختارة موسعة وليست حصرًا لكل ما ورد في المصادر. قد تختلف ألفاظ بعض الأذكار باختلاف الروايات.</p></main><div class="toast" aria-live="polite"></div>';
  document.getElementById('duaBack').onclick=()=>{if(duaSelectedSection){duaSelectedSection=null;duaShowFavorites=false;renderDua()}else{activeTab='home';render()}};
  document.querySelectorAll('[data-dua-open]').forEach(btn=>btn.onclick=()=>{duaSelectedSection=btn.dataset.duaOpen;duaShowFavorites=false;renderDua()});
  document.getElementById('duaSearch').oninput=e=>{duaSearchQuery=e.target.value;const pos=e.target.selectionStart;renderDua();const input=document.getElementById('duaSearch');input.focus();input.setSelectionRange(pos,pos)};
