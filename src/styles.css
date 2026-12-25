@@ -6584,3 +6584,31 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
     color:#9a7130!important;background:#f5f1e8!important;border-color:#eee4d1!important;
   }
 }
+
+
+/* Hard override: the calendar tabs bar itself must be white. */
+body .prayer-calendar-page.prayer-calendar-year-page nav.year-calendar-nav,
+body .prayer-calendar-year-page nav.year-calendar-nav{
+  background:#ffffff!important;
+  background-image:none!important;
+  background-color:#ffffff!important;
+  border:1px solid #dfd4b9!important;
+}
+body .prayer-calendar-year-page nav.year-calendar-nav::before,
+body .prayer-calendar-year-page nav.year-calendar-nav::after{
+  content:none!important;
+  display:none!important;
+}
+body .prayer-calendar-year-page nav.year-calendar-nav button{
+  color:#526158!important;
+  background:transparent!important;
+}
+body .prayer-calendar-year-page nav.year-calendar-nav button.active{
+  color:#96702f!important;
+  background:#f7efdE!important;
+  border-color:#e6d5ae!important;
+}
+body .prayer-calendar-year-page nav.year-calendar-nav button svg{
+  stroke:currentColor!important;
+  filter:none!important;
+}
