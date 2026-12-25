@@ -6435,3 +6435,61 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
   .calendar-date-pair strong{font-size:13px}
   .calendar-fast-row{padding:11px 10px;font-size:12px}
 }
+
+
+/* Premium floating bottom navigation for the annual calendar */
+.prayer-calendar-year-page .year-calendar-nav{
+  position:fixed;left:50%;bottom:max(15px,env(safe-area-inset-bottom));
+  z-index:40;isolation:isolate;overflow:hidden;
+  width:min(calc(100% - 30px),620px);min-height:82px;
+  padding:8px 10px;gap:5px;
+  border:1px solid rgba(213,181,111,.38);border-radius:27px;
+  background:linear-gradient(145deg,rgba(12,34,25,.97),rgba(5,19,13,.98));
+  box-shadow:0 15px 42px rgba(8,24,16,.28),0 3px 12px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.prayer-calendar-year-page .year-calendar-nav:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -30%,rgba(36,178,125,.2),transparent 68%);
+}
+.prayer-calendar-year-page .year-calendar-nav button{
+  position:relative;isolation:isolate;min-width:0;height:66px;gap:5px;
+  border:1px solid transparent;border-radius:19px;
+  color:rgba(237,239,229,.72);background:transparent;
+  transition:background .22s ease,color .22s ease,transform .22s ease,border-color .22s ease;
+}
+.prayer-calendar-year-page .year-calendar-nav button:active{transform:scale(.96)}
+.prayer-calendar-year-page .year-calendar-nav svg{
+  width:25px;height:25px;stroke:currentColor;stroke-width:1.75;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.18));
+}
+.prayer-calendar-year-page .year-calendar-nav button[data-year-tab="year"] svg rect{
+  fill:none;stroke:currentColor;stroke-width:1.7;
+}
+.prayer-calendar-year-page .year-calendar-nav span{
+  color:inherit;font-size:11px;font-weight:750;letter-spacing:.05px;
+}
+.prayer-calendar-year-page .year-calendar-nav button.active{
+  color:#f0d28a;border-color:rgba(222,188,113,.26);
+  background:linear-gradient(145deg,rgba(26,154,105,.34),rgba(15,102,72,.2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 13px rgba(0,0,0,.13);
+}
+.prayer-calendar-year-page .year-calendar-nav button.active:after{
+  content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:17px;height:2px;border-radius:4px;background:#e0bd70;
+  box-shadow:0 0 9px rgba(224,189,112,.55);
+}
+@media(hover:hover){
+  .prayer-calendar-year-page .year-calendar-nav button:not(.active):hover{
+    color:#e5c77e;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.07)
+  }
+}
+@media(max-width:520px){
+  .prayer-calendar-year-page .year-calendar-nav{
+    width:calc(100% - 28px);min-height:76px;padding:6px 7px;gap:3px;
+    bottom:max(10px,env(safe-area-inset-bottom));border-radius:24px;
+  }
+  .prayer-calendar-year-page .year-calendar-nav button{height:62px;gap:4px;border-radius:17px}
+  .prayer-calendar-year-page .year-calendar-nav svg{width:23px;height:23px}
+  .prayer-calendar-year-page .year-calendar-nav span{font-size:10px}
+}
