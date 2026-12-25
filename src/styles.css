@@ -6222,3 +6222,59 @@ body:has(.prayer-screen) .prayer-screen::-webkit-scrollbar{
  .prayer-calendar-year-page .year-cal-month{padding:6px 2px 5px!important}
  .prayer-calendar-year-page .year-cal-month h3{font-size:clamp(11px,3.15vw,14px)!important}
 }
+
+
+/* Standalone, searchable Hijri year selector */
+.prayer-calendar-year-page .year-calendar-shell{position:relative}
+.prayer-calendar-year-page .year-calendar-year-picker{
+  display:flex!important;align-items:center;justify-content:center!important;
+  gap:12px!important;width:100%;margin:18px auto 22px!important;padding:0!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.prayer-calendar-year-page .year-picker-trigger{
+  min-width:190px;min-height:66px;padding:9px 22px!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:1px solid rgba(20,160,112,.22)!important;border-radius:19px!important;
+  background:linear-gradient(145deg,#fff 0%,#edf9f2 100%)!important;
+  color:#087b58!important;box-shadow:0 8px 24px rgba(15,90,65,.10),inset 0 1px 0 #fff!important;
+  cursor:pointer;position:relative;
+}
+.prayer-calendar-year-page .year-picker-caption{font-size:11px;font-weight:700;color:#739387}
+.prayer-calendar-year-page .year-picker-trigger strong{font-size:25px;line-height:1.15;font-weight:900}
+.prayer-calendar-year-page .year-picker-chevron{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:20px}
+.prayer-calendar-year-page .year-calendar-prev,.prayer-calendar-year-page .year-calendar-next{
+  width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#20bd88,#087b58)!important;color:white!important;
+  box-shadow:0 5px 14px rgba(8,123,88,.2)!important;font-size:27px!important;
+}
+.prayer-calendar-year-page .year-picker-panel{
+  position:absolute;z-index:50;top:144px;left:50%;transform:translateX(-50%);
+  width:min(520px,calc(100% - 28px));padding:17px;border-radius:23px;
+  border:1px solid rgba(18,150,105,.18);
+  background:rgba(255,255,255,.98);box-shadow:0 20px 65px rgba(18,38,30,.22);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.prayer-calendar-year-page .year-picker-panel[hidden]{display:none!important}
+.year-picker-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.year-picker-panel-head>div{display:flex;flex-direction:column;gap:3px}
+.year-picker-panel-head strong{font-size:19px;color:#173b2d;font-weight:900}
+.year-picker-panel-head small{font-size:11px;color:#82958d}
+.year-picker-close{width:34px;height:34px;border:0;border-radius:11px;background:#eff7f2;color:#277a5b;font-size:24px;cursor:pointer}
+.year-picker-search-wrap{height:45px;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:13px;border:1px solid #e0eee6;border-radius:13px;background:#f7fbf8;color:#16835e}
+.year-picker-search-wrap>span{font-size:23px}
+.year-picker-search{width:100%;border:0!important;outline:0!important;background:transparent!important;color:#19392d!important;font-size:14px!important}
+.year-picker-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-height:min(46vh,390px);overflow:auto;padding:2px 3px 5px;overscroll-behavior:contain}
+.year-picker-list .year-option{min-width:0;min-height:43px;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #e7eee9;border-radius:11px;background:#fff;color:#344b40;font-size:14px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.year-picker-list .year-option small{font-size:9px;color:#91a49a}
+.year-picker-list .year-option:hover{border-color:#8ed6b7;background:#f0faf4;transform:translateY(-1px)}
+.year-picker-list .year-option.selected{border-color:#13a875;background:linear-gradient(145deg,#19b982,#087c59);color:#fff;box-shadow:0 4px 11px rgba(8,124,89,.2)}
+.year-picker-list .year-option.selected small{color:rgba(255,255,255,.8)}
+.year-picker-list .year-option[hidden]{display:none}
+.year-picker-footer{padding-top:11px;margin-top:9px;border-top:1px solid #edf1ee;text-align:center;color:#84968d;font-size:11px}
+@media(max-width:520px){
+ .prayer-calendar-year-page .year-picker-trigger{min-width:166px;min-height:60px}
+ .prayer-calendar-year-page .year-picker-trigger strong{font-size:23px}
+ .prayer-calendar-year-page .year-picker-panel{top:132px;padding:13px;border-radius:19px}
+ .year-picker-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:48vh}
+ .year-picker-list .year-option{min-height:41px;font-size:13px}
+}
