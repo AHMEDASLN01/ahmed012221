@@ -1855,7 +1855,9 @@ function openCalendarHeaderAction(action){
   document.body.appendChild(overlay);
 }
 
-function openPrayerCalendar(selectedYear,calendarType='hijri'){
+function openPrayerCalendar(selectedYear,calendarType){
+  if(!calendarType){try{calendarType=localStorage.getItem('hilal-calendar-type')||'hijri'}catch(e){calendarType='hijri'}}
+  if(calendarType!=='gregorian')calendarType='hijri';
   document.querySelector('.prayer-calendar-page')?.remove();
   const today=new Date();today.setHours(12,0,0,0);
   const hijriParts=date=>{
@@ -1943,6 +1945,7 @@ function openPrayerCalendar(selectedYear,calendarType='hijri'){
   picker?.querySelectorAll('[data-calendar-type]').forEach(btn=>btn.addEventListener('click',()=>{
     const nextType=btn.dataset.calendarType;
     const nextYear=nextType==='gregorian'?gregorianCurrent:current.year;
+    try{localStorage.setItem('hilal-calendar-type',nextType)}catch(e){}
     openPrayerCalendar(nextYear,nextType);
   }));
   picker?.querySelector('.year-picker-search')?.addEventListener('input',e=>{const q=e.target.value.replace(/[^0-9٠-٩]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));picker.querySelectorAll('.year-option').forEach(btn=>{btn.hidden=!btn.dataset.yearValue.includes(q)})});
