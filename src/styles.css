@@ -6894,3 +6894,5 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-nav button.active{
  body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-header{top:7px;left:14px;right:14px}
  body:has(.calendar-moon-page.moon-cosmic-view) .calendar-moon-page.moon-cosmic-view{padding-top:65px}
 }
+
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-header{direction:ltr!important}
