@@ -1858,7 +1858,7 @@ function openCalendarHeaderAction(action){
 function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth){
   if(!calendarType){
     calendarType=window.hilalCalendarType||'';
-    try{calendarType=localStorage.getItem('hilal-calendar-type')||sessionStorage.getItem('hilal-calendar-type')||calendarType||'hijri'}catch(e){calendarType=calendarType||'hijri'}
+    try{calendarType=sessionStorage.getItem('hilal-calendar-type')||localStorage.getItem('hilal-calendar-type')||calendarType||'hijri'}catch(e){calendarType=calendarType||'hijri'}
   }
   window.hilalCalendarType=calendarType;
   if(calendarType!=='gregorian')calendarType='hijri';
