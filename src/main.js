@@ -2360,31 +2360,28 @@ function getDuaFavorites(){try{return JSON.parse(localStorage.getItem('hilal-dua
 function renderDuaItemPage(section){
  const index=Math.max(0,Math.min(section.items.length-1,Number(duaSelectedItemIndex)||0));
  duaSelectedItemIndex=index;
- const item=section.items[index],id=section.id+'-'+index,favorites=getDuaFavorites(),saved=favorites.includes(id);
+ const item=section.items[index],id=section.id+'-'+index;
  const pct=Math.round(((index+1)/section.items.length)*100);
  const safeTitle=escapeQuranText(section.title);
- app.innerHTML='<main class="dua-screen dua-reader-screen" dir="rtl">'+
- '<header class="dua-reader-header"><div class="dua-reader-title"><h1>'+safeTitle+'</h1><small>'+(index+1)+' من '+section.items.length+'</small></div>'+
- '<button class="dua-reader-back" id="duaReaderBack" aria-label="رجوع">→</button>'+
- '<div class="dua-reader-tools"><button id="duaReaderFavorite" class="'+(saved?'is-saved':'')+'" aria-label="حفظ">'+(saved?'★':'☆')+'</button><button id="duaReaderReset" aria-label="إعادة">↻</button></div></header>'+
- '<div class="dua-reader-progress"><span><i style="width:'+pct+'%"></i></span><b></b></div>'+
- '<article class="dua-reader-card '+(duaShowFloralCard?'floral':'')+'"><div class="dua-reader-card-tools">'+
- '<button id="duaReaderResetTop" aria-label="إعادة العد">↻</button><button id="duaReaderShare" aria-label="مشاركة">•</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button id="duaReaderTheme" aria-label="تغيير الخلفية">▧</button><strong>ذِكر</strong></div>'+
- '<p class="dua-reader-text">'+escapeQuranText(item)+'</p>'+
- '<footer>'+safeTitle+' · من موسوعة الأذكار والأدعية</footer></article>'+
- '<button class="dua-reader-counter" id="duaReaderCount"><span>اضغط للعد</span><b>'+duaCurrentCount+' / ٣</b></button>'+
- '<nav class="dua-reader-navigation"><button id="duaReaderNext" '+(index>=section.items.length-1?'disabled':'')+'>التالي <span>‹</span></button><button id="duaReaderPrevious" '+(index<=0?'disabled':'')+'><span>›</span> السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
+ const countTarget=(()=>{const t=String(item);if(/مئة|مائة|١٠٠|100/.test(t))return 100;if(/سبع مرات|سبعًا|سبعاً/.test(t))return 7;if(/أربع مرات|أربعًا|أربعاً/.test(t))return 4;if(/ثلاث مرات|ثلاثًا|ثلاثاً|ثلاث مرات لكل/.test(t))return 3;if(/مرتين/.test(t))return 2;const m=t.match(/(?:^|\\s)([١٢٣٤٥٦٧٨٩٠0-9]+)\\s*مر(?:ات|ة)/);if(m)return Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||1;return 1})();
+ const done=Math.min(duaCurrentCount,countTarget);
+ const segments=Array.from({length:Math.min(section.items.length,32)},(_,i)=>'<i class="'+(i<=index?'done':'')+'"></i>').join('');
+ app.innerHTML='<main class="dua-screen dua-reader-screen dua-reader-clean" dir="rtl">'+
+ '<header class="dua-clean-header">'+
+ '<div class="dua-clean-tools"><button id="duaReaderInfo" aria-label="معلومات الذكر">ⓘ</button><button id="duaReaderFont" aria-label="تكبير الخط">Tт</button></div>'+
+ '<div class="dua-clean-heading"><h1>'+safeTitle+'</h1><small>الذكر '+(index+1)+' من '+section.items.length+'</small></div>'+
+ '<button class="dua-clean-close" id="duaReaderBack" aria-label="إغلاق">×</button></header>'+
+ '<div class="dua-clean-progress" aria-label="تقدم الأذكار">'+segments+'</div>'+
+ '<article class="dua-clean-card"><p class="dua-clean-text">'+escapeQuranText(item)+'</p></article>'+
+ '<div class="dua-clean-count-wrap"><button class="dua-clean-count" id="duaReaderCount" aria-label="اضغط للعد"><span>'+done+'</span><i>/</i><b>'+countTarget+'</b></button><small>اضغط للعد</small></div>'+
+ '<nav class="dua-clean-actions"><button class="dua-clean-next" id="duaReaderNext" '+(index>=section.items.length-1?'disabled':'')+'>التالي</button><button id="duaReaderShare" aria-label="مشاركة">↗</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button class="dua-clean-previous" id="duaReaderPrevious" '+(index<=0?'disabled':'')+'>السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
  const goBack=()=>{duaSelectedItemIndex=null;renderDua()};
  document.getElementById('duaReaderBack').onclick=goBack;
- const toggleFavorite=()=>{let list=getDuaFavorites();list=list.includes(id)?list.filter(x=>x!==id):list.concat(id);localStorage.setItem('hilal-dua-favorites',JSON.stringify(list));renderDuaItemPage(section)};
- document.getElementById('duaReaderFavorite').onclick=toggleFavorite;
- const reset=()=>{duaCurrentCount=0;renderDuaItemPage(section)};
- document.getElementById('duaReaderReset').onclick=reset;
- document.getElementById('duaReaderResetTop').onclick=reset;
- document.getElementById('duaReaderCount').onclick=()=>{duaCurrentCount=(duaCurrentCount+1)%4;renderDuaItemPage(section)};
+ document.getElementById('duaReaderInfo').onclick=()=>toast(section.title+' • الذكر '+(index+1)+' من '+section.items.length);
+ document.getElementById('duaReaderFont').onclick=()=>{const el=document.querySelector('.dua-clean-text');if(el){const current=parseFloat(getComputedStyle(el).fontSize)||25;el.style.fontSize=Math.min(38,current+2)+'px'}};
+ document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=duaCurrentCount;if(duaCurrentCount===countTarget)btn.classList.add('is-complete')}};
  document.getElementById('duaReaderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(item);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}};
  document.getElementById('duaReaderShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:section.title,text:item});else{await navigator.clipboard.writeText(item);toast('تم نسخ النص للمشاركة')}}catch(e){}};
- document.getElementById('duaReaderTheme').onclick=()=>{duaShowFloralCard=!duaShowFloralCard;renderDuaItemPage(section)};
  document.getElementById('duaReaderNext').onclick=()=>{if(index<section.items.length-1){duaSelectedItemIndex=index+1;duaCurrentCount=0;renderDuaItemPage(section)}};
  document.getElementById('duaReaderPrevious').onclick=()=>{if(index>0){duaSelectedItemIndex=index-1;duaCurrentCount=0;renderDuaItemPage(section)}};
  window.scrollTo({top:0,behavior:'instant'});
