@@ -7224,3 +7224,35 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
   z-index:1;
 }
 .dua-topic-card:after{z-index:0}
+
+
+/* Dua & Adhkar: compact three-column category cards on every screen size */
+.dua-library-screen .dua-topic-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;
+  max-width:900px!important;
+}
+.dua-library-screen .dua-topic-card{
+  min-height:116px!important;
+  padding:9px 9px 8px!important;
+  border-radius:15px!important;
+  gap:4px!important;
+}
+.dua-library-screen .dua-topic-icon{
+  width:31px!important;height:31px!important;flex:0 0 31px!important;
+  border-radius:10px!important;
+}
+.dua-library-screen .dua-topic-icon .dua-line-icon{width:18px!important;height:18px!important}
+.dua-library-screen .dua-topic-title{font-size:11px!important;line-height:1.35!important}
+.dua-library-screen .dua-topic-card small{font-size:8px!important;line-height:1.3!important}
+.dua-library-screen .dua-topic-card b{font-size:8px!important;padding-top:4px!important}
+.dua-library-screen .dua-topic-card b span{font-size:12px!important}
+@media(max-width:560px){
+  .dua-library-screen .dua-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+  .dua-library-screen .dua-topic-card{min-height:105px!important;padding:8px 7px 7px!important;border-radius:13px!important}
+  .dua-library-screen .dua-topic-icon{width:27px!important;height:27px!important;flex-basis:27px!important}
+  .dua-library-screen .dua-topic-icon .dua-line-icon{width:16px!important;height:16px!important}
+  .dua-library-screen .dua-topic-title{font-size:10px!important}
+  .dua-library-screen .dua-topic-card small{font-size:7px!important}
+  .dua-library-screen .dua-topic-card b{font-size:7px!important}
+}
