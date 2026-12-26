@@ -7368,3 +7368,14 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
   font-variant-ligatures:normal;
   text-rendering:optimizeLegibility;
 }
+
+
+/* Use the exact King Fahd Complex Uthmani Hafs font in the standalone Dua reader. */
+.dua-reader-clean .dua-clean-text{
+  font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif!important;
+  font-weight:400!important;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1!important;
+  text-rendering:optimizeLegibility;
+  line-height:2.3;
+  font-synthesis:none;
+}
