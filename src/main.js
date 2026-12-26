@@ -2397,7 +2397,13 @@ function renderDua(){
  const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
  const duaSectionOrder=['dua1','dua17','dua2','dua3','dua4','dua5','dua6','dua7','dua8','dua9','dua10','dua11','dua12','dua13','dua14','dua15','dua16','dua18','dua19','dua20','dua21','dua22','dua23','dua24','dua25'];
- const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionOrder.indexOf(a.id)-duaSectionOrder.indexOf(b.id)).map(section=>'<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>').join('');
+ const duaCategoryBackgrounds=[
+  'https://images.unsplash.com/photo-1752900385454-7876eec9c326?auto=format&fit=crop&w=1000&q=80',
+  'https://images.unsplash.com/photo-1774191442045-64515a9c61d7?auto=format&fit=crop&w=1000&q=80',
+  'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=80',
+  'https://images.unsplash.com/photo-1761939998860-6ccd2ed9198d?auto=format&fit=crop&w=1000&q=80'
+ ];
+ const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionOrder.indexOf(a.id)-duaSectionOrder.indexOf(b.id)).map(section=>{const bg=duaCategoryBackgrounds[Math.max(0,duaSectionOrder.indexOf(section.id))%duaCategoryBackgrounds.length];return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(\''+bg+'\')"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>'}).join('');
  const itemCards=selected?selected.items.map((item,index)=>{
   const id=selected.id+'-'+index,isFav=favorites.includes(id);
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
