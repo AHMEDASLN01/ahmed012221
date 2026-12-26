@@ -7256,3 +7256,55 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
   .dua-library-screen .dua-topic-card small{font-size:7px!important}
   .dua-library-screen .dua-topic-card b{font-size:7px!important}
 }
+
+
+/* Elegant, consistent Dua & Adhkar category layout */
+.dua-library-screen .dua-topic-grid{
+  align-items:stretch!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+  max-width:920px!important;
+}
+.dua-library-screen .dua-topic-card{
+  min-width:0!important;
+  min-height:124px!important;
+  padding:11px 11px 9px!important;
+  border:1px solid rgba(226,207,166,.38)!important;
+  border-radius:17px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:5px!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+.dua-library-screen .dua-topic-card:hover{
+  transform:translateY(-3px)!important;
+  border-color:rgba(244,218,164,.8)!important;
+  box-shadow:0 12px 24px rgba(0,0,0,.26)!important;
+}
+.dua-library-screen .dua-topic-icon{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  border-radius:11px!important;
+}
+.dua-library-screen .dua-topic-icon .dua-line-icon{width:19px!important;height:19px!important}
+.dua-library-screen .dua-topic-title{
+  width:100%!important;font-size:11px!important;line-height:1.45!important;
+  min-height:30px!important;display:-webkit-box!important;
+  -webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+}
+.dua-library-screen .dua-topic-card small{font-size:8px!important;line-height:1.35!important}
+.dua-library-screen .dua-topic-card b{
+  width:100%!important;margin-top:auto!important;padding-top:5px!important;
+  display:flex!important;justify-content:space-between!important;
+  border-top:1px solid rgba(255,255,255,.25)!important;font-size:8px!important;
+}
+@media(max-width:560px){
+  .dua-library-screen .dua-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  .dua-library-screen .dua-topic-card{min-height:112px!important;padding:9px 8px 8px!important;border-radius:14px!important}
+  .dua-library-screen .dua-topic-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+  .dua-library-screen .dua-topic-icon .dua-line-icon{width:17px!important;height:17px!important}
+  .dua-library-screen .dua-topic-title{font-size:10px!important;min-height:28px!important}
+  .dua-library-screen .dua-topic-card small{font-size:7px!important}
+  .dua-library-screen .dua-topic-card b{font-size:7px!important}
+}
