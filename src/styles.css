@@ -7206,3 +7206,21 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
   background-repeat:no-repeat!important;
   image-rendering:auto;
 }
+
+
+/* Subtle dark glass treatment on Dua & Adhkar category photos only. */
+.dua-topic-card:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background:rgba(5,12,10,.20);
+  backdrop-filter:blur(1.4px);
+  -webkit-backdrop-filter:blur(1.4px);
+  pointer-events:none;
+}
+.dua-topic-card>*{
+  position:relative;
+  z-index:1;
+}
+.dua-topic-card:after{z-index:0}
