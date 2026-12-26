@@ -7164,3 +7164,28 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
 .dua-topic-card b span{font-size:15px;color:#e2c58e}
 .dua-topic-card:hover{transform:translateY(-2px);border-color:rgba(201,220,198,.48)}
 @media(max-width:520px){.dua-topic-grid{gap:10px}.dua-topic-card{min-height:154px;padding:13px 11px 12px;border-radius:18px}.dua-topic-icon{width:43px;height:43px;flex-basis:43px;border-radius:14px}.dua-topic-title{font-size:12px;min-height:38px}.dua-topic-card small{font-size:10px}.dua-topic-card b{font-size:9px}}
+
+
+/* Compact editorial cards with free Unsplash Islamic photography */
+.dua-library-screen{background:radial-gradient(ellipse at 50% 0%,rgba(30,94,75,.22),transparent 42%),linear-gradient(160deg,#080e11 0%,#101a19 55%,#090f12 100%)}
+.dua-topic-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dua-topic-card{
+ position:relative;isolation:isolate;overflow:hidden;min-height:132px;padding:12px 12px 10px;
+ border:1px solid rgba(225,204,158,.22);border-radius:17px;
+ background-image:linear-gradient(180deg,rgba(5,13,13,.25) 0%,rgba(5,13,13,.72) 48%,rgba(5,13,13,.94) 100%),var(--dua-card-bg);
+ background-size:cover;background-position:center;color:#fff;text-align:right;
+ box-shadow:0 8px 22px rgba(0,0,0,.22);gap:5px;transition:transform .2s ease,border-color .2s ease
+}
+.dua-topic-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,rgba(10,75,59,.18),transparent 55%);pointer-events:none}
+.dua-topic-card:after{width:78px;height:78px;right:-24px;bottom:-34px;border-color:rgba(235,215,170,.12);box-shadow:0 0 0 10px rgba(235,215,170,.035),0 0 0 20px rgba(235,215,170,.025)}
+.dua-topic-icon{width:35px;height:35px;flex:0 0 35px;border-radius:12px;background:rgba(6,22,20,.58);border:1px solid rgba(226,207,166,.4);color:#f2d9a4;backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.dua-topic-icon .dua-line-icon{width:21px;height:21px}
+.dua-topic-title{font-size:13px;line-height:1.4;min-height:0;color:#fff;font-weight:800;text-shadow:0 2px 7px rgba(0,0,0,.65)}
+.dua-topic-card small{font-size:10px;line-height:1.35;min-height:0;color:rgba(255,255,255,.82);text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.dua-topic-card b{padding-top:6px;margin-top:auto;border-color:rgba(255,255,255,.18);font-size:9px;color:#f2d9a4}
+.dua-topic-card b span{color:#fff;font-size:14px}
+.dua-topic-card:hover{transform:translateY(-2px);border-color:rgba(232,210,163,.62)}
+.dua-welcome{background-image:linear-gradient(90deg,rgba(5,16,15,.82),rgba(5,16,15,.55)),url('https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1500&q=80');background-size:cover;background-position:center;border:1px solid rgba(218,195,145,.22)}
+@media(max-width:760px){.dua-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+@media(max-width:520px){.dua-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dua-topic-card{min-height:119px;padding:10px 10px 9px;border-radius:15px}.dua-topic-icon{width:32px;height:32px;flex-basis:32px;border-radius:11px}.dua-topic-icon .dua-line-icon{width:19px;height:19px}.dua-topic-title{font-size:12px}.dua-topic-card small{font-size:9px}.dua-topic-card b{font-size:8px;padding-top:5px}}
+@media(min-width:1100px){.dua-topic-grid{gap:14px}.dua-topic-card{min-height:140px}}
