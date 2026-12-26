@@ -2445,16 +2445,36 @@ function renderDua(){
   return 100;
  };
   const visibleDuaSections=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionRank(a)-duaSectionRank(b)||a.title.localeCompare(b.title,'ar'));
- const isDuaTopic=section=>/دعاء|الدعاء|أدعية|دعوات/.test(section.title)||['ext-quran-duas','ext-sunnah-duas','ext-ruqya'].includes(section.id);
- const isPrayerTopic=section=>/الصلاة|الأذان|المسجد|الوضوء|الركوع|السجود|التشهد|الوتر/.test(section.title);
- const isDailyTopic=section=>/صباح|المساء|الاستيقاظ|النوم|الليل|الرؤيا/.test(section.title);
- const duaRails=[
-  {title:'أذكار الصباح والمساء',subtitle:'أذكار اليوم والليلة',icon:'☀',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&isDailyTopic(s))},
-  {title:'أذكار الصلاة',subtitle:'من الأذان إلى ختام الصلاة',icon:'۞',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&isPrayerTopic(s))},
-  {title:'أذكار الحياة اليومية',subtitle:'أذكار المسلم في مختلف أحواله',icon:'✦',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&!isDailyTopic(s)&&!isPrayerTopic(s)&&s.id!=='ext-allah-names')},
-  {title:'أدعية من القرآن والسنة',subtitle:'أدعية قرآنية ونبوية مأثورة',icon:'﷽',items:visibleDuaSections.filter(s=>['ext-quran-duas','ext-sunnah-duas'].includes(s.id))},
-  {title:'أدعية ورقية وأسماء الله الحسنى',subtitle:'الرقية الشرعية وأسماء الله الحسنى',icon:'۞',items:visibleDuaSections.filter(s=>(isDuaTopic(s)&&!['ext-quran-duas','ext-sunnah-duas'].includes(s.id))||s.id==='ext-allah-names')}
+ const classifyDuaSection=section=>{
+  const t=(section.title+' '+section.description).toLocaleLowerCase('ar');
+  if(section.id==='ext-quran-duas')return 4;
+  if(section.id==='ext-sunnah-duas')return 5;
+  if(section.id==='ext-ruqya')return 9;
+  if(section.id==='ext-allah-names')return 10;
+  if(/صباح|المساء|الاستيقاظ|النوم|الليل|الرؤيا/.test(t))return 0;
+  if(/الصلاة|الأذان|المسجد|الوضوء|الركوع|السجود|التشهد|الوتر/.test(t))return 1;
+  if(/التسبيح|التحميد|التهليل|التكبير|الاستغفار|التوبة|الصلاة على النبي|فضل الصلاة على النبي/.test(t)||/^ext-azkar-(126|127|128|129)$/.test(section.id))return 3;
+  if(/الهم|الحزن|الكرب|الغضب|الخوف|الفزع|الوسوسة|الشيطان|الدين|الرزق|العمل|الظلم|العدو|الشرك|المصيبة/.test(t))return 6;
+  if(/المريض|المرض|الشفاء|العافية|الوجع|الصحة|الميت|الموت|التعزية|القبر|المحتضر|الدفن/.test(t))return 7;
+  if(/السفر|المسافر|الركوب|المركوب|القرية|البلدة|السوق|المطر|الرعد|الريح|الاستسقاء|الاستصحاء|الهلال|الحج|العمرة|المحرم|عرفة|الصفا|المروة|الجمار|الحجر الأسود/.test(t))return 8;
+  if(/البيت|المنزل|الخلاء|اللباس|الثوب|الطعام|الشراب|العطاس|التثاؤب|المجلس|السلام|المولود|الأولاد|المتزوج|الزواج|الضيف|المعروف|الهدية|المدح|الذبح/.test(t))return 2;
+  return 11;
+ };
+ const duaRailDefinitions=[
+  {title:'أذكار الصباح والمساء والنوم',subtitle:'أذكار اليوم والليلة والاستيقاظ',icon:'☀'},
+  {title:'أذكار الصلاة والوضوء والمسجد',subtitle:'من الطهارة والأذان إلى ختام الصلاة',icon:'۞'},
+  {title:'أذكار الحياة اليومية والبيت',subtitle:'أذكار الطعام واللباس والمنزل والتعامل',icon:'⌂'},
+  {title:'التسبيح والاستغفار والصلاة على النبي',subtitle:'أذكار الذكر والثناء والتوبة',icon:'✦'},
+  {title:'أدعية من القرآن الكريم',subtitle:'أدعية واردة في آيات القرآن',icon:'﷽'},
+  {title:'أدعية نبوية من السنة',subtitle:'أدعية مأثورة عن النبي ﷺ',icon:'☾'},
+  {title:'أدعية الهم والكرب والخوف',subtitle:'أدعية الشدائد والطمأنينة وقضاء الحاجات',icon:'♡'},
+  {title:'أدعية المرض والشفاء والميت',subtitle:'ما ورد في العافية والمرض والجنائز',icon:'❀'},
+  {title:'أدعية السفر والمطر والمناسبات',subtitle:'أدعية الطريق والطقس والحج والعمرة',icon:'⌁'},
+  {title:'الرقية الشرعية',subtitle:'آيات وأدعية الرقية من المصدر المرفق',icon:'۞'},
+  {title:'أسماء الله الحسنى',subtitle:'الأسماء ومعانيها',icon:'الله'},
+  {title:'أذكار وأدعية متنوعة',subtitle:'أبواب أخرى مرتبة حسب موضوعها',icon:'✧'}
  ];
+ const duaRails=duaRailDefinitions.map((rail,index)=>({...rail,items:visibleDuaSections.filter(section=>classifyDuaSection(section)===index)}));
  const renderDuaRail=rail=>rail.items.length?'<section class="dua-topic-rail"><header class="dua-rail-heading"><span class="dua-rail-symbol">'+rail.icon+'</span><div><h2>'+rail.title+'</h2><small>'+rail.subtitle+'</small></div><b>'+rail.items.length+'</b></header><div class="dua-rail-track">'+rail.items.map(section=>{const bg=duaImageUrl(section);return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(&quot;'+bg+'&quot;)"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' نصوص <span aria-hidden="true">←</span></b></button>'}).join('')+'</div></section>':'';
  const categoryCards=duaRails.map(renderDuaRail).join('');
  const itemCards=selected?selected.items.map((item,index)=>{
