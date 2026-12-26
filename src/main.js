@@ -2396,35 +2396,55 @@ function renderDua(){
  const totalItems=duaLibrary.reduce((sum,section)=>sum+section.items.length,0);
  const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
- const duaSectionOrder=['dua1','dua8','dua4','dua10','dua5','dua6','dua2','dua7','dua9','dua11','dua13','dua15','dua14','dua12','dua16','dua3','dua17','dua25','dua18','dua19','dua20','dua21','dua22','dua23','dua24'];
- const duaCategoryBackgrounds={
-  dua1:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85',
-  dua2:'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=85',
-  dua3:'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85',
-  dua4:'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=1200&q=85',
-  dua5:'https://images.unsplash.com/photo-1564121211835-e88c852648ab?auto=format&fit=crop&w=1200&q=85',
-  dua6:'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1200&q=85',
-  dua7:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85',
-  dua8:'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=85',
-  dua9:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85',
-  dua10:'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1200&q=85',
-  dua11:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85',
-  dua12:'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=85',
-  dua13:'https://images.unsplash.com/photo-1519692933481-e162a57d6721?auto=format&fit=crop&w=1200&q=85',
-  dua14:'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1200&q=85',
-  dua15:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85',
-  dua16:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=85',
-  dua17:'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85',
-  dua18:'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=1200&q=85',
-  dua19:'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=1200&q=85',
-  dua20:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85',
-  dua21:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=85',
-  dua22:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85',
-  dua23:'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1200&q=85',
-  dua24:'https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1200&q=85',
-  dua25:'https://images.unsplash.com/photo-1564121211835-e88c852648ab?auto=format&fit=crop&w=1200&q=85'
+ const duaImagePools={
+  quran:['photo-1609599006353-e629aaabfeae','photo-1600185365483-26d7a4cc7519','photo-1585036156171-384164a8c675','photo-1604881991720-f91ado894f5d'],
+  prayer:['photo-1591604129939-f1efa4d9f7fa','photo-1564121211835-e88c852648ab','photo-1542810634-71277d95dcbb','photo-1519817650390-64a93db51149'],
+  morning:['photo-1519817650390-64a93db51149','photo-1500530855697-b586d89ba3ee','photo-1470252649378-9c29740c9fa8','photo-1500534623283-312aade485b7'],
+  night:['photo-1519681393784-d120267933ba','photo-1475274047050-1d0c0975c63e','photo-1500530855697-b586d89ba3ee','photo-1470252649378-9c29740c9fa8'],
+  home:['photo-1511895426328-dc8714191300','photo-1600210492486-724fe5c67fb0','photo-1600607687939-ce8a6c25118c','photo-1510798831971-661eb04b3739'],
+  food:['photo-1547592180-85f173990554','photo-1490645935967-10de6ba17061','photo-1540189549336-e6e99c3679fe','photo-1504674900247-0877df9cc836'],
+  clothing:['photo-1617137968427-85924c800a22','photo-1483985988355-763728e1935b','photo-1529139574466-a303027c1d8b','photo-1515886657613-9f3515b0c78f'],
+  travel:['photo-146.4822759023-fed622ff2c3b','photo-1500530855697-b586d89ba3ee','photo-1469474968028-56623f02e42e','photo-1501785888041-af3ef285b470'],
+  health:['photo-1576091160399-112ba8d25d1d','photo-1579684385127-1ef15d508118','photo-1538108149393-fbbd81895907','photo-1519494026892-80bbd2d6fd0d'],
+  weather:['photo-1519692933481-e162a57d6721','photo-1500534623283-312aade485b7','photo-1518837695005-2083093ee35b','photo-1507525428034-b723cf961d3e'],
+  market:['photo-1441986300917-64674bd600d8','photo-1480714378408-67cf0d13bc1b','photo-1517248135467-4c7edcad34c4','photo-1519567241046-7f570eee3ce6'],
+  family:['photo-1511895426328-dc8714191300','photo-1511632765486-a01980e01a18','photo-1529156069898-49953e39b3ac','photo-1511988617509-a57c8a288659'],
+  general:['photo-1564121211835-e88c852648ab','photo-1500530855697-b586d89ba3ee','photo-1519817650390-64a93db51149','photo-1591604129939-f1efa4d9f7fa']
  };
-  const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionOrder.indexOf(a.id)-duaSectionOrder.indexOf(b.id)).map(section=>{const bg=duaCategoryBackgrounds[section.id]||'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=85';return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style=\"--dua-card-bg:url(&quot;'+bg+'&quot;)\"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>'}).join('');
+ const duaImageUrl=(section)=>{
+  const title=(section.title+' '+section.description).toLocaleLowerCase('ar');
+  let kind='general';
+  if(/قرآن|القرآني|القرآنية|سورة|آية|الرقية|أسماء الله/.test(title))kind='quran';
+  else if(/صلاة|الصلاة|المسجد|الأذان|الوضوء|السجود|الركوع|التشهد|الوتر/.test(title))kind='prayer';
+  else if(/صباح|المساء|الاستيقاظ|النوم|الليل|الرؤيا|الفزع في النوم/.test(title))kind=/نوم|ليل|رؤيا|الفزع/.test(title)?'night':'morning';
+  else if(/لباس|الثوب|الزينة/.test(title))kind='clothing';
+  else if(/طعام|شراب|إفطار|الصائم|الضيف|الثمر/.test(title))kind='food';
+  else if(/بيت|المنزل|الخلاء|السوق|المجلس|السلام|العطاس|التثاؤب/.test(title))kind=/سوق/.test(title)?'market':'home';
+  else if(/سفر|المسافر|الركوب|المركوب|القرية|البلدة|منزلاً/.test(title))kind='travel';
+  else if(/مريض|المرض|الشفاء|العافية|الوجع|الصحة/.test(title))kind='health';
+  else if(/مطر|الرعد|الريح|الاستسقاء|الاستصحاء|الهلال/.test(title))kind='weather';
+  else if(/الميت|الموت|التعزية|القبر|المصيبة|المحتضر/.test(title))kind='health';
+  else if(/الوالدين|الأهل|الذرية|المولود|المتزوج|الزواج|الأولاد/.test(title))kind='family';
+  else if(/السوق|البيع|الشراء/.test(title))kind='market';
+  const pool=duaImagePools[kind]||duaImagePools.general;
+  let hash=0;for(const ch of section.id+'-'+section.title)hash=(hash*31+ch.charCodeAt(0))>>>0;
+  const photo=pool[hash%pool.length];
+  return 'https://images.unsplash.com/'+photo+'?auto=format&fit=crop&w=1200&q=88';
+ };
+ const duaSectionRank=(section)=>{
+  const t=(section.title+' '+section.description).toLocaleLowerCase('ar');
+  if(/صباح|المساء|الاستيقاظ|النوم/.test(t))return 10;
+  if(/الصلاة|الصلاة|الأذان|المسجد|الوضوء|الركوع|السجود|التشهد|الوتر/.test(t))return 20;
+  if(/البيت|المنزل|الخلاء|اللباس|الثوب|الطعام|الشراب|العطاس|التثاؤب|المجلس|السلام/.test(t))return 30;
+  if(/الهم|الحزن|الكرب|الغضب|الخوف|الوسوسة|الشيطان|الدين|الرزق|العمل|الاستغفار|التوبة/.test(t))return 40;
+  if(/المريض|المرض|الشفاء|العافية|الميت|الموت|التعزية|القبر|المصيبة|المحتضر/.test(t))return 50;
+  if(/المطر|الرعد|الريح|الاستسقاء|الاستصحاء|الهلال/.test(t))return 60;
+  if(/السفر|المسافر|الركوب|المركوب|القرية|البلدة|السوق/.test(t))return 70;
+  if(/الحج|العمرة|المحرم|عرفة|الصفا|المروة|الجمار|الحجر الأسود/.test(t))return 80;
+  if(/قرآنية|قرآني|القرآن|السنة|نبوية|الرقية|أسماء الله/.test(t))return 90;
+  return 100;
+ };
+  const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionRank(a)-duaSectionRank(b)||a.title.localeCompare(b.title,'ar')).map(section=>{const bg=duaImageUrl(section);return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style=\"--dua-card-bg:url(&quot;'+bg+'&quot;)\"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>'}).join('');
  const itemCards=selected?selected.items.map((item,index)=>{
   const id=selected.id+'-'+index,isFav=favorites.includes(id);
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
