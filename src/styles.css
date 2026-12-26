@@ -7429,3 +7429,16 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
   position:relative!important;
   z-index:1!important;
 }
+
+ 
+/* Fix: show each Dua & Adhkar topic's own photographic background */
+.dua-library-screen .dua-topic-card{
+ background-color:#10201d;
+ background-image:linear-gradient(180deg,rgba(5,15,13,.28) 0%,rgba(5,15,13,.58) 100%),var(--dua-card-bg)!important;
+ background-size:cover!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+}
+.dua-library-screen .dua-topic-card[data-dua-open="ext-wakeup-adhkar"]{--dua-card-bg:url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=90")}
+.dua-library-screen .dua-topic-card[data-dua-open="ext-sleep-adhkar"]{--dua-card-bg:url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=90")}
+.dua-library-screen .dua-topic-card[data-dua-open="ext-dua-given-drink"]{--dua-card-bg:url("https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=1200&q=90")}
