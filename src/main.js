@@ -2376,7 +2376,7 @@ function renderDuaItemPage(section){
  '<article class="dua-clean-card"><p class="dua-clean-text">'+escapeQuranText(item)+'</p></article>'+
  '<div class="dua-clean-count-wrap"><button class="dua-clean-count" id="duaReaderCount" aria-label="اضغط للعد"><span>'+done+'</span><i>/</i><b>'+countTarget+'</b></button><small>اضغط للعد</small></div>'+
  '<nav class="dua-clean-actions"><button class="dua-clean-next" id="duaReaderNext" '+(index>=section.items.length-1?'disabled':'')+'>التالي</button><button id="duaReaderShare" aria-label="مشاركة">↗</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button class="dua-clean-previous" id="duaReaderPrevious" '+(index<=0?'disabled':'')+'>السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
- const goBack=()=>{duaSelectedItemIndex=null;renderDua()};
+ const goBack=()=>{duaSelectedItemIndex=null;duaSelectedSection=null;duaShowFavorites=false;duaCurrentCount=0;renderDua()};
  document.getElementById('duaReaderBack').onclick=goBack;
  document.getElementById('duaReaderInfo').onclick=()=>toast(section.title+' • الذكر '+(index+1)+' من '+section.items.length);
  document.getElementById('duaReaderFont').onclick=()=>{const el=document.querySelector('.dua-clean-text');if(el){const current=parseFloat(getComputedStyle(el).fontSize)||25;el.style.fontSize=Math.min(38,current+2)+'px'}};
