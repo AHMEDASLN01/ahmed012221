@@ -2397,13 +2397,34 @@ function renderDua(){
  const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
  const duaSectionOrder=['dua1','dua17','dua2','dua3','dua4','dua5','dua6','dua7','dua8','dua9','dua10','dua11','dua12','dua13','dua14','dua15','dua16','dua18','dua19','dua20','dua21','dua22','dua23','dua24','dua25'];
- const duaCategoryBackgrounds=[
-  'https://images.unsplash.com/photo-1752900385454-7876eec9c326?auto=format&fit=crop&w=1000&q=80',
-  'https://images.unsplash.com/photo-1774191442045-64515a9c61d7?auto=format&fit=crop&w=1000&q=80',
-  'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=80',
-  'https://images.unsplash.com/photo-1761939998860-6ccd2ed9198d?auto=format&fit=crop&w=1000&q=80'
- ];
- const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionOrder.indexOf(a.id)-duaSectionOrder.indexOf(b.id)).map(section=>{const bg=duaCategoryBackgrounds[Math.max(0,duaSectionOrder.indexOf(section.id))%duaCategoryBackgrounds.length];return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(\''+bg+'\')"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>'}).join('');
+ const duaCategoryBackgrounds={
+  dua1:'https://images.unsplash.com/photo-1752900385454-7876eec9c326?auto=format&fit=crop&w=1000&q=85',
+  dua2:'https://kotayogya.baznas.go.id/_next/image?q=75&url=https%3A%2F%2Fbucket-api.baznas.go.id%2Fbucket-api%2Ffile%3Fbucket%3Dbzn-fdr-smb-p5739641%26file%3Dattachments%2Fberita%2F1759972945322993287_639-bhA3TpMS%2Cjpg&w=1920',
+  dua3:'https://i.hunattv.com/c/60/1280x720/s/dosya/haber/en-guzel-ve-anlamli-cuma-mesaj_1790599969_9JMgRW.jpeg',
+  dua4:'https://images.unsplash.com/photo-1774191442045-64515a9c61d7?auto=format&fit=crop&w=1000&q=85',
+  dua5:'https://awkafonline.gov.eg/web/image/blog.post/3048/image_content_thumbnail',
+  dua6:'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=85',
+  dua7:'https://www.rahatgroup.in/assets/images/home/about.jpg',
+  dua8:'https://images.unsplash.com/photo-1761939998860-6ccd2ed9198d?auto=format&fit=crop&w=1000&q=85',
+  dua9:'https://images.unsplash.com/photo-1752900385454-7876eec9c326?auto=format&fit=crop&w=1000&q=85',
+  dua10:'https://images.unsplash.com/photo-1774191442045-64515a9c61d7?auto=format&fit=crop&w=1000&q=85',
+  dua11:'https://awkafonline.gov.eg/web/image/blog.post/3048/image_content_thumbnail',
+  dua12:'https://www.antena3.ro/thumbs/amp/2026/02/20/politia-islamica-din-nigeria-a-arestat-noua-musulmani-pentru-ca-nu-au-postit-in-timpul-ramadanului-1047924.webp',
+  dua13:'https://assets.cntraveller.in/photos/60ba128ae1b212c19a81771d/master/w_1600%2Cc_limit/Monsoon-10-866x650.jpg',
+  dua14:'https://yallabook.com/assets/img/elheg.jpeg',
+  dua15:'https://images.unsplash.com/photo-1761939998860-6ccd2ed9198d?auto=format&fit=crop&w=1000&q=85',
+  dua16:'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=85',
+  dua17:'https://images.unsplash.com/photo-1761939998860-6ccd2ed9198d?auto=format&fit=crop&w=1000&q=85',
+  dua18:'https://cdns.klimg.com/resized/1200x600/p/headline/sejarah-bulan-muharram-as-c2ea15653bcc.jpg',
+  dua19:'https://www.advantour.com/img/uzbekistan/religion/uzbekistan-religion.jpg',
+  dua20:'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=85',
+  dua21:'https://www.advantour.com/img/uzbekistan/religion/uzbekistan-religion.jpg',
+  dua22:'https://www.rahatgroup.in/assets/images/home/about.jpg',
+  dua23:'https://ak-d.tripcdn.com/images/1mi24424x98h3khm2B781.jpg?proc=source%2Ftrip',
+  dua24:'https://stav.ba/cms/uploads/2026/04/48b1278acfc6cc16009cf45127b2c0cf.jpg',
+  dua25:'https://i.hunattv.com/c/60/1280x720/s/dosya/haber/en-guzel-ve-anlamli-cuma-mesaj_1790599969_9JMgRW.jpeg'
+ };
+ const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionOrder.indexOf(a.id)-duaSectionOrder.indexOf(b.id)).map(section=>{const bg=duaCategoryBackgrounds[section.id]||'https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1000&q=85';return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(\\''+bg+'\\')"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>'}).join('');
  const itemCards=selected?selected.items.map((item,index)=>{
   const id=selected.id+'-'+index,isFav=favorites.includes(id);
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
