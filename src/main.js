@@ -2451,7 +2451,7 @@ function renderDua(){
  const duaRails=[
   {title:'أذكار الصباح والمساء',subtitle:'أذكار اليوم والليلة',icon:'☀',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&isDailyTopic(s))},
   {title:'أذكار الصلاة',subtitle:'من الأذان إلى ختام الصلاة',icon:'۞',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&isPrayerTopic(s))},
-  {title:'أذكار الحياة اليومية',subtitle:'أذكار المسلم في مختلف أحواله',icon:'✦',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&!isDailyTopic(s)&&!isPrayerTopic(s)&&s.id!=='ext-allah-names') )},
+  {title:'أذكار الحياة اليومية',subtitle:'أذكار المسلم في مختلف أحواله',icon:'✦',items:visibleDuaSections.filter(s=>!isDuaTopic(s)&&!isDailyTopic(s)&&!isPrayerTopic(s)&&s.id!=='ext-allah-names')},
   {title:'أدعية من القرآن والسنة',subtitle:'أدعية قرآنية ونبوية مأثورة',icon:'﷽',items:visibleDuaSections.filter(s=>['ext-quran-duas','ext-sunnah-duas'].includes(s.id))},
   {title:'أدعية ورقية وأسماء الله الحسنى',subtitle:'الرقية الشرعية وأسماء الله الحسنى',icon:'۞',items:visibleDuaSections.filter(s=>(isDuaTopic(s)&&!['ext-quran-duas','ext-sunnah-duas'].includes(s.id))||s.id==='ext-allah-names')}
  ];
