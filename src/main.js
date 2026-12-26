@@ -2412,6 +2412,15 @@ function renderDua(){
   general:['photo-1564121211835-e88c852648ab','photo-1500530855697-b586d89ba3ee','photo-1519817650390-64a93db51149','photo-1591604129939-f1efa4d9f7fa']
  };
  const duaImageUrl=(section)=>{
+  // Dedicated photographs for the three newly added Hisn al-Muslim sections.
+  const featuredDuaPhotos={
+   'ext-wakeup-adhkar':'photo-1470252649378-9c29740c9fa8',
+   'ext-sleep-adhkar':'photo-1519681393784-d120267933ba',
+   'ext-dua-given-drink':'photo-1548839140-29a749e1cf4d'
+  };
+  if(featuredDuaPhotos[section.id]){
+   return 'https://images.unsplash.com/'+featuredDuaPhotos[section.id]+'?auto=format&fit=crop&w=1200&q=90';
+  }
   const title=(section.title+' '+section.description).toLocaleLowerCase('ar');
   let kind='general';
   if(/قرآن|القرآني|القرآنية|سورة|آية|الرقية|أسماء الله/.test(title))kind='quran';
