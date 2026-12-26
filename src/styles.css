@@ -7379,3 +7379,27 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
   line-height:2.3;
   font-synthesis:none;
 }
+
+
+/* Five clearly separated horizontal shelves for Adhkar and Duas */
+.dua-topic-rails{display:flex;flex-direction:column;gap:24px;margin:20px 0 30px;min-width:0}
+.dua-topic-rail{min-width:0}
+.dua-rail-heading{display:flex;align-items:center;gap:11px;margin:0 2px 12px;color:#f4e7c8}
+.dua-rail-symbol{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid rgba(218,190,133,.34);border-radius:13px;background:rgba(218,190,133,.09);color:#e5c98e;font-size:19px}
+.dua-rail-heading h2{margin:0;font-size:clamp(15px,2vw,19px);font-weight:800}
+.dua-rail-heading small{display:block;margin-top:3px;color:rgba(238,230,211,.62);font-size:11px}
+.dua-rail-heading>b{margin-inline-start:auto;min-width:27px;height:27px;padding:0 7px;display:grid;place-items:center;border-radius:20px;background:rgba(218,190,133,.12);color:#e5c98e;font-size:11px}
+.dua-rail-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 13px;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:rgba(218,190,133,.38) transparent;-webkit-overflow-scrolling:touch}
+.dua-rail-track .dua-topic-card{flex:0 0 clamp(190px,24vw,250px);width:clamp(190px,24vw,250px);min-width:0;scroll-snap-align:start}
+.dua-rail-track::-webkit-scrollbar{height:5px}
+.dua-rail-track::-webkit-scrollbar-thumb{background:rgba(218,190,133,.35);border-radius:9px}
+@media(max-width:600px){
+ .dua-topic-rails{gap:20px;margin-top:16px}
+ .dua-rail-heading{margin-bottom:9px}
+ .dua-rail-heading h2{font-size:15px}
+ .dua-rail-track{gap:10px;padding-bottom:10px}
+ .dua-rail-track .dua-topic-card{flex-basis:174px;width:174px;min-height:142px!important;padding:11px!important}
+ .dua-rail-track .dua-topic-title{font-size:12px!important;min-height:30px!important}
+ .dua-rail-track .dua-topic-card small{font-size:9px!important}
+ .dua-rail-track .dua-topic-card b{font-size:9px!important}
+}
