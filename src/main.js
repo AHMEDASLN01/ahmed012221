@@ -2396,7 +2396,8 @@ function renderDua(){
  const totalItems=duaLibrary.reduce((sum,section)=>sum+section.items.length,0);
  const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
- const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).map(section=>'<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية</b></button>').join('');
+ const duaSectionOrder=['dua1','dua17','dua2','dua3','dua4','dua5','dua6','dua7','dua8','dua9','dua10','dua11','dua12','dua13','dua14','dua15','dua16','dua18','dua19','dua20','dua21','dua22','dua23','dua24','dua25'];
+ const categoryCards=duaLibrary.filter(section=>(!duaShowFavorites||sectionFavCount(section)>0)&&matches(section,section.items.join(' '))).slice().sort((a,b)=>duaSectionOrder.indexOf(a.id)-duaSectionOrder.indexOf(b.id)).map(section=>'<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' أذكار وأدعية <span aria-hidden="true">←</span></b></button>').join('');
  const itemCards=selected?selected.items.map((item,index)=>{
   const id=selected.id+'-'+index,isFav=favorites.includes(id);
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
