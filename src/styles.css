@@ -7358,3 +7358,13 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
  .dua-clean-actions{grid-template-columns:1.25fr .55fr .55fr 1.25fr;gap:6px}
  .dua-clean-actions button{min-height:56px;border-radius:15px;font-size:14px}
 }
+
+
+/* Use the exact Uthmanic Hafs font used by the Quran mushaf for dua reading */
+.dua-reader-clean .dua-clean-text{
+  font-family:'Tanzil Hafs','Amiri Quran','Amiri','Noto Naskh Arabic',serif!important;
+  font-weight:400!important;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1!important;
+  font-variant-ligatures:normal;
+  text-rendering:optimizeLegibility;
+}
