@@ -2396,7 +2396,7 @@ function renderDua(){
  const totalItems=duaLibrary.reduce((sum,section)=>sum+section.items.length,0);
  const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
- const duaSectionOrder=['dua1','dua17','dua2','dua3','dua4','dua5','dua6','dua7','dua8','dua9','dua10','dua11','dua12','dua13','dua14','dua15','dua16','dua18','dua19','dua20','dua21','dua22','dua23','dua24','dua25'];
+ const duaSectionOrder=['dua1','dua8','dua4','dua10','dua5','dua6','dua2','dua7','dua9','dua11','dua13','dua15','dua14','dua12','dua16','dua3','dua17','dua25','dua18','dua19','dua20','dua21','dua22','dua23','dua24'];
  const duaCategoryBackgrounds={
   dua1:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85',
   dua2:'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=85',
