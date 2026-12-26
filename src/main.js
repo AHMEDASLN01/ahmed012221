@@ -2358,6 +2358,7 @@ let duaSelectedItemIndex=null,duaCurrentCount=0,duaShowFloralCard=false;
 function getDuaFavorites(){try{return JSON.parse(localStorage.getItem('hilal-dua-favorites')||'[]')}catch(e){return []}}
 
 function renderDuaItemPage(section){
+ document.body.classList.add('dua-reading-active');
  const index=Math.max(0,Math.min(section.items.length-1,Number(duaSelectedItemIndex)||0));
  duaSelectedItemIndex=index;
  const item=section.items[index],id=section.id+'-'+index;
@@ -2387,6 +2388,7 @@ function renderDuaItemPage(section){
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderDua(){
+ document.body.classList.remove('dua-reading-active');
  activeTab='dua';
  const favorites=getDuaFavorites(),query=duaSearchQuery.trim().toLocaleLowerCase('ar');
  const selected=duaLibrary.find(section=>section.id===duaSelectedSection);
