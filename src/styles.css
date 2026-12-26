@@ -7190,3 +7190,19 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
 @media(max-width:760px){.dua-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
 @media(max-width:520px){.dua-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dua-topic-card{min-height:119px;padding:10px 10px 9px;border-radius:15px}.dua-topic-icon{width:32px;height:32px;flex-basis:32px;border-radius:11px}.dua-topic-icon .dua-line-icon{width:19px;height:19px}.dua-topic-title{font-size:12px}.dua-topic-card small{font-size:9px}.dua-topic-card b{font-size:8px;padding-top:5px}}
 @media(min-width:1100px){.dua-topic-grid{gap:14px}.dua-topic-card{min-height:140px}}
+
+
+/* Make Dua & Adhkar photography brighter and crisper without dark overlays. */
+.dua-topic-card{
+  background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16)),var(--dua-card-bg)!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
+.dua-welcome{
+  background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url('https://images.unsplash.com/photo-1764115105414-5de98f4cb73d?auto=format&fit=crop&w=1800&q=90')!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  image-rendering:auto;
+}
