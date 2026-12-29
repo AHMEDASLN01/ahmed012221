@@ -4278,8 +4278,7 @@ body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px 
 /* Updated next-prayer card: real mosque framed by flowering white jasmine-like branches. */
 .prayer-next-image{
   background-image:
-    linear-gradient(90deg,rgba(5,22,27,.18),rgba(7,24,31,.34) 48%,rgba(5,19,29,.70)),
-    url("https://cosmosgroup.ru/files/directions/69ca5bf4ecfc5.webp")!important;
+    linear-gradient(90deg,rgba(5,22,27,.18),rgba(7,24,31,.34) 48%,rgba(5,19,29,.70));
   background-size:cover!important;
   background-position:center 48%!important;
   filter:saturate(.96) brightness(.88)!important;
@@ -7890,16 +7889,16 @@ html[data-theme="rose"]{
 .theme-card-burgundy{background:linear-gradient(150deg,#3d1020,#2a0a14);color:#f9ecec}
 .theme-card-snow{background:linear-gradient(150deg,#ffffff,#dde8f2);color:#1d2c3d}
 .theme-card-charcoal{background:linear-gradient(150deg,#1b1b1f,#101012);color:#f2f2f4}
-.theme-card-dawn{background:linear-gradient(150deg,#fff8f5,#fde9ef);color:#57617f}
-.theme-card-olive{background:linear-gradient(150deg,#262e18,#1f2713);color:#c6cca6}
-.theme-card-coral{background:linear-gradient(150deg,#fffaf5,#ffe3d3);color:#7a5346}
-.theme-card-lilac{background:linear-gradient(150deg,#fbf8ff,#e6dcf7);color:#655784}
-.theme-card-chocolate{background:linear-gradient(150deg,#2e1d13,#281910);color:#d8c0a8}
-.theme-card-mint{background:linear-gradient(150deg,#f7fdf9,#d7f0e0);color:#486c5a}
-.theme-card-ruby{background:linear-gradient(150deg,#3f0a16,#360812);color:#efc3cb}
-.theme-card-honey{background:linear-gradient(150deg,#fffaf0,#f9e8ba);color:#6f5e35}
-.theme-card-deepsea{background:linear-gradient(150deg,#07303f,#052b3a);color:#a9cdd8}
-.theme-card-rose{background:linear-gradient(150deg,#3b1a35,#351731);color:#e5bfd9}
+.theme-card-dawn{background:linear-gradient(150deg,#fff8f5,#fde9ef);color:#2b3350}
+.theme-card-olive{background:linear-gradient(150deg,#262e18,#1f2713);color:#f0f2df}
+.theme-card-coral{background:linear-gradient(150deg,#fffaf5,#ffe3d3);color:#47251c}
+.theme-card-lilac{background:linear-gradient(150deg,#fbf8ff,#e6dcf7);color:#382b52}
+.theme-card-chocolate{background:linear-gradient(150deg,#2e1d13,#281910);color:#f7ead9}
+.theme-card-mint{background:linear-gradient(150deg,#f7fdf9,#d7f0e0);color:#173d2a}
+.theme-card-ruby{background:linear-gradient(150deg,#3f0a16,#360812);color:#fdeeee}
+.theme-card-honey{background:linear-gradient(150deg,#fffaf0,#f9e8ba);color:#42320f}
+.theme-card-deepsea{background:linear-gradient(150deg,#07303f,#052b3a);color:#e6f6fa}
+.theme-card-rose{background:linear-gradient(150deg,#3b1a35,#351731);color:#fbeef6}
 .theme-card.is-active{border-color:currentColor}
 .theme-card-masculine.is-active{border-color:#e0aa6e}
 .theme-card-ivory.is-active{border-color:#5c6b3c}
@@ -8133,7 +8132,7 @@ html[data-theme] .prayer-shortcuts .home-shortcut small{color:var(--t-muted)!imp
 
 /* modals, sheets, dialogs, pickers */
 html[data-theme] .tasbih-sheet,html[data-theme] .name-sheet,html[data-theme] .prayer-log-dialog,
-html[data-theme] .prayer-calendar-dialog,html[data-theme] .calendar-action-dialog,html[data-theme] .location-world-panel,
+html[data-theme] .prayer-calendar-dialog,html[data-theme] .location-world-panel,
 html[data-theme] .prayer-location-panel,html[data-theme] .country-picker-list-wrap,html[data-theme] .city-region-picker-overlay .city-inline-regions,
 html[data-theme] .moon-settings-panel,html[data-theme] .year-picker-panel{
   background:linear-gradient(165deg,var(--t-surface-2),var(--t-surface))!important;color:var(--t-text)!important;border-color:var(--t-border)!important}
@@ -8163,3 +8162,63 @@ html[data-theme] .welcome-screen,html[data-theme] .intro-h-screen{background:rad
 html[data-theme] .welcome-brand strong,html[data-theme] .welcome-tagline{color:var(--t-text)!important}
 html[data-theme] .welcome-emblem{border-color:var(--t-border)!important;color:var(--t-accent)!important}
 html[data-theme] .welcome-rule i{background:var(--t-accent)!important}
+
+/* ===== Batch 5: settings page + theme coverage fixes + a11y ===== */
+.settings-card{background:var(--t-surface,#fff);border:1px solid var(--t-border,rgba(0,0,0,.12));border-radius:22px;padding:6px 18px;margin:0 0 18px;box-shadow:0 10px 26px var(--t-shadow,rgba(0,0,0,.08))}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--t-border,rgba(0,0,0,.08))}
+.settings-row:last-child{border-bottom:0}
+.settings-row-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.settings-row-copy b{color:var(--t-text);font-size:16px}
+.settings-row-copy small{color:var(--t-muted);font-size:13px;line-height:1.7}
+.settings-row-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.settings-link-btn{background:var(--t-accent-soft);color:var(--t-accent);border:1px solid var(--t-border);border-radius:999px;padding:9px 16px;font-weight:900;font-size:14px;cursor:pointer;min-height:40px}
+.settings-danger-btn{background:transparent;color:#c0392b;border:1.5px solid #c0392b;border-radius:999px;padding:9px 16px;font-weight:900;font-size:14px;cursor:pointer;min-height:40px}
+.settings-toggle{flex:0 0 auto;width:56px;height:32px;border-radius:999px;border:1px solid var(--t-border);background:var(--t-surface-2);position:relative;cursor:pointer;padding:0}
+.settings-toggle i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:var(--t-muted);transition:transform .2s,background .2s}
+.settings-toggle.is-on{background:var(--t-accent)}
+.settings-toggle.is-on i{background:var(--t-on-accent);transform:translateX(-24px)}
+.settings-select,.settings-time{background:var(--t-surface-2);color:var(--t-text);border:1px solid var(--t-border);border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;min-height:40px}
+.settings-range{accent-color:var(--t-accent);width:min(170px,42vw)}
+.settings-fixed{color:var(--t-muted);font-weight:800;font-size:14px}
+.settings-note{color:var(--t-muted);font-size:13px;line-height:1.8;margin:10px 0 14px}
+.settings-about{text-align:center;padding:22px 18px}
+.settings-about h3{font-family:'Amiri',serif;font-size:30px;margin:0 0 6px;color:var(--t-text)}
+.settings-about p{color:var(--t-muted);line-height:1.9;margin:0 0 8px}
+.settings-about small{color:var(--t-accent);font-weight:900}
+.settings-screen .prayer-settings-card{margin-bottom:18px}
+.hl-retry-btn{background:var(--t-accent,#b28a3d);color:var(--t-on-accent,#fff);border:0;border-radius:999px;padding:7px 16px;font-weight:900;cursor:pointer;margin-inline-start:8px}
+.qibla-compass-permission{display:block;margin:14px auto 0;background:var(--t-accent);color:var(--t-on-accent);border:0;border-radius:999px;padding:12px 26px;font-weight:900;font-size:15px;cursor:pointer;min-height:46px}
+button.streak-card{font:inherit;text-align:start;cursor:pointer}
+:focus-visible{outline:3px solid var(--t-accent,#b28a3d)!important;outline-offset:2px}
+.hadith-fav,.dua-favorite{min-width:40px;min-height:40px}
+.prayer-action-bell{min-width:40px;min-height:40px}
+@media(max-width:380px){
+  .more-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .more-card{padding:13px 11px;gap:9px}
+  .more-card-icon{width:38px;height:38px;flex-basis:38px}
+  .more-card-arrow{display:none}
+  .more-card-copy b{font-size:15px}
+  .more-card-copy small{font-size:12px}
+}
+
+/* theme coverage: calendar, city/country pickers, calendar dialog */
+html[data-theme] .year-calendar-shell{background:linear-gradient(180deg,var(--t-bg-2),var(--t-bg))!important;color:var(--t-text)!important}
+html[data-theme] .year-calendar-header h1,html[data-theme] .year-cal-month h3,html[data-theme] .year-cal-month-title{color:var(--t-text)!important}
+html[data-theme] .year-cal-month{background:var(--t-surface)!important;border-color:var(--t-border)!important;color:var(--t-text)!important}
+html[data-theme] .year-cal-weekdays,html[data-theme] .year-cal-day.is-other{color:var(--t-muted)!important}
+html[data-theme] .year-calendar-nav{background:var(--t-surface)!important;border-color:var(--t-border)!important}
+html[data-theme] .year-calendar-nav button{color:var(--t-muted)!important}
+html[data-theme] .year-calendar-nav button.active{color:var(--t-accent)!important}
+html[data-theme] .calendar-action-dialog{background:var(--t-overlay)!important}
+html[data-theme] .calendar-action-card{background:linear-gradient(165deg,var(--t-surface-2),var(--t-surface))!important;color:var(--t-text)!important;border-color:var(--t-border)!important}
+html[data-theme] .city-picker-screen,html[data-theme] .city-region-picker-overlay{background:linear-gradient(180deg,var(--t-bg-2),var(--t-bg))!important;color:var(--t-text)!important}
+html[data-theme] .city-picker-header h2,html[data-theme] .city-picker-close,html[data-theme] .country-picker-back{color:var(--t-text)!important}
+html[data-theme] .city-current-block,html[data-theme] .city-current-chip,html[data-theme] .city-inline-regions,html[data-theme] .city-search-region-row{background:var(--t-surface)!important;color:var(--t-text)!important;border-color:var(--t-border)!important}
+html[data-theme] .city-inline-regions-head b,html[data-theme] .city-list-heading span{color:var(--t-text)!important}
+html[data-theme] .city-inline-regions-head small,html[data-theme] .city-list-heading small,html[data-theme] .city-picker-footnote{color:var(--t-muted)!important}
+html[data-theme] .country-picker-overlay{background:linear-gradient(180deg,var(--t-bg-2),var(--t-bg))!important;color:var(--t-text)!important}
+html[data-theme] .country-picker-header,html[data-theme] .country-picker-row,html[data-theme] .country-recommended-row{background:var(--t-surface)!important;color:var(--t-text)!important;border-color:var(--t-border)!important}
+html[data-theme] .country-picker-search,html[data-theme] .city-search-box input{background:var(--t-surface-2)!important;color:var(--t-text)!important;border-color:var(--t-border)!important}
+html[data-theme] .country-letter-group h4{color:var(--t-accent)!important}
+html[data-theme] .city-alphabet button,html[data-theme] .country-picker-alphabet button{color:var(--t-muted)!important;min-width:30px;min-height:30px}
+html[data-theme] .city-alphabet button.active,html[data-theme] .country-picker-alphabet button.active{color:var(--t-accent)!important}
