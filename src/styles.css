@@ -11058,3 +11058,225 @@ html[data-theme] .prayer-log-check,html[data-theme] .prayer-action-bell,
 html[data-theme] .home-date-pill,html[data-theme] .streak-card,html[data-theme] .round-icon{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
+
+/* ===== أداء ٢: نفس المظهر، رسم أرخص على هاتف حقيقي =====
+   الزجاج فوق سماء/صور متحركة كان يجبر المتصفح على إعادة blur كل إطار.
+   هنا نرفع عتامة التدرجات قليلاً ونلغي backdrop-filter من تلك الأسطح،
+   ونحوّل الحركات المستمرة إلى opacity/transform أو توهج ثابت. */
+.hl-cd-progress i{
+  width:100%!important;transform:scaleX(0);transform-origin:right center;
+  transition:transform 1s linear!important;will-change:transform;
+}
+html[data-theme] .hl-countdown{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:
+    radial-gradient(130% 130% at 82% 0%,color-mix(in srgb,var(--cd-accent) 22%,transparent),transparent 55%),
+    linear-gradient(160deg,color-mix(in srgb,var(--cd-bg1) 90%,transparent),color-mix(in srgb,var(--cd-bg2) 95%,transparent))!important;
+}
+html[data-theme] .hl-countdown.cd-urgent{animation:none!important;box-shadow:0 14px 32px rgba(0,0,0,.30),0 0 24px color-mix(in srgb,var(--cd-accent) 52%,transparent),inset 0 1px 0 rgba(255,255,255,.30)!important}
+
+/* صفحة الصلاة */
+html[data-theme] .prayer-screen:before{
+  inset:0 0 auto 0!important;height:min(980px,100%)!important;
+}
+html[data-theme] .prayer-screen .prayer-next-card{contain:layout paint}
+html[data-theme] .prayer-screen .prayer-next-image{
+  opacity:.23!important;mix-blend-mode:normal!important;filter:none!important;
+}
+html[data-theme] .prayer-orb{
+  animation:none!important;
+  box-shadow:0 0 26px 6px var(--orb-glow),0 0 64px 18px color-mix(in srgb,var(--orb-glow) 42%,transparent)!important;
+}
+html[data-theme] .prayer-star{
+  box-shadow:0 0 4px rgba(255,248,235,.55)!important;animation:none!important;
+}
+html[data-theme] .prayer-star:nth-of-type(4n+1){animation:prayer-star-twinkle 4.2s ease-in-out infinite!important;animation-delay:var(--d)!important}
+@keyframes prayer-star-twinkle{0%,100%{opacity:calc(var(--stars)*.32)}50%{opacity:var(--stars)}}
+html[data-theme] .prayer-skyline-windows circle,
+html[data-theme] .prayer-next-arch path,
+html[data-theme] .prayer-arch-star,
+html[data-theme] .prayer-screen .hl-clock-prayer{filter:none!important}
+html[data-theme] .prayer-next-top{
+  background:linear-gradient(155deg,rgba(255,248,235,.13),rgba(8,13,26,.40))!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px rgba(0,0,0,.28)!important;
+}
+html[data-theme] .prayer-next-kicker{
+  background:rgba(8,13,26,.54)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .prayer-screen .hl-countdown-prayer{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.36),0 0 24px color-mix(in srgb,var(--t-accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.30)!important;
+}
+html[data-theme] .prayer-screen .home-shortcut{box-shadow:0 12px 26px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.20)!important}
+html[data-theme] .prayer-screen .home-shortcut-icon{filter:none!important;box-shadow:0 8px 18px color-mix(in srgb,var(--t-accent) 38%,transparent),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.18)!important}
+html[data-theme] .prayer-screen .prayer-times-list:after{
+  height:auto!important;bottom:46px!important;
+  transform:scaleY(clamp(0,var(--timeline-progress,0),1));transform-origin:50% 0;
+  transition:transform .8s cubic-bezier(.32,.72,.24,1)!important;
+  box-shadow:0 0 10px color-mix(in srgb,var(--t-accent) 62%,transparent)!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row{
+  box-shadow:0 12px 26px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row.current{
+  background:
+    radial-gradient(ellipse at 88% -24%,rgba(255,255,255,.42),transparent 56%),
+    linear-gradient(155deg,var(--t-accent),color-mix(in srgb,var(--t-accent) 42%,var(--t-accent-2)))!important;
+  background-size:auto!important;animation:none!important;
+  box-shadow:0 16px 34px var(--t-shadow),0 0 22px 1px color-mix(in srgb,var(--t-accent) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.24)!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-timeline-node i{
+  animation:none!important;
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--t-accent) 24%,transparent),0 8px 18px color-mix(in srgb,var(--t-accent) 42%,transparent)!important;
+}
+html[data-theme] .prayer-screen .prayer-extra-card{box-shadow:0 14px 30px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.30)!important}
+html[data-theme] .prayer-screen .prayer-extra-icon{
+  background:rgba(255,248,235,.28)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-card,
+html[data-theme] .prayer-screen .prayer-log-card{box-shadow:0 14px 30px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.18)!important}
+html[data-theme] .prayer-screen .prayer-settings-card:before,
+html[data-theme] .prayer-screen .prayer-log-card:before{opacity:.34!important}
+
+/* الرئيسية والتنقل */
+html[data-theme] .bottom-nav{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-surface) 88%,transparent),color-mix(in srgb,var(--t-surface) 95%,transparent))!important;
+  backdrop-filter:blur(10px) saturate(135%)!important;-webkit-backdrop-filter:blur(10px) saturate(135%)!important;
+  box-shadow:0 14px 32px var(--t-shadow),0 4px 12px color-mix(in srgb,var(--t-shadow) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.06)!important;
+}
+html[data-theme] .home-topbar .round-icon,
+html[data-theme] .home-date-pill,
+html[data-theme] .home-date-row .streak-card{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .hero-location{
+  background:rgba(10,16,24,.58)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .home-shell .hero-image{filter:none!important}
+html[data-theme] .hero-ring-progress{filter:none!important}
+html[data-theme] .home-shell .prayer-item{
+  background:rgba(10,16,24,.56)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .home-shell .prayer-symbol svg{filter:none!important}
+html[data-theme] .home-shell .explore-card{box-shadow:0 10px 22px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.22)!important}
+html[data-theme] .home-shell .explore-card i{
+  background:rgba(10,16,24,.58)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+
+/* قوائم طويلة وأسطح صور */
+html[data-theme] .surah-tile{box-shadow:0 5px 14px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html[data-theme] .quran-continue{box-shadow:0 12px 26px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.16)!important}
+html[data-theme] .quran-continue::after{animation:none!important;opacity:.55}
+html[data-theme] .quran-stats{
+  background:rgba(6,14,12,.64)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.dua-topic-card{box-shadow:0 6px 16px rgba(0,0,0,.20)!important}
+.dua-topic-card:before{
+  background:rgba(5,12,10,.24)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.dua-topic-icon{
+  background:rgba(6,22,20,.52)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.18)!important;
+}
+html[data-theme] .name-card{box-shadow:0 6px 16px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html[data-theme] .theme-card{content-visibility:auto;contain-intrinsic-size:auto 118px;box-shadow:0 10px 24px var(--t-shadow)!important}
+html[data-theme] .clock-pick-card{content-visibility:auto;contain-intrinsic-size:auto 176px;box-shadow:0 6px 16px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important}
+
+/* حركات مستمرة مكلفة في شاشات أخرى */
+.mushaf-leaf-decor .falling-leaf:nth-child(n+5){display:none!important}
+.mushaf-branch{filter:none!important}
+html[data-theme] .quran-floating-player .quran-mini-play{animation:none!important}
+.qibla-compass.qibla-aligned{animation:none!important;filter:none!important}
+.qibla-status-locked{animation:none!important;box-shadow:0 0 0 1px rgba(36,143,96,.24),0 0 13px rgba(36,143,96,.20)!important}
+.qibla-reading{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.48))!important}
+.calendar-event-card.event-countdown-active,
+.calendar-event-countdown.is-active{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .prayer-star:nth-of-type(4n+1){animation:none!important}
+  .hl-cd-progress i{transition:none!important}
+}
+
+/* أداء ٢ب: بقايا blur/filters صغيرة لكنها فوق محتوى يتمرر */
+html[data-theme] .prayer-header-icon,
+html[data-theme] .prayer-date-pill,
+html[data-theme] .prayer-header-pill,
+html[data-theme] .prayer-location,
+html[data-theme] .quran-back,
+html[data-theme] .quran-reciter-trigger,
+html[data-theme] .quran-search{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .prayer-screen svg,
+html[data-theme] .hl-clock-mini *{filter:none!important}
+/* تنويع ألوان اختصارات الصلاة بتدرجات بدل hue-rotate filter */
+html[data-theme] .prayer-screen .home-shortcut:nth-child(2) .home-shortcut-icon{
+  background:conic-gradient(from 210deg,color-mix(in srgb,var(--t-accent) 72%,#e58a7a),color-mix(in srgb,var(--t-accent-2) 58%,#d96f63),color-mix(in srgb,var(--t-accent) 72%,#e58a7a))!important;
+}
+html[data-theme] .prayer-screen .home-shortcut:nth-child(3) .home-shortcut-icon{
+  background:conic-gradient(from 210deg,color-mix(in srgb,var(--t-accent) 78%,#d9b84a),color-mix(in srgb,var(--t-accent-2) 62%,#b99a35),color-mix(in srgb,var(--t-accent) 78%,#d9b84a))!important;
+}
+html[data-theme] .prayer-screen .home-shortcut:nth-child(4) .home-shortcut-icon{
+  background:conic-gradient(from 210deg,color-mix(in srgb,var(--t-accent) 76%,#a8b45a),color-mix(in srgb,var(--t-accent-2) 60%,#7d9448),color-mix(in srgb,var(--t-accent) 76%,#a8b45a))!important;
+}
+html[data-theme] .surah-grid .surah-tile:nth-child(n+7){animation:none!important}
+html[data-theme] .name-card{
+  background:color-mix(in srgb,var(--t-surface-2) 62%,var(--t-surface))!important;
+  box-shadow:0 3px 8px var(--t-shadow)!important;
+}
+html[data-theme] .clock-pick-card{box-shadow:0 3px 9px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html[data-theme] .clock-pick-card:before{display:none!important}
+/* مكتبة الأذكار: لا ترسم صفوفاً كاملة خارج الشاشة عند الفتح */
+html[data-theme] .dua-topic-rail{content-visibility:auto;contain-intrinsic-size:auto 235px}
+
+/* أحجام intrinsic مطابقة للفعلي حتى لا يقفز التمرير عند رسم البطاقات */
+html[data-theme] .theme-card{contain-intrinsic-size:auto 218px}
+html[data-theme] .clock-pick-card{contain-intrinsic-size:auto 202px}
+html[data-theme] .dua-topic-rail{contain-intrinsic-size:auto 202px}
+html[data-theme] .prayer-screen .home-shortcut:nth-child(2) .home-shortcut-icon{
+  background:conic-gradient(from 210deg,color-mix(in srgb,var(--t-accent) 80%,#d9b84a),color-mix(in srgb,var(--t-accent-2) 64%,#b99a35),color-mix(in srgb,var(--t-accent) 80%,#d9b84a))!important;
+}
+html[data-theme] .prayer-screen .home-shortcut:nth-child(3) .home-shortcut-icon{
+  background:conic-gradient(from 210deg,color-mix(in srgb,var(--t-accent) 70%,#e58a7a),color-mix(in srgb,var(--t-accent-2) 56%,#d96f63),color-mix(in srgb,var(--t-accent) 70%,#e58a7a))!important;
+}
+html[data-theme] .prayer-screen .home-shortcut:nth-child(4) .home-shortcut-icon{
+  background:conic-gradient(from 210deg,color-mix(in srgb,var(--t-accent) 62%,#a8b45a),color-mix(in srgb,var(--t-accent-2) 52%,#7d9448),color-mix(in srgb,var(--t-accent) 62%,#a8b45a))!important;
+}
+
+/* أداء ٢ج: أسطح ثابتة/نوافذ لا تحتاج blur فوق محتوى يتمرر */
+html[data-theme] .bottom-nav{backdrop-filter:blur(8px) saturate(135%)!important;-webkit-backdrop-filter:blur(8px) saturate(135%)!important}
+html[data-theme] .mushaf-reader .mushaf-reader-toolbar,
+html[data-theme] .reader-options,
+html[data-theme] .quran-reciter-sheet,
+html[data-theme] .quran-reciter-modal,
+html[data-theme] .reader-options-backdrop,
+html[data-theme] .prayer-location-modal,
+html[data-theme] .prayer-log-modal,
+html[data-theme] .prayer-calendar-modal,
+html[data-theme] .moon-settings-panel,
+html[data-theme] .name-sheet-overlay,
+html[data-theme] .prayer-screen .prayer-log-card,
+.prayer-calendar-year-page .year-calendar-nav,
+body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-nav{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .quran-floating-player{backdrop-filter:blur(8px) saturate(140%)!important;-webkit-backdrop-filter:blur(8px) saturate(140%)!important}
+html[data-theme] .quran-screen::before{position:absolute!important;inset:0 0 auto 0!important;height:900px!important}
+html[data-theme] .quran-reciter-card{
+  content-visibility:auto;contain-intrinsic-size:auto 80px;
+  box-shadow:0 6px 16px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+html[data-theme] .quran-reciter-grid .quran-reciter-card:nth-child(n+13){animation:none!important}
+.moon-hero-glow{
+  background:radial-gradient(circle,rgba(226,226,214,.32),rgba(226,226,214,.12) 52%,transparent 72%)!important;
+  filter:none!important;opacity:1!important;
+}
+.quran-player-live-dot,.quran-floating-player.is-loading .quran-mini-play{animation:none!important}
