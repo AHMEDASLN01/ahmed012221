@@ -7701,14 +7701,14 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
 .hadith-book-row small{opacity:.75;white-space:nowrap}
 
 /* ===== Batch 4: themes (المظهر والثيمات) =====
-   Default (no data-theme) = current green/gold look, untouched.
-   The three extra themes recolor via variables + this override layer. */
+   13 themes recolor via variables + this override layer.
+   Default = masculine (also the :root fallback). */
 :root{
-  --t-bg:#0d1a17;--t-bg-2:#10231e;--t-surface:#143327;--t-surface-2:#1a4232;
-  --t-surface-a:rgba(16,35,30,.88);--t-text:#f7f2e3;--t-muted:#b9c8bc;
-  --t-accent:#e5c98e;--t-accent-2:#b28a3d;--t-on-accent:#17301f;
-  --t-border:rgba(229,201,142,.32);--t-accent-soft:rgba(229,201,142,.14);
-  --t-overlay:rgba(5,18,12,.72);--t-shadow:rgba(0,0,0,.32);
+  --t-bg:#070d16;--t-bg-2:#0b1420;--t-surface:#101b29;--t-surface-2:#182636;
+  --t-surface-a:rgba(12,22,34,.92);--t-text:#f3ead9;--t-muted:#c2b299;
+  --t-accent:#e0aa6e;--t-accent-2:#b4763a;--t-on-accent:#1d1206;
+  --t-border:rgba(210,154,85,.36);--t-accent-soft:rgba(210,154,85,.15);
+  --t-overlay:rgba(2,6,12,.78);--t-shadow:rgba(0,0,0,.5);
 }
 html[data-theme="masculine"]{
   --t-bg:#070d16;--t-bg-2:#0b1420;--t-surface:#101b29;--t-surface-2:#182636;
@@ -7731,20 +7731,109 @@ html[data-theme="feminine"]{
   --t-border:rgba(242,169,162,.45);--t-accent-soft:rgba(242,169,162,.16);
   --t-overlay:rgba(30,22,52,.72);--t-shadow:rgba(24,16,48,.45);
 }
+html[data-theme="royal"]{
+  --t-bg:#0a1633;--t-bg-2:#0e1e42;--t-surface:#13264d;--t-surface-2:#1a3160;
+  --t-surface-a:rgba(14,30,66,.92);--t-text:#eef2fb;--t-muted:#b9c6e2;
+  --t-accent:#d7deeb;--t-accent-2:#7ea2e0;--t-on-accent:#0a1633;
+  --t-border:rgba(183,198,226,.38);--t-accent-soft:rgba(126,162,224,.16);
+  --t-overlay:rgba(3,8,24,.78);--t-shadow:rgba(0,0,0,.5);
+}
+html[data-theme="emerald"]{
+  --t-bg:#04211d;--t-bg-2:#062b26;--t-surface:#08332c;--t-surface-2:#0c443a;
+  --t-surface-a:rgba(6,43,38,.92);--t-text:#e6f5ef;--t-muted:#a9cdc2;
+  --t-accent:#5fd3ae;--t-accent-2:#2a9d82;--t-on-accent:#03231c;
+  --t-border:rgba(95,211,174,.36);--t-accent-soft:rgba(95,211,174,.14);
+  --t-overlay:rgba(1,14,12,.78);--t-shadow:rgba(0,0,0,.5);
+}
+html[data-theme="amber"]{
+  --t-bg:#f7ead2;--t-bg-2:#f1ddba;--t-surface:#fff6e3;--t-surface-2:#f3dfba;
+  --t-surface-a:rgba(255,246,227,.94);--t-text:#3a2a14;--t-muted:#6f5a38;
+  --t-accent:#9a5f14;--t-accent-2:#d29a3a;--t-on-accent:#fff8ea;
+  --t-border:rgba(154,95,20,.38);--t-accent-soft:rgba(210,154,58,.16);
+  --t-overlay:rgba(74,52,18,.45);--t-shadow:rgba(120,86,32,.24);
+}
+html[data-theme="blush"]{
+  --t-bg:#fbeef0;--t-bg-2:#f7dde2;--t-surface:#fff7f8;--t-surface-2:#f7dde2;
+  --t-surface-a:rgba(255,247,248,.94);--t-text:#47262e;--t-muted:#7c5560;
+  --t-accent:#c2516b;--t-accent-2:#e58aa0;--t-on-accent:#fff5f6;
+  --t-border:rgba(194,81,107,.36);--t-accent-soft:rgba(229,138,160,.16);
+  --t-overlay:rgba(84,40,52,.42);--t-shadow:rgba(150,90,105,.22);
+}
+html[data-theme="violet"]{
+  --t-bg:#1c0f33;--t-bg-2:#241544;--t-surface:#2a1850;--t-surface-2:#382266;
+  --t-surface-a:rgba(36,21,68,.92);--t-text:#f1eafd;--t-muted:#c6b8e6;
+  --t-accent:#b79ced;--t-accent-2:#8b6fd8;--t-on-accent:#1c0f33;
+  --t-border:rgba(183,156,237,.4);--t-accent-soft:rgba(139,111,216,.18);
+  --t-overlay:rgba(10,4,26,.78);--t-shadow:rgba(0,0,0,.5);
+}
+html[data-theme="sand"]{
+  --t-bg:#f3e7d3;--t-bg-2:#ecd9ba;--t-surface:#fbf3e2;--t-surface-2:#ecd9ba;
+  --t-surface-a:rgba(251,243,226,.94);--t-text:#3d2c1a;--t-muted:#74604a;
+  --t-accent:#b4552d;--t-accent-2:#d08a4e;--t-on-accent:#fff6ea;
+  --t-border:rgba(180,85,45,.36);--t-accent-soft:rgba(208,138,78,.16);
+  --t-overlay:rgba(74,52,28,.44);--t-shadow:rgba(130,96,54,.24);
+}
+html[data-theme="turquoise"]{
+  --t-bg:#e3f4f2;--t-bg-2:#cfeae6;--t-surface:#f4fbfa;--t-surface-2:#cfeae6;
+  --t-surface-a:rgba(244,251,250,.94);--t-text:#123c3a;--t-muted:#4c6f6c;
+  --t-accent:#0f766e;--t-accent-2:#2aa79b;--t-on-accent:#effffc;
+  --t-border:rgba(15,118,110,.36);--t-accent-soft:rgba(42,167,155,.15);
+  --t-overlay:rgba(18,60,58,.42);--t-shadow:rgba(40,110,104,.22);
+}
+html[data-theme="burgundy"]{
+  --t-bg:#2a0a14;--t-bg-2:#340d1a;--t-surface:#3d1020;--t-surface-2:#4f1830;
+  --t-surface-a:rgba(52,13,26,.92);--t-text:#f9ecec;--t-muted:#ddb8c0;
+  --t-accent:#e0aa9e;--t-accent-2:#b85c74;--t-on-accent:#2a0a14;
+  --t-border:rgba(224,170,158,.38);--t-accent-soft:rgba(184,92,116,.18);
+  --t-overlay:rgba(18,3,9,.78);--t-shadow:rgba(0,0,0,.5);
+}
+html[data-theme="snow"]{
+  --t-bg:#eef3f8;--t-bg-2:#dde8f2;--t-surface:#ffffff;--t-surface-2:#dde8f2;
+  --t-surface-a:rgba(255,255,255,.94);--t-text:#1d2c3d;--t-muted:#54677c;
+  --t-accent:#3d6ea5;--t-accent-2:#7aa5c9;--t-on-accent:#f4f9ff;
+  --t-border:rgba(61,110,165,.34);--t-accent-soft:rgba(122,165,201,.16);
+  --t-overlay:rgba(29,44,61,.42);--t-shadow:rgba(70,100,135,.2);
+}
+html[data-theme="charcoal"]{
+  --t-bg:#101012;--t-bg-2:#161619;--t-surface:#1b1b1f;--t-surface-2:#26262c;
+  --t-surface-a:rgba(22,22,25,.92);--t-text:#f2f2f4;--t-muted:#b8b8c0;
+  --t-accent:#d6d6de;--t-accent-2:#9a9aa6;--t-on-accent:#101012;
+  --t-border:rgba(214,214,222,.34);--t-accent-soft:rgba(214,214,222,.12);
+  --t-overlay:rgba(0,0,0,.8);--t-shadow:rgba(0,0,0,.55);
+}
+
 
 /* --- Theme picker page (each card wears its own theme, like the reference) --- */
 .themes-list{display:flex;flex-direction:column;gap:18px;max-width:760px;margin:0 auto}
 .theme-card{display:flex;gap:18px;width:100%;padding:20px;border-radius:30px;text-align:right;border:2px solid transparent;box-shadow:0 16px 34px var(--t-shadow);transition:transform .18s,border-color .18s;font-family:'IBM Plex Sans Arabic',sans-serif}
 .theme-card:active{transform:scale(.99)}
-.theme-card-hilal{background:linear-gradient(150deg,#174431,#0d1a17);color:#f7f2e3}
 .theme-card-masculine{background:linear-gradient(150deg,#101b29,#070d16);color:#f3ead9}
 .theme-card-ivory{background:linear-gradient(150deg,#fffaf0,#f1e7d0);color:#2c2a1e}
 .theme-card-feminine{background:linear-gradient(150deg,#574b78,#3d3358);color:#fdf3ec}
+.theme-card-royal{background:linear-gradient(150deg,#13264d,#0a1633);color:#eef2fb}
+.theme-card-emerald{background:linear-gradient(150deg,#08332c,#04211d);color:#e6f5ef}
+.theme-card-amber{background:linear-gradient(150deg,#fff6e3,#f1ddba);color:#3a2a14}
+.theme-card-blush{background:linear-gradient(150deg,#fff7f8,#f7dde2);color:#47262e}
+.theme-card-violet{background:linear-gradient(150deg,#2a1850,#1c0f33);color:#f1eafd}
+.theme-card-sand{background:linear-gradient(150deg,#fbf3e2,#ecd9ba);color:#3d2c1a}
+.theme-card-turquoise{background:linear-gradient(150deg,#f4fbfa,#cfeae6);color:#123c3a}
+.theme-card-burgundy{background:linear-gradient(150deg,#3d1020,#2a0a14);color:#f9ecec}
+.theme-card-snow{background:linear-gradient(150deg,#ffffff,#dde8f2);color:#1d2c3d}
+.theme-card-charcoal{background:linear-gradient(150deg,#1b1b1f,#101012);color:#f2f2f4}
 .theme-card.is-active{border-color:currentColor}
-.theme-card-hilal.is-active{border-color:#e5c98e}
 .theme-card-masculine.is-active{border-color:#e0aa6e}
 .theme-card-ivory.is-active{border-color:#5c6b3c}
 .theme-card-feminine.is-active{border-color:#f2a9a2}
+.theme-card-royal.is-active{border-color:#d7deeb}
+.theme-card-emerald.is-active{border-color:#5fd3ae}
+.theme-card-amber.is-active{border-color:#9a5f14}
+.theme-card-blush.is-active{border-color:#c2516b}
+.theme-card-violet.is-active{border-color:#b79ced}
+.theme-card-sand.is-active{border-color:#b4552d}
+.theme-card-turquoise.is-active{border-color:#0f766e}
+.theme-card-burgundy.is-active{border-color:#e0aa9e}
+.theme-card-snow.is-active{border-color:#3d6ea5}
+.theme-card-charcoal.is-active{border-color:#d6d6de}
 .theme-preview{flex:0 0 128px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:22px;border:1px solid rgba(127,127,127,.35);min-height:196px}
 .theme-preview-top{display:flex;align-items:center;justify-content:space-between}
 .theme-preview-top b{font-family:'Amiri',serif;font-size:19px}
@@ -7759,10 +7848,19 @@ html[data-theme="feminine"]{
 .theme-card-title{display:flex;align-items:center;gap:10px}
 .theme-card-title b{font-family:'Amiri',serif;font-size:clamp(24px,5vw,32px);line-height:1.25}
 .theme-card-check{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--t-accent);color:var(--t-on-accent);font-weight:900}
-.theme-card-hilal .theme-card-check{background:#e5c98e;color:#17301f}
 .theme-card-masculine .theme-card-check{background:#e0aa6e;color:#1d1206}
 .theme-card-ivory .theme-card-check{background:#5c6b3c;color:#fffaf0}
 .theme-card-feminine .theme-card-check{background:#f2a9a2;color:#40202e}
+.theme-card-royal .theme-card-check{background:#d7deeb;color:#0a1633}
+.theme-card-emerald .theme-card-check{background:#5fd3ae;color:#03231c}
+.theme-card-amber .theme-card-check{background:#9a5f14;color:#fff8ea}
+.theme-card-blush .theme-card-check{background:#c2516b;color:#fff5f6}
+.theme-card-violet .theme-card-check{background:#b79ced;color:#1c0f33}
+.theme-card-sand .theme-card-check{background:#b4552d;color:#fff6ea}
+.theme-card-turquoise .theme-card-check{background:#0f766e;color:#effffc}
+.theme-card-burgundy .theme-card-check{background:#e0aa9e;color:#2a0a14}
+.theme-card-snow .theme-card-check{background:#3d6ea5;color:#f4f9ff}
+.theme-card-charcoal .theme-card-check{background:#d6d6de;color:#101012}
 .theme-card-copy small{font-size:15.5px;font-weight:700;line-height:1.9;opacity:.88}
 .theme-dots{display:flex;gap:8px;margin-top:2px}
 .theme-dots i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(127,127,127,.45)}
@@ -7776,7 +7874,7 @@ html[data-theme="feminine"]{
   .theme-card-apply{padding:9px 16px;font-size:13px}
 }
 
-/* --- Full-app recolor layer (only when a non-default theme is active) --- */
+/* --- Full-app recolor layer (a theme is always active; default masculine) --- */
 html[data-theme] body,html[data-theme] #app{background:var(--t-bg)!important;color:var(--t-text)}
 html[data-theme] .shell,html[data-theme] .hl-screen,html[data-theme] .prayer-screen,
 html[data-theme] .quran-screen,html[data-theme] .dua-screen,html[data-theme] .qibla-page,

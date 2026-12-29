@@ -2926,9 +2926,6 @@ function bindHomeDailyCards(){
 
 /* ----- Themes (المظهر والثيمات) ----- */
 const HILAL_THEMES=[
-  {id:'hilal',name:'هلال الدين',desc:'الأخضر العميق والذهبي، هوية التطبيق الأصلية',meta:'#123527',
-   dots:['#f7f2e3','#e5c98e','#b28a3d','#174431','#0d1a17'],
-   preview:{bg:'#10231e',surface:'#174431',accent:'#e5c98e',text:'#f7f2e3',muted:'#b9c8bc'}},
   {id:'masculine',name:'الثيم الرجالي',desc:'فخامة ليلية داكنة بلمسات البرونز والعنبر',meta:'#070d16',
    dots:['#f3ead9','#e0aa6e','#b4763a','#22344a','#070d16'],
    preview:{bg:'#070d16',surface:'#101b29',accent:'#d29a55',text:'#f3ead9',muted:'#b8ab93'}},
@@ -2937,15 +2934,44 @@ const HILAL_THEMES=[
    preview:{bg:'#f6f1e3',surface:'#fffaf0',accent:'#a9713f',text:'#2c2a1e',muted:'#5f5a44'}},
   {id:'feminine',name:'الثيم النسائي',desc:'أناقة حالمة بدرجات اللافندر والوردي الدافئ',meta:'#3d3358',
    dots:['#fdf3ec','#f2a9a2','#e58bb0','#65588a','#3d3358'],
-   preview:{bg:'#3d3358',surface:'#574b78',accent:'#f2a9a2',text:'#fdf3ec',muted:'#e3cdd8'}}
+   preview:{bg:'#3d3358',surface:'#574b78',accent:'#f2a9a2',text:'#fdf3ec',muted:'#e3cdd8'}},
+  {id:'royal',name:'الأزرق الملكي',desc:'هيبة الليل الملكي بلمعان الفضة والياقوت',meta:'#0a1633',
+   dots:['#eef2fb','#d7deeb','#7ea2e0','#1a3160','#0a1633'],
+   preview:{bg:'#0a1633',surface:'#13264d',accent:'#d7deeb',text:'#eef2fb',muted:'#b9c6e2'}},
+  {id:'emerald',name:'الزمردي الليلي',desc:'عمق الغابات الليلية بنسيم النعناع المضيء',meta:'#04211d',
+   dots:['#e6f5ef','#5fd3ae','#2a9d82','#0c443a','#04211d'],
+   preview:{bg:'#04211d',surface:'#08332c',accent:'#5fd3ae',text:'#e6f5ef',muted:'#a9cdc2'}},
+  {id:'amber',name:'العنبري الدافئ',desc:'دفء العسل والكراميل في ضوء الغروب',meta:'#f7ead2',
+   dots:['#3a2a14','#9a5f14','#d29a3a','#f3dfba','#fff6e3'],
+   preview:{bg:'#f7ead2',surface:'#fff6e3',accent:'#9a5f14',text:'#3a2a14',muted:'#6f5a38'}},
+  {id:'blush',name:'الوردي الفاتح',desc:'رقة بتلات الورد في صباحٍ هادئ',meta:'#fbeef0',
+   dots:['#47262e','#c2516b','#e58aa0','#f7dde2','#fff7f8'],
+   preview:{bg:'#fbeef0',surface:'#fff7f8',accent:'#c2516b',text:'#47262e',muted:'#7c5560'}},
+  {id:'violet',name:'البنفسجي العميق',desc:'سحر سماءٍ بنفسجية تتلألأ بالليلك',meta:'#1c0f33',
+   dots:['#f1eafd','#b79ced','#8b6fd8','#382266','#1c0f33'],
+   preview:{bg:'#1c0f33',surface:'#2a1850',accent:'#b79ced',text:'#f1eafd',muted:'#c6b8e6'}},
+  {id:'sand',name:'الرملي الصحراوي',desc:'رمال ذهبية وطينٌ دافئ من قلب البادية',meta:'#f3e7d3',
+   dots:['#3d2c1a','#b4552d','#d08a4e','#ecd9ba','#fbf3e2'],
+   preview:{bg:'#f3e7d3',surface:'#fbf3e2',accent:'#b4552d',text:'#3d2c1a',muted:'#74604a'}},
+  {id:'turquoise',name:'الفيروزي',desc:'صفاء مياه الشاطئ ونسيم البحر العليل',meta:'#e3f4f2',
+   dots:['#123c3a','#0f766e','#2aa79b','#cfeae6','#f4fbfa'],
+   preview:{bg:'#e3f4f2',surface:'#f4fbfa',accent:'#0f766e',text:'#123c3a',muted:'#4c6f6c'}},
+  {id:'burgundy',name:'العنابي الفاخر',desc:'فخامة المخمل العنابي بلمسة ذهبٍ وردي',meta:'#2a0a14',
+   dots:['#f9ecec','#e0aa9e','#b85c74','#4f1830','#2a0a14'],
+   preview:{bg:'#2a0a14',surface:'#3d1020',accent:'#e0aa9e',text:'#f9ecec',muted:'#ddb8c0'}},
+  {id:'snow',name:'الثلجي',desc:'نقاء الثلج وصفاء سماء الشتاء',meta:'#eef3f8',
+   dots:['#1d2c3d','#3d6ea5','#7aa5c9','#dde8f2','#ffffff'],
+   preview:{bg:'#eef3f8',surface:'#ffffff',accent:'#3d6ea5',text:'#1d2c3d',muted:'#54677c'}},
+  {id:'charcoal',name:'الأسود الفحمي',desc:'أناقة الفحم الأسود بلمعان البلاتين',meta:'#101012',
+   dots:['#f2f2f4','#d6d6de','#9a9aa6','#26262c','#101012'],
+   preview:{bg:'#101012',surface:'#1b1b1f',accent:'#d6d6de',text:'#f2f2f4',muted:'#b8b8c0'}}
 ];
 function getHilalTheme(){
-  try{const saved=localStorage.getItem('hilal-theme');return HILAL_THEMES.some(t=>t.id===saved)?saved:'hilal'}catch(e){return 'hilal'}
+  try{const saved=localStorage.getItem('hilal-theme');return HILAL_THEMES.some(t=>t.id===saved)?saved:'masculine'}catch(e){return 'masculine'}
 }
 function applyHilalTheme(id){
   const theme=HILAL_THEMES.find(t=>t.id===id)||HILAL_THEMES[0];
-  if(theme.id==='hilal')document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.dataset.theme=theme.id;
+  document.documentElement.dataset.theme=theme.id;
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',theme.meta);
   try{localStorage.setItem('hilal-theme',theme.id)}catch(e){}
@@ -3021,7 +3047,7 @@ function renderMore(){
       ${card('dua-favorites','heart','مفضلة الأذكار',duaFavCount?arNum(duaFavCount)+' ذكر محفوظ':'لا محفوظات بعد')}
       ${card('hadith-favorites','heart','مفضلة الحديث',hadithFavCount?arNum(hadithFavCount)+' حديث محفوظ':'لا محفوظات بعد')}
       ${card('calendar','calendar','التقويم الهجري','المناسبات والأيام البيض')}
-      ${card('themes','theme','المظهر والثيمات','رجالي • عاجي • نسائي • هلال الدين',true)}
+      ${card('themes','theme','المظهر والثيمات','١٣ مظهرًا بألوان متنوعة',true)}
     </section>
     <div class="hl-bottom-space"></div>
   </main>
