@@ -9607,3 +9607,557 @@ html[data-theme] .hl-countdown small.hl-cd-unit{color:var(--cd-muted)!important}
   .hl-countdown-prayer .hl-cd-head{margin-bottom:6px}
   .hl-countdown-prayer .hl-cd-progress{margin-top:6px}
 }
+
+/* ===== Prayer page redesign: floating glass, arch hero, state pills =====
+   Same spirit as home/bottom-nav/clocks. All colors from --t-* theme vars. */
+@keyframes prayer-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes prayer-glow-pulse{0%,100%{box-shadow:0 18px 38px var(--t-shadow),0 0 0 0 color-mix(in srgb,var(--t-accent) 0%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 18px 38px var(--t-shadow),0 0 26px 2px color-mix(in srgb,var(--t-accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}}
+html[data-theme] .prayer-screen{
+  position:relative;isolation:isolate;overflow:hidden;
+  max-width:760px;margin:0 auto;padding:20px 16px 132px!important;
+  background:
+    radial-gradient(ellipse at 85% -4%,color-mix(in srgb,var(--t-accent) 22%,transparent),transparent 46%),
+    radial-gradient(ellipse at 8% 30%,color-mix(in srgb,var(--t-accent-2) 14%,transparent),transparent 42%),
+    linear-gradient(180deg,var(--t-bg-2) 0%,var(--t-bg) 55%)!important;
+  color:var(--t-text)!important;
+}
+html[data-theme] .prayer-screen>*{animation:prayer-rise .55s cubic-bezier(.32,.72,.24,1) both}
+html[data-theme] .prayer-screen>*:nth-child(2){animation-delay:.05s}
+html[data-theme] .prayer-screen>*:nth-child(3){animation-delay:.1s}
+html[data-theme] .prayer-screen>*:nth-child(4){animation-delay:.15s}
+html[data-theme] .prayer-screen>*:nth-child(5){animation-delay:.2s}
+html[data-theme] .prayer-screen>*:nth-child(6){animation-delay:.25s}
+html[data-theme] .prayer-screen>*:nth-child(7){animation-delay:.3s}
+html[data-theme] .prayer-screen>*:nth-child(8){animation-delay:.35s}
+html[data-theme] .prayer-screen>*:nth-child(n+9){animation-delay:.4s}
+
+/* --- header --- */
+html[data-theme] .prayer-screen .prayer-header{
+  display:flex!important;align-items:flex-start!important;justify-content:space-between!important;
+  gap:12px;margin-bottom:18px!important;
+}
+html[data-theme] .prayer-screen .prayer-heading{display:flex;align-items:center;gap:12px;text-align:right;min-width:0}
+html[data-theme] .prayer-brand-mark{
+  flex:0 0 auto;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--t-accent),color-mix(in srgb,var(--t-accent) 45%,var(--t-accent-2)));
+  color:var(--t-on-accent);
+  box-shadow:0 12px 26px color-mix(in srgb,var(--t-accent) 42%,transparent),inset 0 2px 3px rgba(255,255,255,.45);
+}
+html[data-theme] .prayer-brand-mark svg{width:30px;height:30px;fill:currentColor}
+html[data-theme] .prayer-brand-mark .prayer-brand-star{opacity:.85}
+html[data-theme] .prayer-screen .prayer-heading h1{
+  margin:0!important;font-family:'Amiri',serif;font-size:29px!important;line-height:1.25!important;
+  font-weight:700!important;letter-spacing:0!important;color:var(--t-text)!important;white-space:nowrap;
+}
+html[data-theme] .prayer-date-pill{
+  display:inline-flex!important;align-items:center;gap:7px;margin:5px 0 0!important;
+  padding:5px 12px 5px 14px;border-radius:999px;
+  background:color-mix(in srgb,var(--t-surface) 72%,transparent)!important;
+  border:1px solid var(--t-border)!important;
+  backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  font-size:12.5px!important;font-weight:800;line-height:1.35;color:var(--t-text)!important;
+}
+html[data-theme] .prayer-date-pill svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:var(--t-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-date-pill b{color:color-mix(in srgb,var(--t-accent) 62%,var(--t-text));font-weight:900}
+html[data-theme] .prayer-date-pill small{display:block;font-size:11px;font-weight:700;color:var(--t-muted)!important}
+html[data-theme] .prayer-screen .prayer-header-actions{
+  display:flex!important;gap:8px!important;align-items:center;direction:ltr;padding-top:2px!important;flex:0 0 auto;
+}
+html[data-theme] .prayer-screen .prayer-header-icon{
+  width:44px!important;height:44px!important;border-radius:15px!important;display:grid!important;place-items:center;
+  background:color-mix(in srgb,var(--t-surface) 74%,transparent)!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:0 10px 22px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.16)!important;
+  transition:transform .16s ease,background .2s ease;
+}
+html[data-theme] .prayer-screen .prayer-header-icon:active{transform:scale(.9)}
+html[data-theme] .prayer-screen .prayer-header-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* --- next-prayer hero --- */
+html[data-theme] .prayer-screen .prayer-next-card{
+  position:relative!important;height:auto!important;overflow:hidden!important;
+  border-radius:34px!important;margin-bottom:16px!important;padding:20px 20px 18px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2) 90%,transparent),var(--t-surface))!important;
+  border:1px solid color-mix(in srgb,var(--t-accent) 42%,transparent)!important;
+  box-shadow:0 22px 44px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.20)!important;
+}
+html[data-theme] .prayer-screen .prayer-next-image{
+  position:absolute!important;inset:0!important;
+  background:url('/assets/mosque-prayer.jpg') center 42%/cover!important;
+  filter:saturate(1.05)!important;opacity:.9;
+}
+html[data-theme] .prayer-screen .prayer-next-overlay{
+  position:absolute!important;inset:0!important;
+  background:
+    linear-gradient(270deg,rgba(7,11,17,.86) 0%,rgba(7,11,17,.55) 52%,rgba(7,11,17,.28) 100%),
+    linear-gradient(0deg,rgba(7,11,17,.72) 0%,transparent 55%),
+    linear-gradient(160deg,color-mix(in srgb,var(--t-accent) 26%,transparent),transparent 55%)!important;
+}
+html[data-theme] .prayer-next-arch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+html[data-theme] .prayer-next-arch path{fill:none;stroke:color-mix(in srgb,var(--t-accent) 55%,#fff8eb);stroke-width:1.4}
+html[data-theme] .prayer-next-top{
+  position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+}
+html[data-theme] .prayer-screen .prayer-next-copy{
+  position:relative!important;right:auto!important;top:auto!important;text-align:right;min-width:0;
+  text-shadow:0 2px 10px rgba(0,0,0,.45)!important;
+}
+html[data-theme] .prayer-screen .prayer-location{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  background:rgba(10,16,24,.42);border:1px solid rgba(255,248,235,.34);color:#fff8eb!important;
+  backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  font-size:14.5px!important;font-weight:900;line-height:1.3;transition:transform .16s ease;
+}
+html[data-theme] .prayer-screen .prayer-location:active{transform:scale(.95)}
+html[data-theme] .prayer-screen .prayer-location svg{width:16px;height:16px;fill:none;stroke:color-mix(in srgb,var(--t-accent) 55%,#fff8eb);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .prayer-location .prayer-location-chevron{width:13px;height:13px;opacity:.8}
+html[data-theme] .prayer-screen .prayer-location span{color:#fff8eb!important;font-size:inherit!important}
+html[data-theme] .prayer-next-kicker{
+  margin-top:16px;font-size:12.5px;font-weight:900;letter-spacing:.6px;
+  color:color-mix(in srgb,var(--t-accent) 58%,#fff8eb);
+}
+html[data-theme] .prayer-screen .prayer-next-name{
+  margin-top:2px!important;font-family:'Amiri',serif;font-size:40px!important;line-height:1.25!important;
+  font-weight:700!important;color:#fff8eb!important;
+}
+html[data-theme] .prayer-screen .prayer-next-copy>strong{
+  display:block;margin-top:0!important;font-size:46px!important;line-height:1.15!important;font-weight:900;
+  direction:ltr;text-align:right;color:#fff8eb!important;font-variant-numeric:tabular-nums;
+  text-shadow:0 3px 16px rgba(0,0,0,.5)!important;
+}
+html[data-theme] .prayer-screen .prayer-next-copy>strong small{
+  font-size:19px!important;font-weight:900;color:color-mix(in srgb,var(--t-accent) 55%,#fff8eb)!important;
+}
+html[data-theme] .prayer-screen .hl-clock-prayer{
+  position:relative!important;left:auto!important;bottom:auto!important;z-index:1;flex:0 0 auto;
+  width:112px!important;height:112px!important;
+}
+html[data-theme] .prayer-screen .prayer-next-remaining{
+  position:relative;z-index:1;margin-top:16px!important;font-size:inherit!important;font-weight:inherit!important;
+}
+html[data-theme] .prayer-screen .hl-countdown-prayer{width:100%!important;max-width:none!important}
+html[data-theme] .prayer-next-progress{
+  position:relative;z-index:1;height:5px;margin-top:14px;border-radius:99px;overflow:hidden;
+  background:rgba(255,248,235,.24);
+}
+html[data-theme] .prayer-next-progress i{
+  display:block;height:100%;border-radius:99px;
+  width:calc(var(--prayer-progress,0) * 100%);
+  background:linear-gradient(90deg,var(--t-accent-2),var(--t-accent));
+  box-shadow:0 0 12px color-mix(in srgb,var(--t-accent) 65%,transparent);
+  transition:width .6s cubic-bezier(.32,.72,.24,1);
+}
+
+/* --- shortcuts --- */
+html[data-theme] .prayer-screen .prayer-shortcuts{
+  position:relative;z-index:1;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;direction:rtl!important;align-items:stretch;margin:0 0 22px!important;padding:0!important;
+}
+html[data-theme] .prayer-screen .home-shortcut{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 4px 12px!important;
+  border-radius:24px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2) 88%,transparent),var(--t-surface))!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:0 14px 30px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  transition:transform .16s ease;
+}
+html[data-theme] .prayer-screen .home-shortcut:active{transform:scale(.94)}
+html[data-theme] .prayer-screen .home-shortcut-icon{
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin-bottom:5px;
+  background:var(--t-accent-soft);border:1px solid var(--t-border);
+  color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+html[data-theme] .prayer-screen .home-shortcut-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .home-shortcut-icon svg .icon-accent{stroke:currentColor;opacity:.7}
+html[data-theme] .prayer-screen .home-shortcut strong{font-size:13.5px!important;line-height:1.35;color:var(--t-text)!important;white-space:nowrap}
+html[data-theme] .prayer-screen .home-shortcut small{font-size:11px!important;font-weight:700;color:var(--t-muted)!important;white-space:nowrap}
+
+/* --- section headings --- */
+html[data-theme] .prayer-section-heading{
+  display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 4px 14px;
+}
+html[data-theme] .prayer-section-heading h2{
+  margin:0;font-family:'Amiri',serif;font-size:24px;line-height:1.3;font-weight:700;
+  color:var(--t-text)!important;white-space:nowrap;
+}
+html[data-theme] .prayer-section-ornament{
+  flex:1;max-width:110px;height:1px;position:relative;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--t-accent) 65%,transparent),transparent);
+}
+html[data-theme] .prayer-section-ornament:after{
+  content:"";position:absolute;top:50%;left:50%;width:6px;height:6px;
+  transform:translate(-50%,-50%) rotate(45deg);
+  background:var(--t-accent);border-radius:1.5px;
+  box-shadow:0 0 8px color-mix(in srgb,var(--t-accent) 70%,transparent);
+}
+
+/* --- prayer time cards --- */
+html[data-theme] .prayer-screen .prayer-times-list{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;margin:0 0 14px!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row{
+  position:relative;min-width:0;min-height:0!important;height:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start;gap:8px;padding:16px 16px 13px!important;
+  direction:rtl!important;text-align:right!important;cursor:pointer;overflow:hidden;
+  border-radius:26px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2) 88%,transparent),var(--t-surface))!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:0 14px 30px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  transition:transform .16s ease,opacity .25s ease;
+}
+html[data-theme] .prayer-screen .prayer-time-row:before,
+html[data-theme] .prayer-screen .prayer-time-row:after{content:none!important}
+html[data-theme] .prayer-screen .prayer-time-row:active{transform:scale(.97)}
+html[data-theme] .prayer-screen .prayer-card-top{display:flex;align-items:center;gap:9px;min-width:0}
+html[data-theme] .prayer-screen .prayer-row-icon{
+  flex:0 0 auto;width:42px!important;height:42px!important;border-radius:50%;
+  display:flex!important;align-items:center;justify-content:center;
+  background:var(--t-accent-soft);border:1px solid var(--t-border);
+  color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+html[data-theme] .prayer-screen .prayer-row-icon svg{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html[data-theme] .prayer-screen .prayer-row-icon svg .icon-accent{stroke:currentColor!important;opacity:.7}
+html[data-theme] .prayer-screen .prayer-row-name{
+  font-family:'Amiri',serif;font-size:22px!important;line-height:1.3;font-weight:700!important;
+  color:var(--t-text)!important;white-space:nowrap;text-shadow:none!important;
+}
+html[data-theme] .prayer-state-pill{
+  margin-inline-start:auto;padding:3px 10px;border-radius:999px;
+  font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap;
+  background:color-mix(in srgb,var(--t-surface-2) 80%,transparent);
+  border:1px solid var(--t-border);color:var(--t-muted);
+}
+html[data-theme] .prayer-screen .prayer-card-time{
+  display:block;font-size:33px!important;line-height:1.2!important;font-weight:900;
+  direction:ltr;text-align:right;white-space:nowrap;color:var(--t-text)!important;
+  font-variant-numeric:tabular-nums;text-shadow:none!important;
+}
+html[data-theme] .prayer-screen .prayer-card-time small{
+  font-size:15px!important;font-weight:900;
+  color:color-mix(in srgb,var(--t-accent) 62%,var(--t-text))!important;
+}
+html[data-theme] .prayer-screen .prayer-card-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;
+}
+html[data-theme] .prayer-tracked{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;
+  font-size:11.5px;font-weight:900;opacity:0;transform:scale(.85);transition:.25s ease;
+  background:var(--t-accent-soft);border:1px solid var(--t-border);
+  color:color-mix(in srgb,var(--t-accent) 68%,var(--t-text));
+}
+html[data-theme] .prayer-tracked svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .prayer-time-row.is-tracked .prayer-tracked{opacity:1;transform:scale(1)}
+html[data-theme] .prayer-screen .prayer-action-bell{
+  display:inline-flex!important;align-items:center;gap:6px;min-width:0!important;min-height:0!important;
+  padding:7px 13px!important;border-radius:999px!important;
+  background:color-mix(in srgb,var(--t-surface-2) 82%,transparent)!important;
+  border:1px solid var(--t-border)!important;color:var(--t-muted)!important;
+  font-size:12px;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;
+  transition:transform .16s ease,background .2s ease,color .2s ease;
+}
+html[data-theme] .prayer-screen .prayer-action-bell:active{transform:scale(.92)}
+html[data-theme] .prayer-screen .prayer-action-bell svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .prayer-action-bell.is-active{
+  background:linear-gradient(150deg,var(--t-accent),color-mix(in srgb,var(--t-accent) 48%,var(--t-accent-2)))!important;
+  border-color:transparent!important;color:var(--t-on-accent)!important;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--t-accent) 42%,transparent),inset 0 1px 2px rgba(255,255,255,.45)!important;
+}
+/* next prayer: gradient hero card with glow */
+html[data-theme] .prayer-screen .prayer-time-row.current{
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(255,255,255,.28),transparent 55%),
+    linear-gradient(155deg,var(--t-accent),color-mix(in srgb,var(--t-accent) 42%,var(--t-accent-2)))!important;
+  border-color:color-mix(in srgb,var(--t-accent) 65%,#fff8eb)!important;
+  color:var(--t-on-accent)!important;
+  animation:prayer-glow-pulse 2.6s ease-in-out infinite;
+}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-row-name,
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-card-time{color:var(--t-on-accent)!important}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-card-time small{color:color-mix(in srgb,var(--t-on-accent) 78%,transparent)!important}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-row-icon{
+  background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.4);color:var(--t-on-accent)!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-state-pill{
+  background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.45);color:var(--t-on-accent);
+}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-action-bell{
+  background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.4)!important;color:var(--t-on-accent)!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-action-bell.is-active{
+  background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.5)!important;color:#fff8eb!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row.current .prayer-tracked{
+  background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.45);color:var(--t-on-accent);
+}
+/* passed prayers: gently dimmed, still readable */
+html[data-theme] .prayer-screen .prayer-time-row.completed{opacity:.62}
+html[data-theme] .prayer-screen .prayer-time-row.completed .prayer-card-time{color:var(--t-muted)!important}
+html[data-theme] .prayer-screen .prayer-times-list .prayer-time-row:last-child{
+  grid-column:1 / -1;width:calc(50% - 6px)!important;justify-self:center;
+}
+
+/* --- extra times (sunrise / midnight) --- */
+html[data-theme] .prayer-screen .prayer-extra-times{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  padding:0!important;margin:0 0 16px!important;text-align:right!important;box-shadow:none!important;
+}
+html[data-theme] .prayer-screen .prayer-extra-card{
+  display:flex;align-items:center;gap:11px;min-height:0!important;height:auto!important;
+  padding:15px 16px!important;border-radius:24px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2) 88%,transparent),var(--t-surface))!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:0 14px 30px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  transition:opacity .25s ease,box-shadow .25s ease;
+}
+html[data-theme] .prayer-screen .prayer-extra-icon{
+  flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--t-accent-soft);border:1px solid var(--t-border);
+  color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+html[data-theme] .prayer-screen .prayer-extra-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .prayer-extra-copy{display:flex;flex-direction:column;min-width:0}
+html[data-theme] .prayer-screen .prayer-extra-copy b{font-size:15.5px!important;font-weight:900;color:var(--t-text)!important;white-space:nowrap}
+html[data-theme] .prayer-screen .prayer-extra-copy small{font-size:11.5px!important;font-weight:700;color:var(--t-muted)!important;white-space:nowrap}
+html[data-theme] .prayer-screen .prayer-extra-card strong{
+  margin-inline-start:auto;font-size:21px!important;font-weight:900;direction:ltr;white-space:nowrap;
+  color:var(--t-text)!important;font-variant-numeric:tabular-nums;
+}
+html[data-theme] .prayer-screen .prayer-extra-card strong small{font-size:12px;color:color-mix(in srgb,var(--t-accent) 62%,var(--t-text))}
+html[data-theme] .prayer-screen .prayer-extra-card.time-card-active{
+  border-color:color-mix(in srgb,var(--t-accent) 55%,transparent)!important;
+  box-shadow:0 14px 30px var(--t-shadow),0 0 20px color-mix(in srgb,var(--t-accent) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+html[data-theme] .prayer-screen .prayer-extra-card.time-card-inactive{opacity:.66}
+
+/* --- calculation settings card --- */
+html[data-theme] .prayer-screen .prayer-settings-card{
+  margin-bottom:22px!important;padding:19px 18px 15px!important;border-radius:28px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2) 88%,transparent),var(--t-surface))!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:0 16px 34px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;
+}
+html[data-theme] .prayer-screen .prayer-settings-head h3{
+  margin:0;font-family:'Amiri',serif;font-size:21px;font-weight:700;color:var(--t-text)!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-head span{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--t-accent-soft);border:1px solid var(--t-border);
+  color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text))!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-head span svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .prayer-settings-row{
+  display:flex;flex-direction:column;gap:7px;margin-bottom:13px;
+  font-size:13.5px;font-weight:900;color:var(--t-muted)!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-row select{
+  width:100%;padding:13px 15px;border-radius:17px;font:inherit;font-size:15px;font-weight:800;
+  background:color-mix(in srgb,var(--t-surface-2) 82%,transparent)!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--t-accent) 50%),linear-gradient(135deg,var(--t-accent) 50%,transparent 50%)!important;
+  background-position:left 18px center,left 11px center!important;
+  background-size:7px 7px!important;background-repeat:no-repeat!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-note{
+  margin:2px 0 0;font-size:12.5px;font-weight:700;line-height:1.8;color:var(--t-muted)!important;
+}
+
+/* --- prayer log card --- */
+html[data-theme] .prayer-screen .prayer-log-card{
+  padding:20px 18px 15px!important;border-radius:30px!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2) 88%,transparent),var(--t-surface))!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:0 16px 34px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-theme] .prayer-screen .prayer-log-kicker{
+  font-size:12px;font-weight:900;letter-spacing:.4px;
+  color:color-mix(in srgb,var(--t-accent) 68%,var(--t-text))!important;
+}
+html[data-theme] .prayer-screen .prayer-log-card-head h3{
+  margin:2px 0 0;font-family:'Amiri',serif;font-size:25px;font-weight:700;color:var(--t-text)!important;
+}
+html[data-theme] .prayer-screen .prayer-log-card-head p{margin:2px 0 0;font-size:13px;font-weight:700;color:var(--t-muted)!important}
+html[data-theme] .prayer-screen .prayer-log-progress{
+  background:conic-gradient(var(--t-accent) var(--log-progress,0%),color-mix(in srgb,var(--t-accent) 18%,var(--t-surface-2)) 0)!important;
+  box-shadow:0 10px 24px color-mix(in srgb,var(--t-accent) 30%,transparent);
+}
+html[data-theme] .prayer-screen .prayer-log-meter{
+  background:color-mix(in srgb,var(--t-accent) 16%,var(--t-surface-2))!important;border-radius:99px;overflow:hidden;
+}
+html[data-theme] .prayer-screen .prayer-log-meter span{
+  background:linear-gradient(90deg,var(--t-accent-2),var(--t-accent))!important;border-radius:99px;
+  transition:width .45s cubic-bezier(.32,.72,.24,1);
+}
+html[data-theme] .prayer-screen .prayer-log-check{
+  border-radius:20px!important;
+  background:color-mix(in srgb,var(--t-surface-2) 78%,transparent)!important;
+  border:1px solid var(--t-border)!important;color:var(--t-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+  transition:transform .16s ease,background .25s ease;
+}
+html[data-theme] .prayer-screen .prayer-log-check:active{transform:scale(.94)}
+html[data-theme] .prayer-screen .prayer-log-check-icon{
+  width:40px!important;height:40px!important;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--t-accent-soft);border:1px solid var(--t-border);
+  color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text))!important;
+}
+html[data-theme] .prayer-screen .prayer-log-check-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .prayer-log-check-icon svg .icon-accent{stroke:currentColor;opacity:.7}
+html[data-theme] .prayer-screen .prayer-log-check b{color:var(--t-text)!important}
+html[data-theme] .prayer-screen .prayer-log-check small{color:var(--t-muted)!important}
+html[data-theme] .prayer-screen .prayer-log-check.is-done{
+  background:linear-gradient(155deg,var(--t-accent),color-mix(in srgb,var(--t-accent) 45%,var(--t-accent-2)))!important;
+  border-color:transparent!important;color:var(--t-on-accent)!important;
+  box-shadow:0 12px 26px color-mix(in srgb,var(--t-accent) 40%,transparent),inset 0 2px 3px rgba(255,255,255,.45)!important;
+}
+html[data-theme] .prayer-screen .prayer-log-check.is-done .prayer-log-check-icon{
+  background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.45);color:var(--t-on-accent)!important;
+}
+html[data-theme] .prayer-screen .prayer-log-check.is-done b,
+html[data-theme] .prayer-screen .prayer-log-check.is-done small{color:var(--t-on-accent)!important}
+html[data-theme] .prayer-screen .prayer-log-foot{color:var(--t-muted)!important}
+html[data-theme] .prayer-screen .prayer-log-foot button{
+  padding:8px 15px;border-radius:999px;font-weight:900;
+  background:var(--t-accent-soft)!important;border:1px solid var(--t-border)!important;
+  color:color-mix(in srgb,var(--t-accent) 68%,var(--t-text))!important;
+  transition:transform .16s ease;
+}
+html[data-theme] .prayer-screen .prayer-log-foot button:active{transform:scale(.94)}
+html[data-theme] .prayer-screen .prayer-screen-space{height:14px!important}
+
+@media (max-width:400px){
+  html[data-theme] .prayer-screen{padding:16px 13px 128px!important}
+  html[data-theme] .prayer-brand-mark{width:46px;height:46px;border-radius:16px}
+  html[data-theme] .prayer-brand-mark svg{width:26px;height:26px}
+  html[data-theme] .prayer-screen .prayer-heading h1{font-size:25px!important}
+  html[data-theme] .prayer-screen .prayer-header-icon{width:41px!important;height:41px!important;border-radius:14px!important}
+  html[data-theme] .prayer-screen .prayer-next-card{padding:17px 16px 15px!important;border-radius:29px!important}
+  html[data-theme] .prayer-screen .prayer-next-name{font-size:34px!important}
+  html[data-theme] .prayer-screen .prayer-next-copy>strong{font-size:39px!important}
+  html[data-theme] .prayer-screen .hl-clock-prayer{width:96px!important;height:96px!important}
+  html[data-theme] .prayer-screen .home-shortcut strong{font-size:12.5px!important}
+  html[data-theme] .prayer-screen .home-shortcut small{font-size:10.5px!important}
+  html[data-theme] .prayer-screen .prayer-time-row{padding:14px 13px 11px!important;border-radius:23px!important}
+  html[data-theme] .prayer-screen .prayer-card-time{font-size:29px!important}
+  html[data-theme] .prayer-screen .prayer-extra-card{padding:13px 12px!important}
+  html[data-theme] .prayer-screen .prayer-extra-card strong{font-size:18px!important}
+  html[data-theme] .prayer-screen .prayer-extra-copy small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme] .prayer-screen>*{animation:none!important}
+  html[data-theme] .prayer-screen .prayer-time-row.current{animation:none!important}
+  html[data-theme] .prayer-next-progress i{transition:none!important}
+}
+
+/* prayer redesign refinements */
+html[data-theme] .prayer-screen .prayer-header{display:block!important;margin-bottom:16px!important}
+html[data-theme] .prayer-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html[data-theme] .prayer-header-subrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+html[data-theme] .prayer-screen .prayer-heading{display:flex;align-items:center;gap:12px;min-width:0}
+html[data-theme] .prayer-date-pill{margin:0!important;white-space:nowrap}
+html[data-theme] .prayer-date-pill small{display:inline!important;margin-inline-start:7px;font-size:11.5px}
+html[data-theme] .prayer-location-actions{display:flex;gap:8px;flex:0 0 auto}
+html[data-theme] .prayer-header-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;
+  background:color-mix(in srgb,var(--t-surface) 74%,transparent);
+  border:1px solid var(--t-border);color:var(--t-text);
+  backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);
+  box-shadow:0 10px 22px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.16);
+  font-size:13px;font-weight:900;transition:transform .16s ease;
+}
+html[data-theme] .prayer-header-pill:active{transform:scale(.93)}
+html[data-theme] .prayer-header-pill svg{width:16px;height:16px;fill:none;stroke:color-mix(in srgb,var(--t-accent) 72%,var(--t-text));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme] .prayer-screen .home-shortcut-icon{width:48px!important;height:48px!important;border-radius:50%!important}
+html[data-theme] .prayer-screen .home-shortcut{padding:14px 4px 11px!important}
+html[data-theme] .prayer-screen .prayer-row-icon{width:42px!important;height:42px!important;border-radius:50%!important}
+html[data-theme] .prayer-state-pill{
+  position:absolute;top:13px;inset-inline-end:13px;margin:0;z-index:1;
+}
+html[data-theme] .prayer-screen .prayer-card-top{padding-inline-end:52px}
+@media (max-width:400px){
+  html[data-theme] .prayer-date-pill{font-size:11.5px!important;padding:5px 10px}
+  html[data-theme] .prayer-date-pill small{display:none!important}
+  html[data-theme] .prayer-header-pill{padding:8px 11px;font-size:12.5px}
+  html[data-theme] .prayer-screen .home-shortcut-icon{width:44px!important;height:44px!important}
+  html[data-theme] .prayer-screen .prayer-row-icon{width:38px!important;height:38px!important}
+}
+html[data-theme] .prayer-screen .prayer-card-top{padding-inline-end:58px!important}
+html[data-theme] .prayer-screen .prayer-row-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] .prayer-screen .prayer-time-row.completed{opacity:.8}
+html[data-theme] .prayer-screen .home-shortcut small{white-space:normal!important;text-align:center;line-height:1.35}
+html[data-theme] .prayer-screen .prayer-log-check-icon{width:40px!important;height:40px!important;border-radius:50%!important}
+html[data-theme] .prayer-screen .prayer-settings-row select{
+  background-size:5px 5px!important;
+  background-position:left 17px top 50%,left 12px top 50%!important;
+}
+@media (max-width:400px){
+  html[data-theme] .prayer-date-pill small{display:inline!important;font-size:10.5px}
+}
+/* prayer card layout fix: name+time row, defeat legacy dimming/grid rules */
+html[data-theme] .prayer-screen .prayer-card-top{padding-inline-end:0!important;justify-content:space-between}
+html[data-theme] .prayer-state-pill{position:static!important}
+html[data-theme] .prayer-card-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+html[data-theme] .prayer-screen .prayer-row-name{max-width:none;overflow:visible;text-overflow:clip}
+html[data-theme] .prayer-screen .prayer-card-time{font-size:27px!important}
+html[data-theme] .prayer-screen .prayer-time-row.completed{opacity:.8!important;filter:none!important}
+html[data-theme] .prayer-screen .prayer-time-row.upcoming{opacity:1!important;filter:none!important}
+html[data-theme] .prayer-screen .prayer-time-row.completed .prayer-row-name{color:var(--t-text)!important}
+html[data-theme] .prayer-screen .prayer-time-row.completed .prayer-row-icon{color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text))!important}
+html[data-theme] .prayer-screen .prayer-action-bell{width:auto!important;height:auto!important;border-radius:999px!important}
+html[data-theme] .prayer-screen .prayer-extra-card{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+  grid-template-columns:none!important;min-height:0!important;height:auto!important;
+}
+html[data-theme] .prayer-screen .prayer-extra-copy{flex:1 1 auto;min-width:0}
+html[data-theme] .prayer-screen .prayer-extra-card strong{
+  grid-column:auto!important;grid-row:auto!important;min-width:0!important;
+  padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  font-size:20px!important;text-align:left!important;color:var(--t-text)!important;
+}
+html[data-theme] .prayer-screen .prayer-extra-card strong small{color:color-mix(in srgb,var(--t-accent) 62%,var(--t-text))!important}
+@media (max-width:400px){
+  html[data-theme] .prayer-screen .prayer-card-time{font-size:24px!important}
+  html[data-theme] .prayer-screen .prayer-row-name{font-size:20px!important}
+}
+html[data-theme] .prayer-date-pill{flex:1 1 auto;min-width:0;padding:6px 11px;font-size:11.5px!important}
+html[data-theme] .prayer-date-pill small{font-size:10.5px;margin-inline-start:5px}
+html[data-theme] .prayer-header-pill{padding:8px 11px;font-size:12.5px}
+html[data-theme] .prayer-screen .prayer-extra-card{flex-wrap:wrap!important;row-gap:4px}
+html[data-theme] .prayer-screen .prayer-extra-card strong{
+  flex:1 1 100%;text-align:right!important;font-size:24px!important;margin:0!important;
+}
+html[data-theme] .prayer-screen .prayer-settings-row select{
+  appearance:auto!important;-webkit-appearance:auto!important;background-image:none!important;
+}
+html[data-theme] .prayer-screen .prayer-log-progress{color:var(--t-text)!important}
+html[data-theme] .prayer-screen .prayer-log-progress strong{color:var(--t-text)!important}
+html[data-theme] .prayer-screen .prayer-log-progress strong small,
+html[data-theme] .prayer-screen .prayer-log-progress>span{color:var(--t-muted)!important}
+@media (max-width:374px){
+  html[data-theme] .prayer-date-pill small{display:none!important}
+  html[data-theme] .prayer-screen .home-shortcut strong{font-size:12px!important}
+  html[data-theme] .prayer-screen .home-shortcut{padding:13px 2px 10px!important}
+}
+html[data-theme] .prayer-screen .prayer-log-progress:before{
+  background:linear-gradient(145deg,var(--t-surface-2),var(--t-surface))!important;
+  border-color:var(--t-border)!important;
+}
+html[data-theme] .prayer-screen .prayer-time-row.upcoming .prayer-row-name{color:var(--t-text)!important}
+html[data-theme] .prayer-screen .prayer-time-row.upcoming .prayer-card-time{color:var(--t-text)!important}
+html[data-theme] .prayer-screen .prayer-time-row.upcoming .prayer-row-icon{color:color-mix(in srgb,var(--t-accent) 72%,var(--t-text))!important}
+html[data-theme] .prayer-screen .prayer-time-row.current{filter:none!important}

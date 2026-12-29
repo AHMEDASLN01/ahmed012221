@@ -1385,7 +1385,7 @@ function updatePrayerLocationLabels(location=getSavedPrayerLocation()){
   const city=String(location?.city||'حدد موقعك');
   const prayerLabel=document.getElementById('prayerLocationLabel');
   const homeLabel=document.getElementById('homePrayerLocation');
-  if(prayerLabel){prayerLabel.textContent=city;const dot=document.createElement('span');dot.textContent='●';prayerLabel.appendChild(dot)}
+  if(prayerLabel)prayerLabel.textContent=city;
   if(homeLabel)homeLabel.textContent=city;
 }
 function updateHomePrayerTimes(){
@@ -1950,7 +1950,7 @@ function renderPrayerSettingsCard(){
   const settings=getPrayerSettings();
   const autoName=prayerMethodName(resolvePrayerMethod());
   return `<section class="prayer-settings-card" aria-label="إعدادات حساب المواقيت">
-    <div class="prayer-settings-head"><h3>طريقة الحساب</h3><span>⚙</span></div>
+    <div class="prayer-settings-head"><h3>طريقة الحساب</h3><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h10M17 6h4M3 12h4M11 12h10M3 18h12M19 18h2"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg></span></div>
     <label class="prayer-settings-row"><span>طريقة حساب المواقيت</span>
       <select id="prayerMethodSelect">${PRAYER_METHODS.map(m=>`<option value="${m.id}" ${String(settings.method)===String(m.id)?'selected':''}>${escapeQuranText(m.name)}</option>`).join('')}</select>
     </label>
@@ -2080,14 +2080,18 @@ function updatePrayerCardStates(){
   // Highlight the next upcoming prayer, not the prayer whose time has already entered.
   let nextIndex=schedule.findIndex(item=>item.minuteOfDay>currentMinute);
   if(nextIndex<0)nextIndex=0;
+  const log=getPrayerLogForDate();
   rows.forEach((row,index)=>{
     const state=index===nextIndex?'active':(nextIndex===0&&schedule[0].minuteOfDay<=currentMinute)?'completed':index<nextIndex?'completed':'upcoming';
     row.classList.toggle('current',state==='active');
     row.classList.toggle('completed',state==='completed');
     row.classList.toggle('upcoming',state==='upcoming');
+    row.classList.toggle('is-tracked',!!log[row.dataset.prayerCard]);
     row.setAttribute('data-prayer-state',state);
     row.setAttribute('aria-current',state==='active'?'time':'false');
     row.setAttribute('aria-label',row.dataset.prayerCard+'، '+(state==='active'?'الصلاة القادمة':state==='completed'?'انتهى وقت الصلاة':'صلاة لاحقة'));
+    const pill=row.querySelector('.prayer-state-pill');
+    if(pill)pill.textContent=state==='active'?'القادمة':state==='completed'?'انتهت':'لاحقة';
   });
 }
 function updateExtraTimeCardStates(){
@@ -2139,7 +2143,7 @@ function renderPrayerLogCard(){
     </div>
     <div class="prayer-log-meter"><span style="width:${percent}%"></span></div>
     <div class="prayer-log-prayers">${names.map((name,i)=>`<button type="button" class="prayer-log-check ${log[name]?'is-done':''}" data-prayer-log-toggle="${name}" aria-pressed="${!!log[name]}">
-      <span class="prayer-log-check-icon">${log[name]?'✓':['☀','◉','◌','☼','☾'][i]}</span><b>${name}</b><small>${log[name]?'تمت':'لم تُسجّل'}</small>
+      <span class="prayer-log-check-icon">${log[name]?'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m8 16.5 5.5 5.5L24 10.5"/></svg>':prayers[i].icon}</span><b>${name}</b><small>${log[name]?'تمت':'لم تُسجّل'}</small>
     </button>`).join('')}</div>
     <div class="prayer-log-foot"><span>سجّل الصلاة بعد أدائها</span><button type="button" data-action="prayer-log-history">عرض السجل <span>←</span></button></div>
   </section>`;
@@ -2151,7 +2155,7 @@ function bindPrayerLogToggles(){
     if(log[name])delete log[name];else log[name]=true;
     savePrayerLogForDate(key,log);
     const card=document.querySelector('.prayer-log-card');
-    if(card)card.outerHTML=renderPrayerLogCard();
+    if(card){card.outerHTML=renderPrayerLogCard();updatePrayerCardStates()}
     else{
       btn.classList.toggle('is-done',!!log[name]);
       btn.setAttribute('aria-pressed',String(!!log[name]));
@@ -3876,7 +3880,7 @@ async function ensureNotificationPermission(){
 }
 function renderSettingsPage(returnTab='more'){
   settingsReturnTab=returnTab;
-  activeTab=returnTab==='home'?'home':'more';
+  activeTab=returnTab==='home'?'home':returnTab==='prayer'?'prayer':'more';
   document.onkeydown=null;
   setTitle('الإعدادات');
   const theme=HILAL_THEMES.find(t=>t.id===getHilalTheme())||HILAL_THEMES[0];
@@ -4773,42 +4777,59 @@ function openAllahNameSheet(number){
 
 function renderPrayer(){
   activeTab='prayer';setTitle('مواقيت الصلاة');
+  const gregorianLabel=new Intl.DateTimeFormat('ar',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
   app.innerHTML = `
     <main class="prayer-screen">
       <header class="prayer-header">
-        <div class="prayer-header-actions">
-          <button class="prayer-header-icon prayer-calendar-trigger" data-action="calendar" aria-label="التقويم والمناسبات والأيام البيض" title="التقويم والمناسبات والأيام البيض"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2M14 14h3"/></svg></button>
-          <button class="prayer-header-icon" data-action="gps" aria-label="تحديد موقعي تلقائياً" title="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/><path d="M12 2V0M12 24v-2M2 9H0M24 9h-2"/></svg></button>
-          <button class="prayer-header-icon" data-action="location-picker" aria-label="اختيار البلد والمحافظة والمدينة" title="اختيار البلد والمحافظة والمدينة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></svg></button>
+        <div class="prayer-header-row">
+          <div class="prayer-heading">
+            <span class="prayer-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M21.8 21.6A9.8 9.8 0 1 1 11.2 5.4a7.9 7.9 0 0 0 10.6 16.2Z"/><path class="prayer-brand-star" d="M23.6 3.8l1.15 3.55 3.55 1.15-3.55 1.15-1.15 3.55-1.15-3.55-3.55-1.15 3.55-1.15Z"/></svg></span>
+            <h1>مواقيت الصلاة</h1>
+          </div>
+          <div class="prayer-header-actions">
+            <button class="prayer-header-icon prayer-calendar-trigger" data-action="calendar" aria-label="التقويم والمناسبات والأيام البيض" title="التقويم والمناسبات والأيام البيض"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2M14 14h3"/></svg></button>
+            <button class="prayer-header-icon" data-action="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10M17 6h4M3 12h4M11 12h10M3 18h12M19 18h2"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg></button>
+          </div>
         </div>
-        <div class="prayer-heading"><h1>مواقيت الصلاة</h1><p>${formatPrayerHijriDate(new Date())}</p></div>
+        <div class="prayer-header-subrow">
+          <p class="prayer-date-pill"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="20" rx="4"/><path d="M5 13.5h22M11 4.5V9M21 4.5V9"/></svg><span><b>${formatPrayerHijriDate(new Date())}</b><small>${escapeQuranText(gregorianLabel)}</small></span></p>
+          <div class="prayer-location-actions">
+            <button type="button" class="prayer-header-pill" data-action="gps" aria-label="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>موقعي</button>
+            <button type="button" class="prayer-header-pill" data-action="location-picker" aria-label="اختيار البلد والمحافظة والمدينة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></svg>المدينة</button>
+          </div>
+        </div>
       </header>
 
       <section class="prayer-next-card">
         <div class="prayer-next-image"></div><div class="prayer-next-overlay"></div>
-        <div class="prayer-next-copy">
-          <div class="prayer-location" id="prayerLocationLabel">${escapeQuranText(getSavedPrayerLocation()?.city||'حدد موقعك')} <span>●</span></div>
-          <div class="prayer-next-name" id="prayerFeatureName">الصلاة القادمة</div>
-          <strong id="prayerFeatureTime">--:--</strong>
-          <div class="prayer-next-remaining" id="prayerFeatureRemaining">${countdownHtml('prayer')}</div>
+        <svg class="prayer-next-arch" viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true"><path d="M28 340V150C28 74 104 18 200 18s172 56 172 132v190"/><path d="M52 340V158c0-62 66-112 148-112s148 50 148 112v182"/></svg>
+        <div class="prayer-next-top">
+          <div class="prayer-next-copy">
+            <button type="button" class="prayer-location" data-action="location-picker" aria-label="تغيير المدينة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s8.5-7.3 8.5-14A8.5 8.5 0 1 0 7.5 14C7.5 20.7 16 28 16 28Z"/><circle cx="16" cy="14" r="3"/></svg><span id="prayerLocationLabel">${escapeQuranText(getSavedPrayerLocation()?.city||'حدد موقعك')}</span><svg class="prayer-location-chevron" viewBox="0 0 32 32" aria-hidden="true"><path d="m20 8-8 8 8 8"/></svg></button>
+            <div class="prayer-next-kicker">الصلاة القادمة</div>
+            <div class="prayer-next-name" id="prayerFeatureName">الصلاة القادمة</div>
+            <strong id="prayerFeatureTime">--:--</strong>
+          </div>
+          ${clockWidgetHtml('prayer')}
         </div>
-        ${clockWidgetHtml('prayer')}
+        <div class="prayer-next-remaining" id="prayerFeatureRemaining">${countdownHtml('prayer')}</div>
       </section>
 
               <div class="prayer-shortcuts" aria-label="اختصارات هلال الدين">
-          <button class="home-shortcut" data-home-shortcut="quran" aria-label="القرآن الكريم"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 18c9-5 18-3 25 3v30c-7-6-16-8-25-4zM57 18c-9-5-18-3-25 3v30c7-6 16-8 25-4z" fill="#fff8e7" stroke="#174431" stroke-width="2.8" stroke-linejoin="round"/><path d="M32 21v30M12 24c6-2 12 0 16 3M52 24c-6-2-12 0-16 3M12 31c6-2 11 0 16 3M52 31c-6-2-11 0-16 3" fill="none" stroke="#b28a3d" stroke-width="1.7" stroke-linecap="round"/><path d="M13 13 32 5l19 8M17 10l15-6 15 6" fill="none" stroke="#174431" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m24 55 8 4 8-4" fill="none" stroke="#b28a3d" stroke-width="2.4" stroke-linecap="round"/></svg></span><strong>القرآن الكريم</strong><small>المصحف الشريف</small></button>
-          <button class="home-shortcut" data-home-shortcut="qibla" aria-label="القبلة"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="m8 21 24-13 24 13-24 13z" fill="#174431" stroke="#123727" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 21v25l24 12V34M56 21v25L32 58" fill="#1c503b" stroke="#123727" stroke-width="2.5" stroke-linejoin="round"/><path d="m9 25 23 12 23-12" fill="none" stroke="#e6c77e" stroke-width="3.4"/><path d="m17 26 15 8 15-8" fill="none" stroke="#f7e4ac" stroke-width="1.5"/><path d="M39 38v12l8-4V34" fill="#d8b66b" stroke="#f2dfaa" stroke-width="1.5" stroke-linejoin="round"/><path d="M43 39v7" stroke="#174431" stroke-width="1.5"/><path d="m32 5 2 3-2 3-2-3z" fill="#b28a3d"/></svg></span><strong>القبلة</strong><small>اتجاه الكعبة</small></button>
-          <button class="home-shortcut" data-home-shortcut="dua" aria-label="الأدعية والأذكار"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M29 48V29c0-6-2-11-6-15-2-2-5-1-5 2v13l-5-8c-1.5-2.5-5.5-1-4.5 2l7 16c2 5 6 8 13 9zM35 48V29c0-6 2-11 6-15 2-2 5-1 5 2v13l5-8c1.5-2.5 5.5-1 4.5 2l-7 16c-2 5-6 8-13 9z" fill="#fff8e7" stroke="#174431" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 26V15M25 27V12M39 27V12M44 26V15" fill="none" stroke="#b28a3d" stroke-width="1.6" stroke-linecap="round"/><path d="M32 4c-4 5-4 8 0 11 4-3 4-6 0-11z" fill="#b28a3d"/><path d="M14 52c6-4 12-4 18 0 6-4 12-4 18 0v7c-6-4-12-4-18 0-6-4-12-4-18 0z" fill="#174431" stroke="#174431" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 52v7M18 54c4-2 8-2 11 0M46 54c-4-2-8-2-11 0" fill="none" stroke="#e6c77e" stroke-width="1.4" stroke-linecap="round"/><circle cx="32" cy="19" r="2" fill="#e6c77e"/></svg></span><strong>الأذكار</strong><small>الأدعية والأذكار</small></button>
-          <button class="home-shortcut" data-home-shortcut="tasbih" aria-label="المسبحة"><span class="home-shortcut-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M31 8c-13 0-23 10-23 24s10 24 23 24 24-10 24-24S44 8 31 8z" fill="none" stroke="#174431" stroke-width="2.2"/><g fill="#f8edcf" stroke="#174431" stroke-width="1.8"><circle cx="31" cy="8" r="3.2"/><circle cx="43" cy="12" r="3.2"/><circle cx="52" cy="22" r="3.2"/><circle cx="55" cy="34" r="3.2"/><circle cx="49" cy="46" r="3.2"/><circle cx="38" cy="54" r="3.2"/><circle cx="25" cy="55" r="3.2"/><circle cx="14" cy="48" r="3.2"/><circle cx="8" cy="36" r="3.2"/><circle cx="10" cy="23" r="3.2"/><circle cx="20" cy="12" r="3.2"/></g><path d="M31 4V1M31 1l-3 3M31 1l3 3" fill="none" stroke="#b28a3d" stroke-width="1.8" stroke-linecap="round"/><path d="m13 49-6 8 10-3" fill="none" stroke="#b28a3d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="32" r="4" fill="#b28a3d" stroke="#fff4d2" stroke-width="1.5"/></svg></span><strong>التسبيح</strong><small>المسبحة</small></button>
+          <button class="home-shortcut" data-home-shortcut="quran" aria-label="القرآن الكريم"><span class="home-shortcut-icon">${exploreIcon('<path d="M16 8.2C13.9 6.5 11.1 5.7 7 5.7v19.1c4.1 0 6.9.8 9 2.5 2.1-1.7 4.9-2.5 9-2.5V5.7c-4.1 0-6.9.8-9 2.5Z"/><path d="M16 8.2v19.1"/><path class="icon-accent" d="M10.2 11.2c1.6.1 2.8.4 3.9 1M21.8 11.2c-1.6.1-2.8.4-3.9 1M10.2 15.2c1.6.1 2.8.4 3.9 1M21.8 15.2c-1.6.1-2.8.4-3.9 1"/>')}</span><strong>القرآن الكريم</strong><small>المصحف الشريف</small></button>
+          <button class="home-shortcut" data-home-shortcut="qibla" aria-label="القبلة"><span class="home-shortcut-icon">${exploreIcon('<circle cx="16" cy="16" r="11"/><path class="icon-accent" d="m20.5 11.5-2.7 6.3-6.3 2.7 2.7-6.3Z"/><circle cx="16" cy="16" r="1.4"/>')}</span><strong>القبلة</strong><small>اتجاه الكعبة</small></button>
+          <button class="home-shortcut" data-home-shortcut="dua" aria-label="الأدعية والأذكار"><span class="home-shortcut-icon">${exploreIcon('<path d="M21.8 21.6A9.8 9.8 0 1 1 11.2 5.4a7.9 7.9 0 0 0 10.6 16.2Z"/><path class="icon-accent" d="M23.6 3.8l1.15 3.55 3.55 1.15-3.55 1.15-1.15 3.55-1.15-3.55-3.55-1.15 3.55-1.15Z"/>')}</span><strong>الأذكار</strong><small>الأدعية والأذكار</small></button>
+          <button class="home-shortcut" data-home-shortcut="tasbih" aria-label="المسبحة"><span class="home-shortcut-icon">${exploreIcon('<circle cx="16" cy="7" r="3"/><circle cx="23.5" cy="11.5" r="3"/><circle cx="25" cy="19.5" r="3"/><circle cx="19.5" cy="25" r="3"/><circle cx="12.5" cy="25" r="3"/><circle cx="7" cy="19.5" r="3"/><circle cx="8.5" cy="11.5" r="3"/><path class="icon-accent" d="M16 25v3.5"/>')}</span><strong>التسبيح</strong><small>المسبحة</small></button>
         </div>
 
+      <div class="prayer-section-heading"><span class="prayer-section-ornament" aria-hidden="true"></span><h2>مواقيت اليوم</h2><span class="prayer-section-ornament" aria-hidden="true"></span></div>
       <section class="prayer-times-list" aria-label="مواقيت الصلاة">
         ${prayers.map((p,i)=>`<article class="prayer-time-row" data-prayer-card="${p.name}">
-          <div class="prayer-falling-leaves" aria-hidden="true"><span class="falling-leaf">🍂</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍁</span><span class="falling-leaf">🍂</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍁</span><span class="falling-leaf">🍃</span><span class="falling-leaf">🍂</span></div>
-          <div class="prayer-card-top"><span class="prayer-row-icon">${p.icon}</span><span class="prayer-row-name">${p.name}</span></div>
-          <b class="prayer-card-time">${formatPrayerTimeMarkup(p.time)}</b>
+          <div class="prayer-card-top"><span class="prayer-row-icon">${p.icon}</span><span class="prayer-state-pill" aria-hidden="true"></span></div>
+          <div class="prayer-card-main"><span class="prayer-row-name">${p.name}</span><b class="prayer-card-time">${formatPrayerTimeMarkup(p.time)}</b></div>
           <div class="prayer-card-actions">
-            <button class="prayer-action-bell" type="button" data-reminder="${p.name}" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+            <span class="prayer-tracked" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m8 16.5 5.5 5.5L24 10.5"/></svg>تمت</span>
+            <button class="prayer-action-bell" type="button" data-reminder="${p.name}" aria-label="تفعيل تنبيه ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>تنبيه</span></button>
           </div>
         </article>`).join('')}
       </section>
@@ -4825,7 +4846,7 @@ function renderPrayer(){
         </article>
       </section>
       ${renderPrayerSettingsCard()}
-      <section class="prayer-log-heading"><h2>سجل الصلاة</h2><span>✦</span></section>
+      <div class="prayer-section-heading"><span class="prayer-section-ornament" aria-hidden="true"></span><h2>سجل الصلاة</h2><span class="prayer-section-ornament" aria-hidden="true"></span></div>
       ${renderPrayerLogCard()}
       <div class="prayer-screen-space"></div>
     </main>
@@ -4869,7 +4890,7 @@ function bind(){
     toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
   });
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){const lastPage=Number(localStorage.getItem('hilal-last-page'))||0;const last=Number(localStorage.getItem('hilal-last-surah')||1);if(lastPage>0)openMushafPageSafe(lastPage);else openSurahSafe(last)}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar(undefined,undefined,'year',undefined,'prayer')}else if(btn.dataset.action==='quran'){goTab('quran')}else if(btn.dataset.action==='settings'){renderSettingsPage('home')}else toast('الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){const lastPage=Number(localStorage.getItem('hilal-last-page'))||0;const last=Number(localStorage.getItem('hilal-last-surah')||1);if(lastPage>0)openMushafPageSafe(lastPage);else openSurahSafe(last)}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar(undefined,undefined,'year',undefined,'prayer')}else if(btn.dataset.action==='quran'){goTab('quran')}else if(btn.dataset.action==='settings'){renderSettingsPage(document.querySelector('.prayer-screen')?'prayer':'home')}else toast('الميزة قيد التجهيز')});
   bindPrayerLogToggles();
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{
     const target=btn.dataset.explore;
@@ -4965,7 +4986,9 @@ function updatePrayerClock(){
   updateCountdownWidgets(remaining,next.name,progress);
   const featureName=document.getElementById('prayerFeatureName');
   const featureTime=document.getElementById('prayerFeatureTime');
-  if(featureName)featureName.textContent=next.name+' القادمة';
+  if(featureName)featureName.textContent=next.name;
+  const nextCard=document.querySelector('.prayer-next-card');
+  if(nextCard)nextCard.style.setProperty('--prayer-progress',String(progress));
   if(featureTime)featureTime.innerHTML=formatPrayerTimeMarkup(next.time);
   updateHomePrayerTimes();
   document.querySelectorAll('.prayer-item[data-prayer]').forEach(chip=>chip.classList.toggle('current',chip.dataset.prayer===next.name));
