@@ -1,11 +1,11 @@
 /* هلال الدين — Service Worker: offline support.
    Strategy:
-   - Navigations: stale-while-revalidate, offline fallback to cached index.
+   - Navigations: network-first (always fresh when online), offline fallback to cached index.
    - Same-origin static assets + Google Fonts: cache-first (runtime caching,
      because Vite asset filenames are hashed and unknown at authoring time).
    - APIs (prayer timings, hadith CDN, Quran API): network-first, cache fallback.
    - Audio streams and range requests are never cached. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = 'hilal-shell-' + VERSION;
 const ASSET_CACHE = 'hilal-assets-' + VERSION;
 const API_CACHE = 'hilal-api-' + VERSION;
@@ -82,13 +82,9 @@ async function navigationHandler(request) {
       return response;
     })
     .catch(() => null);
-  if (cached) {
-    // Serve instantly, refresh in background.
-    network.catch(() => {});
-    return cached;
-  }
   const response = await network;
   if (response) return response;
+  if (cached) return cached;
   return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>هلال الدين</title><body style="font-family:sans-serif;text-align:center;padding:3rem"><h1>هلال الدين</h1><p>أنت غير متصل بالإنترنت حالياً. افتح التطبيق مرة واحدة وأنت متصل ليُحفظ للعمل دون اتصال.</p></body></html>',
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
