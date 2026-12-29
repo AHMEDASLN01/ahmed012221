@@ -11304,20 +11304,9 @@ html[data-theme] .mushaf-reader{padding-bottom:190px!important}
 }
 .quran-jump-chip[hidden]{display:none!important}
 .quran-jump-chip:active{transform:scale(.96)}
-/* رجوع تلقائي بعد قلب الصفحة بالغلط أثناء التتبع + زر البقاء */
+/* رجوع فوري لصفحة الآية إذا قُلبت الصفحة بالغلط أثناء التتبع (بلا انتظار) */
 .quran-jump-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .quran-jump-row[hidden]{display:none!important}
-.quran-stay-button{
-  border:1px solid color-mix(in srgb,var(--t-accent) 40%,transparent);
-  background:transparent;
-  color:var(--t-text);
-  border-radius:999px;
-  padding:5px 14px;
-  font:inherit;font-size:13px;font-weight:800;
-  cursor:pointer;
-}
-.quran-stay-button[hidden]{display:none!important}
-.quran-stay-button:active{transform:scale(.96)}
 @keyframes mushafAutoReturnFade{from{opacity:.25}to{opacity:1}}
 .mushaf-reader.mushaf-auto-returned{animation:mushafAutoReturnFade .45s ease-out}
 @media (prefers-reduced-motion:reduce){
