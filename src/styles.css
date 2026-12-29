@@ -8374,3 +8374,29 @@ html[data-theme] .khatma-plans small,html[data-theme] .year-picker-head small{
   color:var(--t-muted)!important}
 html[data-theme] .khatma-complete{color:var(--t-accent)!important}
 html[data-theme] .qibla-location{background:var(--t-surface)!important;color:var(--t-text)!important;border-color:var(--t-border)!important}
+
+/* ===== QA pass fixes (2026-12-29) ===== */
+/* Bottom-nav icons were forced white: invisible on light themes. */
+html[data-theme] .bottom-nav .nav-item .nav-icon svg,
+html[data-theme] .bottom-nav .nav-item .nav-icon svg .nav-accent{stroke:var(--t-muted)!important}
+html[data-theme] .bottom-nav .nav-item.active .nav-icon svg,
+html[data-theme] .bottom-nav .nav-item.active .nav-icon svg .nav-accent{stroke:var(--t-on-accent)!important}
+/* Surah names need an Arabic serif so diacritics shape correctly. */
+.surah-details b{font-family:'Amiri','IBM Plex Sans Arabic',serif!important}
+/* Qibla reading card: theme surface + readable text in every theme. */
+html[data-theme] .qibla-reading{background:var(--t-surface)!important;border-color:var(--t-border)!important}
+html[data-theme] .qibla-reading strong{color:var(--t-accent)!important;text-shadow:none!important}
+html[data-theme] .qibla-reading p{color:var(--t-muted)!important}
+/* Mushaf header buttons must sit above the decorative branches. */
+.mushaf-reader header{position:relative;z-index:3}
+.mushaf-branch{pointer-events:none}
+/* Home topbar must not clip on narrow phones. */
+@media(max-width:380px){
+  .shell{padding-left:14px!important;padding-right:14px!important}
+  .topbar{gap:8px}
+  .brand-side{gap:8px!important;min-width:0}
+  .brand-side strong{font-size:23px!important}
+  .streak-card{min-width:0!important;padding:0 12px!important}
+}
+/* Player loading state follows the theme accent, not fixed green. */
+html[data-theme] .quran-floating-player.is-loading .quran-mini-play{background:linear-gradient(145deg,var(--t-accent),var(--t-accent-2))!important;color:var(--t-on-accent)!important}

@@ -5,7 +5,7 @@
      because Vite asset filenames are hashed and unknown at authoring time).
    - APIs (prayer timings, hadith CDN, Quran API): network-first, cache fallback.
    - Audio streams and range requests are never cached. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL_CACHE = 'hilal-shell-' + VERSION;
 const ASSET_CACHE = 'hilal-assets-' + VERSION;
 const API_CACHE = 'hilal-api-' + VERSION;

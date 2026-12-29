@@ -1,5 +1,6 @@
 import './styles.css';
 import duaLibrary from './dua-library.json';
+import quranMeta from './quran-meta.json';
 
 const prayers = [
   { name: 'الفجر', time: '--:--', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 33h34M12 33a12 12 0 0 1 24 0"/><path d="M24 5v6M10 14l4 4M38 14l-4 4M6 25h5M37 25h5" opacity=".8"/><path d="M17 33a7 7 0 0 1 14 0" class="icon-accent"/><path d="M9 39h30" opacity=".45"/></svg>' },
@@ -118,50 +119,50 @@ function renderQuran(){
   if(quranData) drawSurahIndex();
   else loadCompleteQuran();
 }
+async function buildQuranFromLocalSource(){
+  // The mushaf text ships with the app (Tanzil Uthmani, precached by the
+  // Service Worker) and surah/page metadata is embedded, so the Quran
+  // opens instantly and works fully offline — no external API dependency.
+  const tanzilResponse=await fetchWithTimeout('/assets/quran/quran-uthmani.txt',{},15000);
+  if(!tanzilResponse.ok)throw new Error('تعذر تحميل نص المصحف المحلي');
+  const tanzilText=await tanzilResponse.text();
+  const sourceAyahs=new Map();
+  for(const line of tanzilText.split(/\r?\n/)){
+    const match=line.match(/^(\d+)\|(\d+)\|(.*)$/);
+    if(match)sourceAyahs.set(match[1]+':'+match[2],match[3].trim());
+  }
+  let importedAyahs=0;
+  const surahs=quranMeta.surahs.map(meta=>({
+    number:meta.number,name:meta.name,englishName:meta.englishName,revelationType:meta.revelationType,
+    ayahs:meta.ayahs.map((pair,index)=>{
+      const text=sourceAyahs.get(meta.number+':'+(index+1));
+      if(!text)throw new Error('آية ناقصة في مصدر Tanzil');
+      importedAyahs++;
+      return {numberInSurah:index+1,text,page:pair[0],juz:pair[1]};
+    })
+  }));
+  if(surahs.length!==114||importedAyahs!==6236)throw new Error('بيانات المصحف المحلية غير مكتملة');
+  return {surahs};
+}
 async function loadCompleteQuran(){
   if(quranLoading)return;
   quranLoading=true;
-  const target=document.getElementById('quran-content');
   try{
-    try{
-      const cached=localStorage.getItem('hilal-quran-tanzil-uthmani-v2');
-      if(cached){
-        const parsed=JSON.parse(cached);
-        const totalAyahs=(parsed?.surahs||[]).reduce((sum,surah)=>sum+(surah.ayahs?.length||0),0);
-        if(parsed?.surahs?.length===114&&totalAyahs===6236){quranData=parsed;buildQuranPageIndex();}
-        else localStorage.removeItem('hilal-quran-tanzil-uthmani-v2');
-      }
-    }catch(e){try{localStorage.removeItem('hilal-quran-tanzil-uthmani-v2')}catch(err){}}
     if(!quranData){
-      const response=await fetchWithTimeout('https://api.alquran.cloud/v1/quran/quran-uthmani',{},20000);
-      if(!response.ok)throw new Error('تعذر الاتصال بمصدر المصحف');
-      const payload=await response.json();
-      if(payload.code!==200 || payload.data?.surahs?.length!==114)throw new Error('بيانات المصحف غير مكتملة');
-      quranData=payload.data;
-      // Replace display text with the untouched Tanzil Uthmani source (Version 1.1).
-      const tanzilResponse=await fetchWithTimeout('/assets/quran/quran-uthmani.txt',{},15000);
-      if(!tanzilResponse.ok)throw new Error('تعذر تحميل نص Tanzil');
-      const tanzilText=await tanzilResponse.text();
-      const sourceAyahs=new Map();
-      for(const line of tanzilText.split(/\r?\n/)){
-        const match=line.match(/^(\d+)\|(\d+)\|(.*)$/);
-        if(match) sourceAyahs.set(`${match[1]}:${match[2]}`,match[3].trim());
+      try{
+        quranData=await buildQuranFromLocalSource();
+      }catch(localError){
+        const response=await fetchWithTimeout('https://api.alquran.cloud/v1/quran/quran-uthmani',{},20000);
+        if(!response.ok)throw new Error('تعذر الاتصال بمصدر المصحف');
+        const payload=await response.json();
+        if(payload.code!==200||payload.data?.surahs?.length!==114)throw new Error('بيانات المصحف غير مكتملة');
+        quranData=payload.data;
       }
-      let importedAyahs=0;
-      for(const surah of quranData.surahs){
-        for(const ayah of surah.ayahs||[]){
-          const exactText=sourceAyahs.get(`${surah.number}:${ayah.numberInSurah}`);
-          if(!exactText)throw new Error('آية ناقصة في مصدر Tanzil');
-          ayah.text=exactText;
-          importedAyahs++;
-        }
-      }
-      if(importedAyahs!==6236)throw new Error('عدد آيات مصدر Tanzil غير مكتمل');
       buildQuranPageIndex();
-      try{localStorage.setItem('hilal-quran-tanzil-uthmani-v2',JSON.stringify(quranData))}catch(e){}
     }
     drawSurahIndex();
   }catch(error){
+    quranData=null;
     const freshTarget=document.getElementById('quran-content');
     if(freshTarget)freshTarget.innerHTML=`<div class="quran-error"><b>تعذّر تحميل المصحف حالياً</b><p>تحقق من اتصال الإنترنت ثم حاول مرة أخرى.</p><button id="quranRetryLoad">إعادة المحاولة</button></div>`;
     document.getElementById('quranRetryLoad')?.addEventListener('click',()=>{quranLoading=false;loadCompleteQuran()});
@@ -527,6 +528,7 @@ async function openQuranReciters(){
       btn.addEventListener('click',()=>{
         quranCurrentReciterId=Number(btn.dataset.reciterId);
         quranCurrentReciterName=btn.dataset.reciterName||'القارئ';
+        if(document.querySelector('.settings-screen'))renderSettingsPage(settingsReturnTab);
         try{
           localStorage.setItem('hilal-quran-reciter-id',String(quranCurrentReciterId));
           localStorage.setItem('hilal-quran-reciter-name',quranCurrentReciterName);
@@ -536,11 +538,12 @@ async function openQuranReciters(){
         // Switch the active recitation in-place; keep the mini player alive.
         const currentChapter=Number(quranFloatingPlayer?.dataset.chapter||quranAudioChapter||selectedSurah||1);
         const inReader=isQuranReaderOpen();
-        const resumeSeconds=inReader&&quranFloatingAudio&&!quranFloatingAudio.paused?Number(quranFloatingAudio.currentTime)||0:0;
+        const wasPlaying=inReader&&quranFloatingAudio&&!quranFloatingAudio.paused;
+        const resumeSeconds=inReader&&quranFloatingAudio?Number(quranFloatingAudio.currentTime)||0:0;
         setTimeout(()=>{
           closeQuranReciters();
           if(inReader&&isQuranReaderOpen()){
-            playSurahFromIndex(currentChapter,{resumeSeconds}).catch(error=>{
+            playSurahFromIndex(currentChapter,{resumeSeconds,autoplay:wasPlaying}).catch(error=>{
               console.error('Could not switch Quran reciter:',error);
               if(quranFloatingPlayer?.isConnected)quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='تعذّر تبديل القارئ؛ حاول مرة أخرى';
             });
@@ -685,8 +688,13 @@ function showQuranPlayerInReader(chapter,startVerse){
   // The player bar is the in-page way to start recitation (no toolbar play
   // button): always show it, paused, inside the mushaf page.
   const player=ensureQuranFloatingPlayer();
-  if(!quranFloatingAudio?.src){
-    player.dataset.chapter=String(chapter||selectedSurah||1);
+  const shownChapter=Number(chapter||selectedSurah||1);
+  if(!quranFloatingAudio?.src||(quranFloatingAudio.paused&&Number(player.dataset.chapter)!==shownChapter)){
+    if(quranFloatingAudio?.src&&Number(player.dataset.chapter)!==shownChapter){
+      quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();
+      quranAudioChapter=null;quranAudioTimestamps=[];quranLastTrackedVerse='';
+    }
+    player.dataset.chapter=String(shownChapter);
     player.dataset.startVerse=String(startVerse||1);
     quranCurrentVerse=Number(startVerse)||0;
   }
@@ -765,6 +773,7 @@ function ensureQuranFloatingPlayer(){
   quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession()});
   quranFloatingAudio.addEventListener('pause',()=>{quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession()});
   quranFloatingAudio.addEventListener('waiting',()=>{quranFloatingPlayer.classList.add('is-loading');playButton.textContent='…'});
+  quranFloatingAudio.addEventListener('playing',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
   quranFloatingAudio.addEventListener('canplay',()=>{quranFloatingPlayer.classList.remove('is-loading');if(quranFloatingAudio.paused)playButton.textContent='▶'});
   quranFloatingAudio.addEventListener('error',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='▶';if(quranFloatingAudio.src)toast('تعذّر تحميل التلاوة، تحقق من الإنترنت ثم اضغط تشغيل')});
   quranFloatingAudio.addEventListener('timeupdate',()=>{
@@ -786,7 +795,7 @@ function ensureQuranFloatingPlayer(){
     if(finishedChapter<114){
       playButton.textContent='▶';
       quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='انتهت السورة — جارٍ تشغيل السورة التالية';
-      playSurahFromIndex(finishedChapter+1).catch(error=>{
+      playSurahFromIndex(finishedChapter+1,{fromStart:true}).catch(error=>{
         console.error('Could not autoplay the next surah:',error);
         if(quranFloatingPlayer?.isConnected)quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='انتهت السورة؛ تعذّر تشغيل السورة التالية';
       });
@@ -799,8 +808,8 @@ function ensureQuranFloatingPlayer(){
   quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>stopAndCloseQuranPlayer();
   quranFloatingPlayer.querySelector('#quranStopButton').onclick=()=>{quranFloatingAudio.pause();quranFloatingAudio.currentTime=0;playButton.textContent='▶';quranLastTrackedVerse='';try{localStorage.removeItem(`hilal-quran-resume-${quranCurrentReciterId||'default'}-${quranAudioChapter}`)}catch(error){}};
   quranFloatingPlayer.querySelector('#quranSpeedButton').onclick=event=>{const speeds=[0.75,1,1.25,1.5];const i=speeds.indexOf(quranPlaybackRate);quranPlaybackRate=speeds[(i+1)%speeds.length];quranFloatingAudio.playbackRate=quranPlaybackRate;event.currentTarget.textContent=String(quranPlaybackRate).replace('.5','٫٥').replace('.25','٫٢٥').replace('.75','٫٧٥')+'×';toast('سرعة التلاوة '+event.currentTarget.textContent)};
-  quranFloatingPlayer.querySelector('#quranFloatingPrev').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);if(chapter<=1){toast('هذه أول سورة');return}playSurahFromIndex(chapter-1);};
-  quranFloatingPlayer.querySelector('#quranFloatingNext').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);if(chapter>=114){toast('هذه آخر سورة');return}playSurahFromIndex(chapter+1);};
+  quranFloatingPlayer.querySelector('#quranFloatingPrev').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);if(chapter<=1){toast('هذه أول سورة');return}playSurahFromIndex(chapter-1,{fromStart:true});};
+  quranFloatingPlayer.querySelector('#quranFloatingNext').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);if(chapter>=114){toast('هذه آخر سورة');return}playSurahFromIndex(chapter+1,{fromStart:true});};
   quranFloatingPlayer.querySelector('#quranFloatingReciters').onclick=()=>openQuranReciters();
   quranFloatingPlayer.querySelector('#quranVersePrev').onclick=()=>seekQuranVerse(-1);
   quranFloatingPlayer.querySelector('#quranVerseNext').onclick=()=>seekQuranVerse(1);
@@ -909,7 +918,7 @@ async function playSurahFromIndex(chapter,options={}){
       url=payload.audio_file?.audio_url||'';
       quranAudioTimestamps=Array.isArray(payload.audio_file?.timestamps)?payload.audio_file.timestamps:[];
     }
-    if(token!==quranPlayToken)return;
+    if(token!==quranPlayToken||!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
     if(!url)throw new Error('ملف الصوت غير متاح');
     quranAudioChapter=Number(chapter);
     quranLastTrackedVerse='';
@@ -920,7 +929,7 @@ async function playSurahFromIndex(chapter,options={}){
     quranFloatingAudio.playbackRate=quranPlaybackRate;
     const startVerse=Number(options.startVerse)||1;
     let resumeAt=Number.isFinite(Number(options.resumeSeconds))?Math.max(0,Number(options.resumeSeconds)):0;
-    if(startVerse===1&&resumeAt===0){try{resumeAt=Number(localStorage.getItem(`hilal-quran-resume-${reciter.id}-${chapter}`))||0}catch(error){}}
+    if(startVerse===1&&resumeAt===0&&!options.fromStart){try{resumeAt=Number(localStorage.getItem(`hilal-quran-resume-${reciter.id}-${chapter}`))||0}catch(error){}}
     if(startVerse>1){
       const startTiming=quranAudioTimestamps.find(item=>String(item.verse_key)===`${chapter}:${startVerse}`);
       if(startTiming){
@@ -946,6 +955,10 @@ async function playSurahFromIndex(chapter,options={}){
       if(Number.isFinite(quranFloatingAudio.duration)&&resumeAt<quranFloatingAudio.duration)quranFloatingAudio.currentTime=resumeAt;
     }
     if(token!==quranPlayToken||!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
+    if(options.autoplay===false){
+      player.hidden=false;player.classList.remove('is-loading');
+      updateQuranPlayerMeta();setQuranMediaSession();return;
+    }
     await quranFloatingAudio.play();
     if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
     player.hidden=false;
@@ -965,12 +978,12 @@ function drawSurahIndex(){
   const target=document.getElementById('quran-content');
   if(!target||!quranData)return;
   const normalizeSearch=value=>String(value||'').toLocaleLowerCase('ar').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  const term=normalizeSearch(quranSearch.trim());
+  const term=normalizeSearch(quranSearch.trim()).replace(/^سوره\s+/,'');
   const surahs=quranData.surahs.filter(s=>!term||normalizeSearch(s.name).includes(term)||s.englishName.toLowerCase().includes(term)||String(s.number)===term);
   target.innerHTML=surahs.length?'<div class="surah-grid">'+surahs.map(s=>`
     <div class="surah-tile" data-surah="${s.number}" role="button" tabindex="0" aria-label="سورة ${escapeQuranText(cleanSurahName(s.name))}">
       <span class="surah-number">${arNum(s.number)}</span>
-      <span class="surah-details"><b>${escapeQuranText(cleanSurahName(s.name))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${arNum(s.numberOfAyahs)} آية</small></span>
+      <span class="surah-details"><b>${escapeQuranText(cleanSurahName(s.name))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${arNum(s.ayahs?.length||0)} آية</small></span>
       <button type="button" class="surah-play-button" data-play-surah="${s.number}" aria-label="تشغيل سورة ${escapeQuranText(s.name)}" title="فتح السورة وتشغيل التلاوة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2a1 1 0 0 1 0 1.8l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"/></svg></button>
     </div>`).join('')+'</div>':'<div class="quran-empty">لا توجد سورة بهذا الاسم</div>';
   target.querySelectorAll('[data-surah]').forEach(card=>{
@@ -985,7 +998,7 @@ function drawSurahIndex(){
   target.querySelectorAll('[data-play-surah]').forEach(button=>button.addEventListener('click',event=>{
     event.stopPropagation();
     openSurah(Number(button.dataset.playSurah));
-    playSurahFromIndex(Number(button.dataset.playSurah)).catch(error=>{console.error(error);const p=ensureQuranFloatingPlayer();p.hidden=!isQuranReaderOpen();p.querySelector('#quranFloatingReciter').textContent='تعذّر تحميل التلاوة؛ تحقق من الإنترنت';});
+    playSurahFromIndex(Number(button.dataset.playSurah),{fromStart:true}).catch(error=>{console.error(error);const p=ensureQuranFloatingPlayer();p.hidden=!isQuranReaderOpen();p.querySelector('#quranFloatingReciter').textContent='تعذّر تحميل التلاوة؛ تحقق من الإنترنت';});
   }));
 }
 function openSurah(number){
@@ -1562,6 +1575,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     }
     if(resultsLayout)resultsLayout.hidden=false;
     resultsBox.innerHTML='<div class="city-loading">جارٍ البحث عن المناطق التابعة للمحافظة…</div>';
+    const target=normalizeCityName(region);
     const safeRegion=String(region).replace(/\\/g,'\\\\').replace(/"/g,'\\"').trim();
     const countryName=record.arabic;
     const fetchJson=async(url,options={},timeoutMs=12000)=>{
@@ -1649,6 +1663,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
       }
       const items=[...unique.values()].sort((a,b)=>a._cityName.localeCompare(b._cityName,'ar'));
       if(items.length){
+        items.forEach(item=>{item._fromRegionLoad=true});
         regionCitiesCache.set(cacheKey,items);
         renderCityResults(items,record);
         hint.textContent='تم تحميل '+items.length.toLocaleString('ar')+' من المناطق والبلدات التابعة لـ '+region+'.';
@@ -1668,7 +1683,7 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
   const renderCityResults=(items,record)=>{
     lastResults=items;
     const query=normalizeCityName(search.value);
-    const scopedItems=selectedRegion?items.filter(item=>{const region=normalizeCityName(getCityRegion(item));const selected=normalizeCityName(selectedRegion);return Boolean(region)&&(region===selected||region.includes(selected)||selected.includes(region))}):items;
+    const scopedItems=selectedRegion?items.filter(item=>{if(item._fromRegionLoad)return true;const region=normalizeCityName(getCityRegion(item));const selected=normalizeCityName(selectedRegion);return !region||region===selected||region.includes(selected)||selected.includes(region)||/[\u0600-\u06FF]/.test(region)}):items;
     const filtered=scopedItems.filter(item=>{
       const region=getCityRegion(item);
       const matchesSearch=!query||normalizeCityName(item._cityName).includes(query)||normalizeCityName(region).includes(query);
@@ -1810,15 +1825,17 @@ hint.textContent='جارٍ تحميل المحافظات والمدن لهذا �
     if(countryRecord())loadAllCities();
   };
   document.getElementById('resetCityLocation').onclick=()=>{close();locatePrayerByGPS()};
-  document.getElementById('currentLocationChip').onclick=()=>{if(Number.isFinite(Number(saved.lat))&&Number.isFinite(Number(saved.lon))&&saved.lat!==undefined){close();loadPrayerTimings(Number(saved.lat),Number(saved.lon));toast('الموقع الحالي: '+(saved.city||''))}else{close();locatePrayerByGPS()}};
+  document.getElementById('currentLocationChip').onclick=()=>{if(saved.lat!=null&&saved.lon!=null&&Number.isFinite(Number(saved.lat))&&Number.isFinite(Number(saved.lon))){close();loadPrayerTimings(Number(saved.lat),Number(saved.lon));toast('الموقع الحالي: '+(saved.city||''))}else{close();locatePrayerByGPS()}};
   loadCountries();
 }
 async function applyPrayerLocation(location){
+  prayerTimezone='';loadedPrayerTimingKey='';
   localStorage.setItem('hilal-prayer-location',JSON.stringify(location));
   updatePrayerLocationLabels(location);
   let ok=true;
   if(Number.isFinite(location.lat)&&Number.isFinite(location.lon))ok=await loadPrayerTimings(location.lat,location.lon);
   updatePrayerClock();
+  if(document.querySelector('.settings-screen'))renderSettingsPage(settingsReturnTab);
   if(ok)toast('تم تحديث موقع الصلاة إلى '+location.city);
   return ok;
 }
@@ -1864,7 +1881,7 @@ function savePrayerSettings(settings){
 function resolvePrayerMethod(){
   const settings=getPrayerSettings();
   if(settings.method!=='auto'&&Number.isFinite(settings.method))return settings.method;
-  const code=String(getSavedPrayerLocation()?.countryCode||'').toUpperCase();
+  const savedLoc=getSavedPrayerLocation();const code=String(savedLoc?.countryCode||savedLoc?.country_code||'').toUpperCase();
   return PRAYER_METHOD_BY_COUNTRY[code]||3;
 }
 function prayerMethodName(id){
@@ -1979,8 +1996,10 @@ async function loadPrayerTimings(lat,lon){
     try{
       const cache=JSON.parse(localStorage.getItem('hilal-prayer-timings')||'{}');
       const today=prayerDateParam();
-      const hit=Object.values(cache).find(v=>v&&v.date===today&&Array.isArray(v.values)&&v.values.length===5);
-      if(hit){applyPrayerTimingsValues(hit.values,hit.sunrise,hit.midnight,hit.timezone);toast('عرض مواقيت اليوم المحفوظة (دون اتصال)');return true}
+      const savedLoc=getSavedPrayerLocation()||{};
+      const wantedKey=[savedLoc.countryCode||savedLoc.country_code||'',savedLoc.province||'',savedLoc.city||'',Number(lat).toFixed(4),Number(lon).toFixed(4)].join('|');
+      const hit=cache[wantedKey]&&cache[wantedKey].date===today&&cache[wantedKey].method===method&&cache[wantedKey].school===settings.school?cache[wantedKey]:null;
+      if(hit&&Array.isArray(hit.values)&&hit.values.length===5){loadedPrayerTimingKey=requestKey;applyPrayerTimingsValues(hit.values,hit.sunrise,hit.midnight,hit.timezone);toast('عرض مواقيت اليوم المحفوظة (دون اتصال)');return true}
     }catch(e){}
     toast('تم حفظ الموقع، لكن تعذر تحميل المواقيت الآن');
     return false;
@@ -1992,7 +2011,8 @@ async function locatePrayerByGPS(){
   navigator.geolocation.getCurrentPosition(async position=>{
     const {latitude,longitude}=position.coords;
     try{
-      const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+latitude+'&lon='+longitude,{headers:{'Accept-Language':'ar'}});
+      const response=await fetchWithTimeout('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+latitude+'&lon='+longitude,{headers:{'Accept-Language':'ar'}},10000);
+      if(!response.ok)throw new Error('Reverse geocode failed');
       const result=await response.json(),a=result.address||{};
       const city=a.city||a.town||a.village||a.municipality||a.county||'موقعي الحالي';
       const province=a.state||a.region||a.province||'';
@@ -2071,7 +2091,7 @@ function getPrayerLogForDate(dateKey=prayerLogDateKey()){
   try{return JSON.parse(localStorage.getItem('hilal-prayer-log-'+dateKey)||'{}')}catch(e){return {}}
 }
 function savePrayerLogForDate(dateKey,log){
-  localStorage.setItem('hilal-prayer-log-'+dateKey,JSON.stringify(log));
+  try{localStorage.setItem('hilal-prayer-log-'+dateKey,JSON.stringify(log))}catch(e){}
 }
 function renderPrayerLogCard(){
   const names=['الفجر','الظهر','العصر','المغرب','العشاء'];
@@ -2092,6 +2112,7 @@ function renderPrayerLogCard(){
   </section>`;
 }
 function bindPrayerLogToggles(){
+  document.querySelectorAll('[data-prayer]').forEach(btn=>btn.onclick=()=>goTab('prayer'));
   document.querySelectorAll('[data-prayer-log-toggle]').forEach(btn=>btn.onclick=()=>{
     const name=btn.dataset.prayerLogToggle,key=prayerLogDateKey(),log=getPrayerLogForDate(key);
     if(log[name])delete log[name];else log[name]=true;
@@ -2109,7 +2130,7 @@ function bindPrayerLogToggles(){
     bindPrayerLogToggles();
   document.querySelectorAll('[data-prayer]').forEach(btn=>btn.onclick=()=>goTab('prayer'));
     // Replacing the card also replaces its history button, so restore its handler.
-    document.querySelector('[data-action="prayer-log-history"]')?.addEventListener('click',openPrayerLogHistory);
+    document.querySelectorAll('[data-action="prayer-log-history"]').forEach(el=>{if(!el.dataset.historyBound){el.dataset.historyBound='1';el.addEventListener('click',openPrayerLogHistory)}});
   });
 }
 function openPrayerLogHistory(){
@@ -2212,6 +2233,7 @@ function openCalendarHeaderAction(action){
 }
 
 let calendarReturnTab='prayer';
+let calendarKeyHandler=null;
 function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,returnTab){
   if(returnTab)calendarReturnTab=returnTab;
   if(!calendarType){
@@ -2289,15 +2311,14 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
       eventMatches.push({...ev,date:entry.date,hijriDay:hp.day,hijriMonth:hp.month});
     }
   }));
-  const eventHtml='<section class="calendar-events-page"><div class="calendar-events-heading"><span class="events-heading-icon">✦</span><div><h2>مناسبات العام</h2><p>'+(isGregorian?'المناسبات الإسلامية الموافقة لعام ':'مناسبات السنة الهجرية ')+digits(year)+(isGregorian?' م':' هـ')+'</p></div></div>'+(eventMatches.length?'<div class="calendar-events-list">'+eventMatches.map((ev,index)=>{const eventDay=new Date(ev.date.getFullYear(),ev.date.getMonth(),ev.date.getDate());const todayDay=new Date(today.getFullYear(),today.getMonth(),today.getDate());const daysLeft=Math.round((eventDay-todayDay)/86400000);const countdown=daysLeft>0?'باقي '+digits(daysLeft)+' يوم':daysLeft===0?'اليوم':'انتهت';return '<article class="calendar-event-card '+(ev.kind==='عيد'?'event-eid ':'')+(daysLeft>0?'event-countdown-active':'')+'"><div class="calendar-event-date">'+(ev.month===9&&ev.day===21?'<strong>'+digits(21)+'</strong><span>رمضان هـ</span>':'<strong>'+digits(ev.date.getDate())+'</strong><span>'+monthNames[isGregorian?ev.date.getMonth():ev.hijriMonth-1]+'</span>')+'</div><div class="calendar-event-info"><span class="calendar-event-kind">'+ev.kind+'</span><h3>'+ev.title+'</h3><p>'+ev.description+'</p><small>'+(ev.month===9&&ev.day===21?'العشر الأواخر من رمضان':digits(ev.hijriDay)+' '+['','محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'][ev.hijriMonth]+' هـ')+'</small></div><span class="calendar-event-countdown'+(daysLeft>0?' is-active':'')+'">'+countdown+'</span></article>';}).join('')+'</div>':'<div class="calendar-events-empty">لا توجد مناسبات ظاهرة لهذا العام.</div>')+'<p class="calendar-events-note">* التواريخ مبنية على تقويم أم القرى وقد تختلف بحسب ثبوت رؤية الهلال.</p></section>';
+  const eventHtml='<section class="calendar-events-page"><div class="calendar-events-heading"><span class="events-heading-icon">✦</span><div><h2>مناسبات العام</h2><p>'+(isGregorian?'المناسبات الإسلامية الموافقة لعام ':'مناسبات السنة الهجرية ')+digits(year)+(isGregorian?' م':' هـ')+'</p></div></div>'+(eventMatches.length?'<div class="calendar-events-list">'+eventMatches.map((ev,index)=>{const eventDay=new Date(ev.date.getFullYear(),ev.date.getMonth(),ev.date.getDate());const todayDay=new Date(today.getFullYear(),today.getMonth(),today.getDate());const daysLeft=Math.round((eventDay-todayDay)/86400000);const countdown=daysLeft>0?'باقي '+digits(daysLeft)+' يوم':daysLeft===0?'اليوم':'انتهت';return '<article class="calendar-event-card '+(ev.kind==='عيد'?'event-eid ':'')+(daysLeft>0?'event-countdown-active':'')+'"><div class="calendar-event-date">'+(ev.month===9&&ev.day===21?'<strong>'+digits(21)+'</strong><span>رمضان هـ</span>':'<strong>'+digits(isGregorian?ev.date.getDate():ev.hijriDay)+'</strong><span>'+monthNames[isGregorian?ev.date.getMonth():ev.hijriMonth-1]+'</span>')+'</div><div class="calendar-event-info"><span class="calendar-event-kind">'+ev.kind+'</span><h3>'+ev.title+'</h3><p>'+ev.description+'</p><small>'+(ev.month===9&&ev.day===21?'العشر الأواخر من رمضان':digits(ev.hijriDay)+' '+['','محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'][ev.hijriMonth]+' هـ')+'</small></div><span class="calendar-event-countdown'+(daysLeft>0?' is-active':'')+'">'+countdown+'</span></article>';}).join('')+'</div>':'<div class="calendar-events-empty">لا توجد مناسبات ظاهرة لهذا العام.</div>')+'<p class="calendar-events-note">* التواريخ مبنية على تقويم أم القرى وقد تختلف بحسب ثبوت رؤية الهلال.</p></section>';
   const moonPhaseInfo=date=>{
     const synodic=29.530588853,knownNewMoon=Date.UTC(2000,0,6,18,14);
     const noon=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12).getTime();
     const age=(((noon-knownNewMoon)/86400000%synodic)+synodic)%synodic;
     const phase=age/synodic,illumination=(1-Math.cos(2*Math.PI*phase))/2;
-    const phases=[{at:0,name:'المحاق',symbol:'🌑',description:'بداية دورة قمرية جديدة'},{at:.25,name:'التربيع الأول',symbol:'🌓',description:'يظهر نصف القمر مضاءً'},{at:.5,name:'البدر',symbol:'🌕',description:'يكتمل قرص القمر'},{at:.75,name:'التربيع الأخير',symbol:'🌗',description:'يظهر النصف الآخر مضاءً'}];
-    let nearest=phases[0],distance=1;
-    for(const item of phases){const d=Math.abs(phase-item.at);if(d<distance){distance=d;nearest=item}}
+    const phases=[{name:'المحاق',symbol:'🌑',description:'بداية دورة قمرية جديدة'},{name:'الهلال المتزايد',symbol:'🌒',description:'يظهر هلال رفيع ويكبر كل ليلة'},{name:'التربيع الأول',symbol:'🌓',description:'يظهر نصف القمر مضاءً'},{name:'الأحدب المتزايد',symbol:'🌔',description:'يقترب القمر من الاكتمال'},{name:'البدر',symbol:'🌕',description:'يكتمل قرص القمر'},{name:'الأحدب المتناقص',symbol:'🌖',description:'يبدأ نور القمر بالتناقص'},{name:'التربيع الأخير',symbol:'🌗',description:'يظهر النصف الآخر مضاءً'},{name:'الهلال المتناقص',symbol:'🌘',description:'يقترب القمر من المحاق'}];
+    const nearest=phases[Math.round(phase*8)%8];
     return {age,illumination,name:nearest.name,symbol:nearest.symbol,description:nearest.description};
   };
   const moonMonth=months.find(item=>item.month===activeMonth)||months[0],moonToday=moonPhaseInfo(today);
@@ -2316,7 +2337,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
     const phaseClass=phase.age<1.2||phase.age>28.3?'new':phase.age<7.8?'waxing-crescent':phase.age<9.2?'first-quarter':phase.age<14.3?'waxing-gibbous':phase.age<15.3?'full':phase.age<21.8?'waning-gibbous':phase.age<23.2?'last-quarter':'waning-crescent';
     return '<button type="button" class="moon-calendar-day'+(isToday?' is-today':'')+'" data-moon-day="'+entry.day+'" aria-label="'+digits(entry.day)+' '+moonMonth.name+'، '+phase.name+'، '+digits(illum)+'٪ إضاءة"><i class="moon-mini-phase '+phaseClass+'" style="--moon-lit:'+illum+'%"></i><span>'+digits(entry.day)+'</span></button>';
   })).join('');
-  const moonHtml='<section class="calendar-moon-page moon-cosmic-view"><div class="moon-cosmic-stars" aria-hidden="true"></div><div class="moon-cosmic-meta"><span>'+escapeQuranText(moonLocation?.city||'موقعك الحالي')+'</span><b>'+moonDateLabel+'</b></div><div class="moon-hero-orbit"><div class="moon-hero-glow"></div><img class="moon-realistic-orb" src="https://upload.wikimedia.org/wikipedia/commons/2/2d/Full_Moon_%2815984763045%29.jpg" alt="صورة فوتوغرافية حقيقية للقمر" loading="lazy"><span class="moon-hero-shadow" aria-hidden="true"></span></div><h2 class="moon-hero-phase">'+moonToday.name+'</h2><p class="moon-hero-caption">'+moonToday.description+'</p><div class="moon-phase-track" aria-label="استعراض أطوار القمر">'+moonTrack+'<input class="moon-phase-scrubber" type="range" min="0" max="'+Math.max(0,moonMonth.days.length-1)+'" step="1" value="'+Math.max(0,moonMonth.days.findIndex(entry=>entry.date.toDateString()===today.toDateString()))+'" aria-label="حرّك لمعاينة أطوار القمر"></div><section class="moon-info-panel" aria-label="معلومات القمر"><div class="moon-info-item"><span>الإضاءة</span><b>'+digits(Math.round(moonToday.illumination*100))+'٪</b></div><div class="moon-info-item"><span>عمر القمر</span><b>'+digits(Math.round(moonToday.age))+' يوماً</b></div><div class="moon-info-item"><span>شروق القمر</span><b class="moon-rise-time">—:—</b></div><div class="moon-info-item"><span>غروب القمر</span><b class="moon-set-time">—:—</b></div></section><section class="moon-month-card"><header class="moon-month-header"><button type="button" class="moon-month-prev" aria-label="الشهر السابق">‹</button><b>'+moonMonth.name+' '+digits(year)+'</b><button type="button" class="moon-month-next" aria-label="الشهر التالي">›</button></header><div class="moon-weekdays">'+weekdayShort.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="moon-month-grid">'+moonCalendarCells+'</div></section><p class="moon-disclaimer">تُحسب إضاءة القمر وعمره فلكياً. أوقات الشروق والغروب تُعرض عند توفر بيانات الموقع.</p></section>'
+  const moonHtml='<section class="calendar-moon-page moon-cosmic-view"><div class="moon-cosmic-stars" aria-hidden="true"></div><div class="moon-cosmic-meta"><span>'+escapeQuranText(moonLocation?.city||'موقعك الحالي')+'</span><b>'+moonDateLabel+'</b></div><div class="moon-hero-orbit"><div class="moon-hero-glow"></div><img class="moon-realistic-orb" src="https://upload.wikimedia.org/wikipedia/commons/2/2d/Full_Moon_%2815984763045%29.jpg" alt="صورة فوتوغرافية حقيقية للقمر" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"><span class="moon-hero-shadow" aria-hidden="true"></span></div><h2 class="moon-hero-phase">'+moonToday.name+'</h2><p class="moon-hero-caption">'+moonToday.description+'</p><div class="moon-phase-track" aria-label="استعراض أطوار القمر">'+moonTrack+'<input class="moon-phase-scrubber" type="range" min="0" max="'+Math.max(0,moonMonth.days.length-1)+'" step="1" value="'+Math.max(0,moonMonth.days.findIndex(entry=>entry.date.toDateString()===today.toDateString()))+'" aria-label="حرّك لمعاينة أطوار القمر"></div><section class="moon-info-panel" aria-label="معلومات القمر"><div class="moon-info-item"><span>الإضاءة</span><b>'+digits(Math.round(moonToday.illumination*100))+'٪</b></div><div class="moon-info-item"><span>عمر القمر</span><b>'+digits(Math.round(moonToday.age))+' يوماً</b></div><div class="moon-info-item"><span>شروق القمر</span><b class="moon-rise-time">—:—</b></div><div class="moon-info-item"><span>غروب القمر</span><b class="moon-set-time">—:—</b></div></section><section class="moon-month-card"><header class="moon-month-header"><button type="button" class="moon-month-prev" aria-label="الشهر السابق">‹</button><b>'+moonMonth.name+' '+digits(year)+'</b><button type="button" class="moon-month-next" aria-label="الشهر التالي">›</button></header><div class="moon-weekdays">'+weekdayShort.map(d=>'<span>'+d+'</span>').join('')+'</div><div class="moon-month-grid">'+moonCalendarCells+'</div></section><p class="moon-disclaimer">تُحسب إضاءة القمر وعمره فلكياً. أوقات الشروق والغروب تُعرض عند توفر بيانات الموقع.</p></section>'
   const minYear=isGregorian?1938:1357,maxYear=isGregorian?2076:1499;
   const yearOptions=Array.from({length:maxYear-minYear+1},(_,i)=>minYear+i).map(y=>'<button type="button" class="year-option'+(y===year?' selected':'')+'" data-year-value="'+y+'" aria-pressed="'+(y===year)+'"><span>'+digits(y)+'</span><small>'+(isGregorian?'م':'هـ')+'</small></button>').join('');
   const modal=document.createElement('main');
@@ -2335,7 +2356,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
       '<button type="button" class="'+(view==='moon'?'active':'')+'" data-year-tab="moon"><svg viewBox="0 0 24 24"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg><span>القمر</span></button>'+
       '<button type="button" class="'+(view==='year'?'active':'')+'" data-year-tab="year"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg><span>السنة</span></button>'+
     '</nav></div>';
-  const close=()=>{if(!modal.isConnected)return;document.removeEventListener('keydown',onKey);goTab(calendarReturnTab)};
+  const close=()=>{if(!modal.isConnected)return;document.removeEventListener('keydown',onKey);if(calendarKeyHandler===onKey)calendarKeyHandler=null;goTab(calendarReturnTab)};
   const picker=modal.querySelector('#yearPickerPanel');
   const trigger=modal.querySelector('.year-picker-trigger');
   const closePicker=()=>{picker.hidden=true;trigger.setAttribute('aria-expanded','false')};
@@ -2350,7 +2371,9 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
       const h=Number(match[1]),m=match[2],suffix=h<12?'ص':'م';
       return digits((h%12)||12)+':'+digits(m)+' '+suffix;
     };
+    let moonDataToken=0;
     const loadMoonDayData=async date=>{
+      const myToken=++moonDataToken;
       if(!moonLocation||!Number.isFinite(Number(moonLocation.lat))||!Number.isFinite(Number(moonLocation.lon))){
         if(info[2])info[2].textContent='حدّد الموقع';
         if(info[3])info[3].textContent='حدّد الموقع';
@@ -2359,7 +2382,8 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
       try{
         const tz=-date.getTimezoneOffset()/60;
         const url='https://aa.usno.navy.mil/api/rstt/oneday?date='+encodeURIComponent(moonApiDate(date))+'&coords='+encodeURIComponent(Number(moonLocation.lat)+', '+Number(moonLocation.lon))+'&tz='+encodeURIComponent(tz);
-        const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
+        const response=await fetchWithTimeout(url,{headers:{Accept:'application/json'},cache:'no-store'},10000);
+        if(myToken!==moonDataToken)return;
         if(!response.ok)throw new Error('Moon data unavailable');
         const payload=await response.json(),data=payload?.properties?.data;
         if(!data||payload.error)throw new Error('Invalid moon data');
@@ -2425,6 +2449,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
     };
     const restoreMoon=()=>{scrubber.value=String(todayIndex);previewMoon()};
     scrubber?.addEventListener('input',previewMoon);
+    previewMoon();
     // Preview only while the user is holding the slider; always restore the real current moon on release.
     scrubber?.addEventListener('pointerdown',()=>{
       window.addEventListener('pointerup',restoreMoon,{once:true});
@@ -2473,7 +2498,7 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
         modal.querySelector('.year-calendar-shell')?.appendChild(settings);
         const applyPrefs=()=>{const root=modal.querySelector('.calendar-moon-page');if(!root)return;root.classList.toggle('moon-hide-track',!prefs.track);root.classList.toggle('moon-hide-stats',!prefs.stats);root.classList.toggle('moon-hide-calendar',!prefs.calendar);root.classList.toggle('moon-hide-stars',!prefs.stars);root.classList.toggle('moon-large-orb',!!prefs.large)};
         settings.querySelectorAll('[data-moon-pref]').forEach(input=>input.addEventListener('change',()=>{prefs[input.dataset.moonPref]=input.checked;applyPrefs()}));
-        settings.querySelector('.moon-settings-close').addEventListener('click',()=>settings.remove());
+        settings.querySelector('.moon-settings-close').addEventListener('click',()=>{try{prefs={...defaults,...JSON.parse(localStorage.getItem('hilal-moon-settings')||'{}')}}catch(e){prefs={...defaults}}applyPrefs();settings.remove()});
         settings.querySelector('.moon-settings-reset').addEventListener('click',()=>{prefs={...defaults};settings.querySelectorAll('[data-moon-pref]').forEach(input=>input.checked=prefs[input.dataset.moonPref]);applyPrefs()});
         settings.querySelector('.moon-settings-done').addEventListener('click',()=>{try{localStorage.setItem('hilal-moon-settings',JSON.stringify(prefs))}catch(e){}applyPrefs();settings.remove()});
         applyPrefs();
@@ -2509,7 +2534,8 @@ function openPrayerCalendar(selectedYear,calendarType,view='year',selectedMonth,
   const moveMonth=delta=>{let y=year,m=activeMonth+delta;if(m<1){m=12;y--}if(m>12){m=1;y++}if(y>=minYear&&y<=maxYear)openPrayerCalendar(y,calendarType,'month',m)};
   modal.querySelector('.month-view-prev')?.addEventListener('click',()=>moveMonth(-1));
   modal.querySelector('.month-view-next')?.addEventListener('click',()=>moveMonth(1));
-  document.addEventListener('keydown',onKey);
+  if(calendarKeyHandler)document.removeEventListener('keydown',calendarKeyHandler);
+  calendarKeyHandler=onKey;document.addEventListener('keydown',onKey);
   app.innerHTML='';app.appendChild(modal);
   if(view==='moon'){
     const root=modal.querySelector('.calendar-moon-page.moon-cosmic-view');
@@ -2612,6 +2638,7 @@ function startQiblaCompass(){
   }
 }
 function renderQiblaPage(){
+  qiblaGpsCoords=null;
   stopQiblaCompass();
   qiblaHeading=0;qiblaAligned=false;qiblaHasAbsoluteHeading=false;setTitle('القبلة');
   activeTab=qiblaReturnTab==='more'?'more':qiblaReturnTab==='home'?'home':'prayer';
@@ -3034,7 +3061,7 @@ function renderDua(){
 
 /* ===== Batch 1: connected screens (More / Tasbih / Hadith / Khatma / Library) =====
    Palette follows the existing app theme: deep green, gold and cream. */
-const arNum=value=>String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+const arNum=value=>String(Number.isFinite(Number(value))?value:0).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 function dayOfYear(date=new Date()){const start=Date.UTC(date.getFullYear(),0,0);const current=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());return Math.round((current-start)/86400000)}
 function waitForQuran(callback){
   if(quranData){callback();return}
@@ -3468,12 +3495,12 @@ function renderSettingsPage(returnTab='more'){
   };
   bindTasbihToggle('settingsTasbihSound','sound');
   bindTasbihToggle('settingsTasbihVibrate','vibrate');
-  document.getElementById('settingsTasbihDesign').onclick=()=>renderTasbih('more');
+  document.getElementById('settingsTasbihDesign').onclick=()=>renderTasbih('settings');
   document.getElementById('settingsReset').onclick=()=>{
     if(!confirm('حذف كل بيانات هلال الدين من هذا الجهاز؟ سيشمل ذلك التقدم والمفضلة والإعدادات، ولا يمكن التراجع.'))return;
     try{
       Object.keys(localStorage).filter(key=>key.startsWith('hilal-')).forEach(key=>localStorage.removeItem(key));
-      sessionStorage.removeItem('hilal-intro-seen');
+      sessionStorage.removeItem('hilal-intro-seen');sessionStorage.removeItem('hilal-calendar-type');
     }catch(e){}
     toast('حُذفت البيانات، جارٍ إعادة التحميل');
     setTimeout(()=>location.reload(),600);
@@ -3609,7 +3636,7 @@ function renderTasbih(returnTab='more'){
   </main>
   ${quranNav()}<div class="toast" aria-live="polite"></div>`;
   bindBottomNav();
-  document.getElementById('tasbihBack').onclick=()=>goTab(tasbihReturnTab);
+  document.getElementById('tasbihBack').onclick=()=>{if(tasbihReturnTab==='settings')renderSettingsPage(settingsReturnTab);else goTab(tasbihReturnTab)};
   document.querySelectorAll('[data-tasbih-mode]').forEach(btn=>btn.onclick=()=>{state.mode=btn.dataset.tasbihMode;saveTasbihState(state);renderTasbih(tasbihReturnTab)});
   document.querySelectorAll('[data-tasbih-target]').forEach(btn=>btn.onclick=()=>{state.freeTarget=Number(btn.dataset.tasbihTarget);state.freeCount=0;saveTasbihState(state);renderTasbih(tasbihReturnTab)});
   const dhikrSelect=document.getElementById('tasbihFreeDhikr');
@@ -3689,6 +3716,7 @@ async function loadHadithCollection(collection){
   if(!response.ok)throw new Error('hadith fetch failed');
   const payload=await response.json();
   const items=(payload.hadiths||[]).filter(h=>h.text);
+  items.forEach(h=>{h._norm=normalizeDuaSearchText(h.text)});
   const sections=payload.metadata?.sections||{};
   const data={items,sections};
   hadithCache.set(collection.id,data);
@@ -3776,7 +3804,7 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
   const activeBook=hadithView.book!==null?books.find(b=>b.book===hadithView.book):null;
   const queryNumber=hadithView.query.trim().replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   const items=allItems.filter(item=>(!activeBook||Number(item.reference?.book)===activeBook.book)&&(!query
-    ||normalizeDuaSearchText(item.text).includes(query)||String(item.hadithnumber)===queryNumber));
+    ||(item._norm||normalizeDuaSearchText(item.text)).includes(query)||String(item.hadithnumber)===queryNumber));
   if(hadithView.reader!==null){
     const index=Math.max(0,Math.min(items.length-1,hadithView.reader));
     const item=items[index];
@@ -3806,6 +3834,7 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
     return;
   }
   const visible=items.slice(0,hadithView.shown);
+  const favKeys=new Set(getHadithFavorites().map(f=>f.collection+':'+Number(f.number)));
   const booksHtml=books.length>1?`
     <div class="hadith-books-bar">
       <button type="button" class="hadith-books-toggle" id="hadithBooksToggle" aria-expanded="${hadithView.showBooks}">تصفح حسب الكتاب (${arNum(books.length)} كتاب) ${hadithView.showBooks?'▴':'▾'}</button>
@@ -3819,7 +3848,7 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
     <section class="hadith-list">
       ${visible.map((item,i)=>{
         const collectionId=isFavorites?item.collection:hadithView.collection;
-        const fav=isHadithFavorite(collectionId,item.hadithnumber);
+        const fav=favKeys.has(collectionId+':'+Number(item.hadithnumber));
         return `<article class="hadith-card" data-hadith-open="${i}" role="button" tabindex="0">
           <div class="hadith-card-top"><span>${isFavorites?escapeQuranText(hadithCollectionTitle(collectionId))+' • ':''}حديث ${arNum(item.hadithnumber)}</span><button type="button" class="hadith-fav ${fav?'is-active':''}" data-hadith-fav="${i}" aria-label="حفظ الحديث">${fav?'♥':'♡'}</button></div>
           <p>${escapeQuranText(item.text.slice(0,220))}${item.text.length>220?'...':''}</p>
@@ -3857,7 +3886,7 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
 
 /* ----- Khatma ----- */
 let khatmaReturnTab='more';
-function getKhatmaPlan(){try{const plan=JSON.parse(localStorage.getItem('hilal-khatma')||'null');if(!plan||![7,15,30,60].includes(Number(plan.days)))return null;plan.days=Number(plan.days);plan.donePages=Math.max(0,Math.min(604,Number(plan.donePages)||0));return plan}catch(e){return null}}
+function getKhatmaPlan(){try{const plan=JSON.parse(localStorage.getItem('hilal-khatma')||'null');if(!plan||![7,15,30,60].includes(Number(plan.days))||!/^\d{4}-\d{2}-\d{2}$/.test(plan.startDate||'')||Number.isNaN(new Date(plan.startDate+'T12:00:00').getTime()))return null;plan.days=Number(plan.days);plan.donePages=Math.max(0,Math.min(604,Number(plan.donePages)||0));return plan}catch(e){return null}}
 function saveKhatmaPlan(plan){try{if(plan)localStorage.setItem('hilal-khatma',JSON.stringify(plan));else localStorage.removeItem('hilal-khatma')}catch(e){}}
 function renderKhatmaPage(returnTab='more'){
   khatmaReturnTab=returnTab;
@@ -4327,7 +4356,7 @@ function bind(){
     toast(enabled?'تم تفعيل تنبيه '+name:'تم إيقاف تنبيه '+name);
   });
   document.querySelectorAll('[data-reminder]').forEach(btn=>{const on=localStorage.getItem('hilal-prayer-reminder-'+btn.dataset.reminder)==='1';btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('is-active',on);if(on)schedulePrayerReminder(btn.dataset.reminder)});
-  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){activeTab='quran';const last=Number(localStorage.getItem('hilal-last-surah')||1);quranData?openSurah(last):renderQuran()}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar(undefined,undefined,'year',undefined,'prayer')}else if(btn.dataset.action==='quran'){goTab('quran')}else if(btn.dataset.action==='settings'){renderSettingsPage('home')}else toast('الميزة قيد التجهيز')});
+  document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.action==='reading'){const lastPage=Number(localStorage.getItem('hilal-last-page'))||0;const last=Number(localStorage.getItem('hilal-last-surah')||1);if(lastPage>0)openMushafPageSafe(lastPage);else openSurahSafe(last)}else if(btn.dataset.action==='gps'){locatePrayerByGPS()}else if(btn.dataset.action==='location-picker'){openPrayerLocationPicker()}else if(btn.dataset.action==='prayer-log-history'){openPrayerLogHistory()}else if(btn.dataset.action==='calendar'){openPrayerCalendar(undefined,undefined,'year',undefined,'prayer')}else if(btn.dataset.action==='quran'){goTab('quran')}else if(btn.dataset.action==='settings'){renderSettingsPage('home')}else toast('الميزة قيد التجهيز')});
   bindPrayerLogToggles();
   document.querySelectorAll('[data-explore]').forEach(btn=>btn.onclick=()=>{
     const target=btn.dataset.explore;
@@ -4434,7 +4463,7 @@ setInterval(()=>{
     lastKnownPrayerDate=today;loadedPrayerTimingKey='';
     const saved=getSavedPrayerLocation();
     if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon))loadPrayerTimings(saved.lat,saved.lon);
-    if(activeTab==='home')render();
+    if(activeTab==='home')render();else if(activeTab==='prayer'){const y=window.scrollY;renderPrayer();window.scrollTo(0,y)}
   }
   checkAdhkarReminders();
 },30000);
