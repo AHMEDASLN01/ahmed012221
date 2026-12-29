@@ -2352,49 +2352,121 @@ dua23:'<path d="M12 3v18M5 7h14M7 7l-3 6h6L7 7Zm10 0-3 6h6l-3-6Z"/>',
 dua24:'<path d="M4 21h16M6 21V9l6-5 6 5v12M9 21v-7h6v7"/>',
 dua25:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/>'
 };
-function renderDuaIcon(id){return '<svg class="dua-line-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(duaIconPaths[id]||duaIconPaths.dua25)+'</svg>'}
+function renderDuaIcon(sectionOrId){
+ const section=typeof sectionOrId==='string'?duaLibrary.find(x=>x.id===sectionOrId):sectionOrId;
+ const t=((section?.title||'')+' '+(section?.description||'')).toLocaleLowerCase('ar');
+ let key=null;
+ if(/صباح/.test(t))key='dua1';
+ else if(/مساء/.test(t))key='dua2';
+ else if(/نوم|ليل|رؤيا|حلم|فزع/.test(t))key='dua3';
+ else if(/وضوء|مطر|استسقاء|شراب|سقاه/.test(t))key='dua4';
+ else if(/منزل|بيت|خلاء/.test(t))key='dua5';
+ else if(/مسجد|أذان|صلاة|ركوع|سجود|تشهد|وتر|استفتاح/.test(t))key='dua6';
+ else if(/ثوب|لبس/.test(t))key='dua8';
+ else if(/سوق/.test(t))key='dua9';
+ else if(/مريض|مرض|وجع|شفاء|عافية/.test(t))key='dua11';
+ else if(/هم|حزن|كرب|خوف|غضب|مصيبة/.test(t))key='dua12';
+ else if(/سفر|مسافر|ركوب|مركوب|قرية|بلدة/.test(t))key='dua14';
+ else if(/طعام|إفطار|صائم|ضيف|ثمر/.test(t))key='dua15';
+ else if(/ميت|موت|قبر|تعزية|محتضر|دفن|جناز/.test(t))key='dua16';
+ else if(/قرآن|قرآني|رقية|أسماء الله|نبوية/.test(t))key='dua18';
+ else if(/تسبيح|تحميد|تهليل|تكبير|استغفار|توبة/.test(t))key='dua19';
+ else if(/دين|رزق|قضاء/.test(t))key='dua20';
+ else if(/مولود|أولاد|متزوج|زواج|أهل/.test(t))key='dua21';
+ else if(/سلام|مجلس|معروف|مدح/.test(t))key='dua22';
+ if(!key){
+  const keys=Object.keys(duaIconPaths);
+  let hash=0;for(const ch of String(section?.id||sectionOrId||''))hash=(hash*31+ch.charCodeAt(0))>>>0;
+  key=keys[hash%keys.length];
+ }
+ return '<svg class="dua-line-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(duaIconPaths[key]||duaIconPaths.dua25)+'</svg>';
+}
+function normalizeDuaSearchText(value){
+ return String(value||'')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+  .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .toLocaleLowerCase('ar');
+}
+function getDuaCountTarget(item,sectionId){
+ // أسماء الله الحسنى cards explain meanings; "ورد مرتين" there counts
+ // occurrences in the Quran, not a repetition to perform.
+ if(sectionId==='ext-allah-names')return 1;
+ const t=String(item||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const candidates=[];
+ const add=(index,value)=>{if(index>=0&&value>0)candidates.push({index,value})};
+ for(const m of t.matchAll(/(\d+)\s*مر(?:ات|ة|اً|اتٍ)/g))add(m.index,Number(m[1]));
+ const words=[[/مئة\s*مرة|مائة\s*مرة|مائةَ\s*مرة/,100],[/سبعين\s*مرة/,70],[/عشر\s*مرات|عشرَ\s*مرات/,10],[/سبع\s*مرات|سبعًا|سبعاً/,7],[/أربع\s*مرات|أربعًا|أربعاً/,4],[/ثلاث\s*مرات|ثلاثَ\s*مرات|ثلاثًا|ثلاثاً/,3],[/مرتين/,2],[/مرة\s*واحدة/,1]];
+ for(const [pattern,value] of words){const m=t.match(pattern);if(m)add(m.index,value)}
+ if(!candidates.length)return 1;
+ candidates.sort((a,b)=>a.index-b.index);
+ return candidates[0].value;
+}
 let duaSelectedSection=null,duaSearchQuery='',duaShowFavorites=false;
 let duaSelectedItemIndex=null,duaCurrentCount=0,duaShowFloralCard=false;
 function getDuaFavorites(){try{return JSON.parse(localStorage.getItem('hilal-dua-favorites')||'[]')}catch(e){return []}}
+function toggleDuaFavorite(id){let saved=getDuaFavorites();saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);try{localStorage.setItem('hilal-dua-favorites',JSON.stringify(saved))}catch(e){}return saved.includes(id)}
+function getDuaLastPosition(){try{const last=JSON.parse(localStorage.getItem('hilal-dua-last')||'null');const section=last&&duaLibrary.find(x=>x.id===last.sectionId);if(!section)return null;return{section,index:Math.max(0,Math.min(section.items.length-1,Number(last.index)||0))}}catch(e){return null}}
+function saveDuaLastPosition(section,index){try{localStorage.setItem('hilal-dua-last',JSON.stringify({sectionId:section.id,index}))}catch(e){}}
+function duaTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function getDuaProgress(){try{return JSON.parse(localStorage.getItem('hilal-dua-progress')||'{}')}catch(e){return {}}}
+function saveDuaProgress(section,index,completed){
+ try{
+  const all=getDuaProgress(),today=duaTodayKey(),prev=all[section.id];
+  const sameDay=prev&&prev.date===today;
+  all[section.id]={date:today,furthest:Math.max(sameDay?Number(prev.furthest)||0:0,index),completed:!!(completed||(sameDay&&prev.completed))};
+  localStorage.setItem('hilal-dua-progress',JSON.stringify(all));
+ }catch(e){}
+}
+function getDuaReaderFontSize(){try{const saved=Number(localStorage.getItem('hilal-dua-font-size'));return saved?Math.max(23,Math.min(42,saved)):null}catch(e){return null}}
 
 function renderDuaItemPage(section){
  document.body.classList.add('dua-reading-active');
  const index=Math.max(0,Math.min(section.items.length-1,Number(duaSelectedItemIndex)||0));
  duaSelectedItemIndex=index;
  const item=section.items[index],id=section.id+'-'+index;
- const pct=Math.round(((index+1)/section.items.length)*100);
+ saveDuaLastPosition(section,index);
+ saveDuaProgress(section,index,false);
+ const isFav=getDuaFavorites().includes(id);
+ const readerFontSize=getDuaReaderFontSize();
  const safeTitle=escapeQuranText(section.title);
- const countTarget=(()=>{const t=String(item);if(/مئة|مائة|١٠٠|100/.test(t))return 100;if(/سبع مرات|سبعًا|سبعاً/.test(t))return 7;if(/أربع مرات|أربعًا|أربعاً/.test(t))return 4;if(/ثلاث مرات|ثلاثًا|ثلاثاً|ثلاث مرات لكل/.test(t))return 3;if(/مرتين/.test(t))return 2;const m=t.match(/(?:^|\\s)([١٢٣٤٥٦٧٨٩٠0-9]+)\\s*مر(?:ات|ة)/);if(m)return Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||1;return 1})();
+ const countTarget=getDuaCountTarget(item,section.id);
  const done=Math.min(duaCurrentCount,countTarget);
- const segments=Array.from({length:Math.min(section.items.length,32)},(_,i)=>'<i class="'+(i<=index?'done':'')+'"></i>').join('');
+ const segmentCount=Math.min(section.items.length,32),doneSegments=Math.max(1,Math.round(((index+1)/section.items.length)*segmentCount));
+ const segments=Array.from({length:segmentCount},(_,i)=>'<i class="'+(i<doneSegments?'done':'')+'"></i>').join('');
  app.innerHTML='<main class="dua-screen dua-reader-screen dua-reader-clean" dir="rtl">'+
  '<header class="dua-clean-header">'+
- '<div class="dua-clean-tools"><button id="duaReaderInfo" aria-label="معلومات الذكر">ⓘ</button><button id="duaReaderFont" aria-label="تكبير الخط">Tт</button></div>'+
+ '<div class="dua-clean-tools"><button id="duaReaderInfo" aria-label="معلومات الذكر">ⓘ</button><button id="duaReaderFavorite" aria-label="المفضلة" aria-pressed="'+isFav+'">'+(isFav?'♥':'♡')+'</button><button id="duaReaderFont" aria-label="حجم الخط">Tт</button></div>'+
  '<div class="dua-clean-heading"><h1>'+safeTitle+'</h1><small>الذكر '+(index+1)+' من '+section.items.length+'</small></div>'+
  '<button class="dua-clean-close" id="duaReaderBack" aria-label="إغلاق">×</button></header>'+
  '<div class="dua-clean-progress" aria-label="تقدم الأذكار">'+segments+'</div>'+
- '<article class="dua-clean-card"><p class="dua-clean-text">'+escapeQuranText(item)+'</p></article>'+
- '<div class="dua-clean-count-wrap"><button class="dua-clean-count" id="duaReaderCount" aria-label="اضغط للعد"><span>'+done+'</span><i>/</i><b>'+countTarget+'</b></button><small>اضغط للعد</small></div>'+
- '<nav class="dua-clean-actions"><button class="dua-clean-next" id="duaReaderNext" '+(index>=section.items.length-1?'disabled':'')+'>التالي</button><button id="duaReaderShare" aria-label="مشاركة">↗</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button class="dua-clean-previous" id="duaReaderPrevious" '+(index<=0?'disabled':'')+'>السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
+ '<article class="dua-clean-card"><p class="dua-clean-text"'+(readerFontSize?' style="font-size:'+readerFontSize+'px"':'')+'>'+escapeQuranText(item)+'</p></article>'+
+ '<div class="dua-clean-count-wrap"><button class="dua-clean-count'+(done>=countTarget?' is-complete':'')+'" id="duaReaderCount" aria-label="اضغط للعد"><span>'+done+'</span><i>/</i><b>'+countTarget+'</b></button><small>اضغط للعد</small><button class="dua-clean-reset" id="duaReaderReset" '+(done?'':'hidden')+'>↺ إعادة العد</button></div>'+
+ '<nav class="dua-clean-actions"><button class="dua-clean-next" id="duaReaderNext">'+(index>=section.items.length-1?'إنهاء ✓':'التالي')+'</button><button id="duaReaderShare" aria-label="مشاركة">↗</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button class="dua-clean-previous" id="duaReaderPrevious" '+(index<=0?'disabled':'')+'>السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
  const goBack=()=>{duaSelectedItemIndex=null;duaSelectedSection=null;duaShowFavorites=false;duaCurrentCount=0;renderDua()};
  document.getElementById('duaReaderBack').onclick=goBack;
  document.getElementById('duaReaderInfo').onclick=()=>toast(section.title+' • الذكر '+(index+1)+' من '+section.items.length);
- document.getElementById('duaReaderFont').onclick=()=>{const el=document.querySelector('.dua-clean-text');if(el){const current=parseFloat(getComputedStyle(el).fontSize)||25;el.style.fontSize=Math.min(38,current+2)+'px'}};
- document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=duaCurrentCount;if(duaCurrentCount===countTarget)btn.classList.add('is-complete')}};
+ document.getElementById('duaReaderFavorite').onclick=e=>{const nowFav=toggleDuaFavorite(id);e.currentTarget.textContent=nowFav?'♥':'♡';e.currentTarget.setAttribute('aria-pressed',nowFav);toast(nowFav?'أضيف إلى المفضلة':'أزيل من المفضلة')};
+ document.getElementById('duaReaderFont').onclick=()=>{const sizes=[23,26,30,34,38,42];const el0=document.querySelector('.dua-clean-text');const current=getDuaReaderFontSize()||Math.round(parseFloat(getComputedStyle(el0).fontSize))||26;const next=sizes.find(size=>size>current)||sizes[0];try{localStorage.setItem('hilal-dua-font-size',String(next))}catch(e){}const el=document.querySelector('.dua-clean-text');if(el)el.style.fontSize=next+'px';toast('حجم الخط '+next)};
+ document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=duaCurrentCount;document.getElementById('duaReaderReset').hidden=false;if(duaCurrentCount===countTarget){btn.classList.add('is-complete');document.getElementById('duaReaderNext').classList.add('is-ready');try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}}};
+ document.getElementById('duaReaderReset').onclick=()=>{duaCurrentCount=0;renderDuaItemPage(section)};
  document.getElementById('duaReaderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(item);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}};
- document.getElementById('duaReaderShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:section.title,text:item});else{await navigator.clipboard.writeText(item);toast('تم نسخ النص للمشاركة')}}catch(e){}};
- document.getElementById('duaReaderNext').onclick=()=>{if(index<section.items.length-1){duaSelectedItemIndex=index+1;duaCurrentCount=0;renderDuaItemPage(section)}};
+ document.getElementById('duaReaderShare').onclick=async()=>{try{const shareText=section.title+'\n\n'+item;if(navigator.share)await navigator.share({title:section.title,text:shareText});else{await navigator.clipboard.writeText(shareText);toast('تم نسخ النص للمشاركة')}}catch(e){}};
+ document.getElementById('duaReaderNext').onclick=()=>{if(index<section.items.length-1){duaSelectedItemIndex=index+1;duaCurrentCount=0;renderDuaItemPage(section)}else{saveDuaProgress(section,index,true);duaSelectedItemIndex=null;duaSelectedSection=null;duaShowFavorites=false;duaCurrentCount=0;renderDua();toast('أتممت '+section.title+' اليوم، تقبل الله')}};
  document.getElementById('duaReaderPrevious').onclick=()=>{if(index>0){duaSelectedItemIndex=index-1;duaCurrentCount=0;renderDuaItemPage(section)}};
+ document.onkeydown=e=>{if(e.key==='ArrowLeft'){document.getElementById('duaReaderNext')?.click()}else if(e.key==='ArrowRight'&&index>0){duaSelectedItemIndex=index-1;duaCurrentCount=0;renderDuaItemPage(section)}else if(e.key==='Escape')goBack()};
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderDua(){
+ document.onkeydown=null;
  document.body.classList.remove('dua-reading-active');
  activeTab='dua';
- const favorites=getDuaFavorites(),query=duaSearchQuery.trim().toLocaleLowerCase('ar');
+ const favorites=getDuaFavorites(),query=normalizeDuaSearchText(duaSearchQuery.trim());
  const selected=duaLibrary.find(section=>section.id===duaSelectedSection);
  if(selected&&duaSelectedItemIndex!==null){renderDuaItemPage(selected);return;}
  const totalItems=duaLibrary.reduce((sum,section)=>sum+section.items.length,0);
- const matches=(section,item)=>!query||(section.title+' '+section.description+' '+(item||'')).toLocaleLowerCase('ar').includes(query);
+ const matches=(section,item)=>!query||normalizeDuaSearchText(section.title+' '+section.description+' '+(item||'')).includes(query);
  const sectionFavCount=section=>section.items.filter((item,index)=>favorites.includes(section.id+'-'+index)).length;
  const duaImagePools={
   quran:['photo-1609599006353-e629aaabfeae','photo-1600185365483-26d7a4cc7519','photo-1585036156171-384164a8c675','photo-1604881991720-f91ado894f5d'],
@@ -2484,22 +2556,26 @@ function renderDua(){
   {title:'أذكار وأدعية متنوعة',subtitle:'أبواب أخرى مرتبة حسب موضوعها',icon:'✧'}
  ];
  const duaRails=duaRailDefinitions.map((rail,index)=>({...rail,items:visibleDuaSections.filter(section=>classifyDuaSection(section)===index)}));
- const renderDuaRail=rail=>rail.items.length?'<section class="dua-topic-rail"><header class="dua-rail-heading"><span class="dua-rail-symbol">'+rail.icon+'</span><div><h2>'+rail.title+'</h2><small>'+rail.subtitle+'</small></div><b>'+rail.items.length+'</b></header><div class="dua-rail-track">'+rail.items.map(section=>{const bg=duaImageUrl(section);return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(&quot;'+bg+'&quot;)"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' نصوص <span aria-hidden="true">←</span></b></button>'}).join('')+'</div></section>':'';
+ const duaProgress=getDuaProgress(),duaToday=duaTodayKey();
+ const renderDuaRail=rail=>rail.items.length?'<section class="dua-topic-rail"><header class="dua-rail-heading"><span class="dua-rail-symbol">'+rail.icon+'</span><div><h2>'+rail.title+'</h2><small>'+rail.subtitle+'</small></div><b>'+rail.items.length+'</b></header><div class="dua-rail-track">'+rail.items.map(section=>{const bg=duaImageUrl(section);const prog=duaProgress[section.id];const todayProg=prog&&prog.date===duaToday?prog:null;const furthest=todayProg?Math.min(section.items.length-1,Number(todayProg.furthest)||0):-1;const progressHtml=todayProg&&todayProg.completed?'<span class="dua-topic-done">✓ أتممته اليوم</span>':furthest>0?'<span class="dua-topic-progress"><i style="width:'+Math.round(((furthest+1)/section.items.length)*100)+'%"></i></span><span class="dua-topic-progress-label">وصلت للذكر '+(furthest+1)+' من '+section.items.length+'</span>':'';return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(&quot;'+bg+'&quot;)"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+section.items.length+' نصوص <span aria-hidden="true">←</span></b>'+progressHtml+'</button>'}).join('')+'</div></section>':'';
  const categoryCards=duaRails.map(renderDuaRail).join('');
+ const lastPosition=(!selected&&!query&&!duaShowFavorites)?getDuaLastPosition():null;
+ const resumeCard=lastPosition?'<button type="button" class="dua-resume-card" id="duaResume"><span class="dua-resume-icon">'+renderDuaIcon(lastPosition.section.id)+'</span><span class="dua-resume-copy"><small>أكمل من حيث وقفت</small><b>'+escapeQuranText(lastPosition.section.title)+'</b><small>الذكر '+(lastPosition.index+1)+' من '+lastPosition.section.items.length+'</small></span><span class="dua-resume-arrow" aria-hidden="true">←</span></button>':'';
  const itemCards=selected?selected.items.map((item,index)=>{
   const id=selected.id+'-'+index,isFav=favorites.includes(id);
   if((duaShowFavorites&&!isFav)||!matches(selected,item))return '';
   return '<article class="dua-card dua-entry" data-dua-view="'+index+'" role="button" tabindex="0"><div class="dua-card-top"><span class="dua-card-category">'+escapeQuranText(selected.title)+'</span><button type="button" class="dua-favorite '+(isFav?'active':'')+'" data-dua-favorite="'+id+'" aria-label="إضافة للمفضلة">'+(isFav?'♥':'♡')+'</button></div><p class="dua-arabic">'+escapeQuranText(item)+'</p><div class="dua-card-foot"><span class="dua-source">من الموسوعة المرفقة</span><button type="button" class="dua-copy" data-dua-copy="'+id+'">نسخ الدعاء</button></div></article>';
  }).join(''):'';
- app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>'+duaLibrary.length+' باباً من الأذكار والأدعية</b><span>'+totalItems+' نصاً مرتبة حسب المناسبة</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-library-toolbar"><span>'+(selected?renderDuaIcon(selected.id)+' '+escapeQuranText(selected.title):'اختر القسم الذي تريده')+'</span><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaShowFavorites?'active':'')+'">♡ المفضلة</button></div>'+(selected?'<div class="dua-detail-intro"><span class="dua-detail-icon">'+renderDuaIcon(selected.id)+'</span><div><h2>'+escapeQuranText(selected.title)+'</h2><p>'+escapeQuranText(selected.description)+'</p><small>'+selected.items.length+' أذكار وأدعية في هذا القسم</small></div></div><section class="dua-list">'+(itemCards||'<div class="dua-empty">لا توجد أذكار مطابقة في هذا القسم.</div>')+'</section>':'<div class="dua-topic-rails">'+(categoryCards||'<div class="dua-empty">لا توجد أقسام مطابقة للبحث.</div>')+'</div>')+'<p class="dua-library-note">هذه موسوعة مختارة موسعة وليست حصرًا لكل ما ورد في المصادر. قد تختلف ألفاظ بعض الأذكار باختلاف الروايات.</p></main><div class="toast" aria-live="polite"></div>';
+ app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><header class="dua-header"><button class="dua-back" id="duaBack" aria-label="رجوع">→</button><div><small>هلال الدين • ذكرٌ يطمئن القلب</small><h1>Dua & Adhkar</h1><p>الأدعية والأذكار</p></div><span class="dua-header-mark">۞</span></header><section class="dua-welcome"><span>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span><small>سورة الرعد • ٢٨</small><div class="dua-welcome-bottom"><b>'+duaLibrary.length+' باباً من الأذكار والأدعية</b><span>'+totalItems+' نصاً مرتبة حسب المناسبة</span></div></section><label class="dua-search"><span>⌕</span><input id="duaSearch" type="search" placeholder="ابحث عن ذكر أو دعاء..." value="'+escapeQuranText(duaSearchQuery)+'"><button id="duaSearchClear" aria-label="مسح">×</button></label><div class="dua-library-toolbar"><span>'+(selected?renderDuaIcon(selected.id)+' '+escapeQuranText(selected.title):'اختر القسم الذي تريده')+'</span><button id="duaFavoritesOnly" class="dua-fav-filter '+(duaShowFavorites?'active':'')+'">♡ المفضلة'+(favorites.length?' ('+favorites.length+')':'')+'</button></div>'+(selected?'<div class="dua-detail-intro"><span class="dua-detail-icon">'+renderDuaIcon(selected.id)+'</span><div><h2>'+escapeQuranText(selected.title)+'</h2><p>'+escapeQuranText(selected.description)+'</p><small>'+selected.items.length+' أذكار وأدعية في هذا القسم</small></div></div><section class="dua-list">'+(itemCards||'<div class="dua-empty">لا توجد أذكار مطابقة في هذا القسم.</div>')+'</section>':resumeCard+'<div class="dua-topic-rails">'+(categoryCards||'<div class="dua-empty">'+(duaShowFavorites&&!favorites.length?'لسه ما عندك أذكار بالمفضلة. افتح أي ذكر واضغط القلب حتى يظهر هون.':'لا توجد أقسام مطابقة للبحث.')+'</div>')+'</div>')+'<p class="dua-library-note">هذه موسوعة مختارة موسعة وليست حصرًا لكل ما ورد في المصادر. قد تختلف ألفاظ بعض الأذكار باختلاف الروايات.</p></main><div class="toast" aria-live="polite"></div>';
  document.getElementById('duaBack').onclick=()=>{if(duaSelectedItemIndex!==null){duaSelectedItemIndex=null;renderDua()}else if(duaSelectedSection){duaSelectedSection=null;duaShowFavorites=false;renderDua()}else{activeTab='home';render()}};
- document.querySelectorAll('[data-dua-open]').forEach(btn=>btn.onclick=()=>{duaSelectedSection=btn.dataset.duaOpen;duaShowFavorites=false;duaSelectedItemIndex=0;duaCurrentCount=0;renderDua()});
+ document.querySelectorAll('[data-dua-open]').forEach(btn=>btn.onclick=()=>{const section=duaLibrary.find(x=>x.id===btn.dataset.duaOpen);duaSelectedSection=btn.dataset.duaOpen;let startIndex=0;if(section&&duaShowFavorites){const favIndex=section.items.findIndex((item,index)=>favorites.includes(section.id+'-'+index));if(favIndex>=0)startIndex=favIndex}else if(section&&query){const matchIndex=section.items.findIndex(item=>matches(section,item));if(matchIndex>=0)startIndex=matchIndex}duaSelectedItemIndex=startIndex;duaCurrentCount=0;renderDua()});
+ const resumeButton=document.getElementById('duaResume');if(resumeButton&&lastPosition)resumeButton.onclick=()=>{duaSelectedSection=lastPosition.section.id;duaSelectedItemIndex=lastPosition.index;duaCurrentCount=0;renderDua()};
  document.getElementById('duaSearch').oninput=e=>{duaSearchQuery=e.target.value;const pos=e.target.selectionStart;renderDua();const input=document.getElementById('duaSearch');input.focus();input.setSelectionRange(pos,pos)};
  document.getElementById('duaSearchClear').onclick=()=>{duaSearchQuery='';renderDua()};
  document.getElementById('duaFavoritesOnly').onclick=()=>{duaShowFavorites=!duaShowFavorites;renderDua()};
  document.querySelectorAll('[data-dua-view]').forEach(card=>{const open=()=>{duaSelectedItemIndex=Number(card.dataset.duaView);duaCurrentCount=0;renderDua()};card.addEventListener('click',e=>{if(!e.target.closest('button'))open()});card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();open()}})});
- document.querySelectorAll('[data-dua-favorite]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();let saved=getDuaFavorites();const id=btn.dataset.duaFavorite;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);localStorage.setItem('hilal-dua-favorites',JSON.stringify(saved));renderDua()});
- document.querySelectorAll('[data-dua-copy]').forEach(btn=>btn.onclick=async()=>{const [sectionId,index]=btn.dataset.duaCopy.split('-');const section=duaLibrary.find(x=>x.id===sectionId),item=section?.items[Number(index)];try{await navigator.clipboard.writeText(item||'');toast('تم نسخ النص')}catch(e){toast('تعذر النسخ من المتصفح')}});
+ document.querySelectorAll('[data-dua-favorite]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();toggleDuaFavorite(btn.dataset.duaFavorite);renderDua()});
+ document.querySelectorAll('[data-dua-copy]').forEach(btn=>btn.onclick=async()=>{const copyId=btn.dataset.duaCopy,sep=copyId.lastIndexOf('-');const section=duaLibrary.find(x=>x.id===copyId.slice(0,sep)),item=section?.items[Number(copyId.slice(sep+1))];try{if(!item)throw new Error('missing dua item');await navigator.clipboard.writeText(item);toast('تم نسخ النص')}catch(e){toast('تعذر النسخ من المتصفح')}});
  window.scrollTo({top:0,behavior:'instant'});
 }
 

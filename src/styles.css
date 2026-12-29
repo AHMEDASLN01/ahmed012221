@@ -7441,3 +7441,23 @@ body:has(.calendar-moon-page.moon-cosmic-view) .year-calendar-shell{background:t
 .dua-library-screen .dua-topic-card[data-dua-open="ext-wakeup-adhkar"]{--dua-card-bg:url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=90")}
 .dua-library-screen .dua-topic-card[data-dua-open="ext-sleep-adhkar"]{--dua-card-bg:url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=90")}
 .dua-library-screen .dua-topic-card[data-dua-open="ext-dua-given-drink"]{--dua-card-bg:url("https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=1200&q=90")}
+
+/* Dua & Adhkar: resume card + reader favorite */
+.dua-resume-card{width:100%;max-width:840px;margin:0 auto 6px;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;border:1px solid rgba(218,190,133,.4);background:linear-gradient(125deg,rgba(28,75,55,.92),rgba(16,45,37,.96));color:#f4e7c8;text-align:right;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.dua-resume-card:hover{border-color:rgba(218,190,133,.65)}
+.dua-resume-icon{flex:0 0 auto;width:50px;height:50px;display:grid;place-items:center;border-radius:17px;border:1px solid rgba(231,203,145,.3);color:#e8ce96;background:rgba(255,255,255,.05)}
+.dua-resume-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dua-resume-copy small{color:rgba(238,230,211,.68);font-size:11px;font-weight:700}
+.dua-resume-copy b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dua-resume-arrow{margin-inline-start:auto;font-size:22px;color:#e5c98e}
+#duaReaderFavorite[aria-pressed="true"]{color:#e86a7a;border-color:rgba(232,106,122,.55);background:rgba(232,106,122,.12)}
+@media(max-width:900px){.dua-resume-card{width:calc(100% - 28px)}}
+
+/* Dua & Adhkar: daily progress, finish state, counter reset */
+.dua-topic-progress{display:block;height:5px;border-radius:20px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:8px}
+.dua-topic-progress i{display:block;height:100%;border-radius:20px;background:#e5c98e}
+.dua-topic-progress-label{display:block;margin-top:5px;font-size:10px;font-weight:800;color:#f0d28e}
+.dua-topic-done{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:20px;background:rgba(46,125,94,.85);color:#eafff3;font-size:10px;font-weight:800}
+.dua-clean-next.is-ready{background:#28796b!important;color:#fff!important;box-shadow:0 6px 18px rgba(40,121,107,.35)}
+.dua-clean-reset{margin-top:8px;border:0;background:transparent;color:#7b8983;font-size:13px;font-weight:800;cursor:pointer;padding:4px 10px}
+.dua-clean-reset:hover{color:#17685b}
