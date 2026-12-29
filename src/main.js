@@ -2386,7 +2386,7 @@ function renderQiblaPage(){
     <main class="qibla-page" dir="rtl">
       <header class="qibla-header">
         <button class="qibla-back" id="qiblaBack" aria-label="العودة إلى صفحة الصلاة">➜</button>
-        <div class="qibla-heading"><h1>القبلة</h1><p>اتجاه الكعبة المشرفة</p></div>
+        <div class="qibla-heading"><h1>القبلة</h1><p>${escapeQuranText(getSavedPrayerLocation()?.city||'اتجاه الكعبة المشرفة')}</p></div>
         <button class="qibla-location" id="qiblaLocate" aria-label="تحديد موقعي"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg></button>
       </header>
       <section class="qibla-compass-wrap" aria-label="بوصلة اتجاه القبلة">
@@ -3104,7 +3104,7 @@ const HADITH_COLLECTIONS=[
 ];
 const hadithCache=new Map();
 let hadithReturnTab='more';
-let hadithView={collection:null,query:'',shown:40,reader:null};
+let hadithView={collection:null,query:'',shown:40,reader:null,book:null,showBooks:false};
 function getHadithFavorites(){try{return JSON.parse(localStorage.getItem('hilal-hadith-favorites')||'[]')}catch(e){return[]}}
 function isHadithFavorite(collection,number){return getHadithFavorites().some(f=>f.collection===collection&&Number(f.number)===Number(number))}
 function toggleHadithFavorite(collection,item){
@@ -3121,14 +3121,17 @@ async function loadHadithCollection(collection){
   if(!response.ok)throw new Error('hadith fetch failed');
   const payload=await response.json();
   const items=(payload.hadiths||[]).filter(h=>h.text);
-  hadithCache.set(collection.id,items);
-  return items;
+  const sections=payload.metadata?.sections||{};
+  const data={items,sections};
+  hadithCache.set(collection.id,data);
+  try{localStorage.setItem('hilal-hadith-offline-'+collection.id,'1')}catch(e){}
+  return data;
 }
 function renderHadithPage(returnTab='more',options={}){
   hadithReturnTab=returnTab;
   activeTab='more';
   document.onkeydown=null;
-  hadithView={collection:options.collection||null,query:'',shown:40,reader:null};
+  hadithView={collection:options.collection||null,query:'',shown:40,reader:null,book:null,showBooks:false};
   drawHadithPage();
 }
 function hadithCollectionTitle(id){return id==='favorites'?'المحفوظات':(HADITH_COLLECTIONS.find(c=>c.id===id)?.title||'الحديث الشريف')}
@@ -3139,7 +3142,7 @@ function drawHadithPage(){
     <main class="hl-screen hadith-screen" dir="rtl">
       ${screenHeader('الحديث الشريف','كتب السنة النبوية','hadithBack')}
       <section class="hl-list">
-        ${HADITH_COLLECTIONS.map(c=>`<button type="button" class="hl-list-row" data-hadith-collection="${c.id}"><span><b>${c.title}</b><small>${c.desc}${hadithCache.has(c.id)?' • '+arNum(hadithCache.get(c.id).length)+' رواية':''}</small></span><span class="hl-list-arrow">‹</span></button>`).join('')}
+        ${HADITH_COLLECTIONS.map(c=>`<button type="button" class="hl-list-row" data-hadith-collection="${c.id}"><span><b>${c.title}</b><small>${c.desc}${hadithCache.has(c.id)?' • '+arNum(hadithCache.get(c.id).items.length)+' رواية':''}${(()=>{try{return localStorage.getItem('hilal-hadith-offline-'+c.id)==='1'}catch(e){return false}})()?' • متاح دون اتصال ✓':''}</small></span><span class="hl-list-arrow">‹</span></button>`).join('')}
         <button type="button" class="hl-list-row" data-hadith-collection="favorites"><span><b>المحفوظات</b><small>${arNum(favorites.length)} حديث محفوظ</small></span><span class="hl-list-arrow">‹</span></button>
       </section>
       <p class="hl-note">نصوص الأحاديث من قاعدة بيانات hadith-api المفتوحة، وتُحمّل عند فتح كل كتاب.</p>
@@ -3148,7 +3151,7 @@ function drawHadithPage(){
     ${quranNav()}<div class="toast" aria-live="polite"></div>`;
     bindBottomNav();
     document.getElementById('hadithBack').onclick=()=>goTab(hadithReturnTab);
-    document.querySelectorAll('[data-hadith-collection]').forEach(btn=>btn.onclick=()=>{hadithView={collection:btn.dataset.hadithCollection,query:'',shown:40,reader:null};drawHadithPage()});
+    document.querySelectorAll('[data-hadith-collection]').forEach(btn=>btn.onclick=()=>{hadithView={collection:btn.dataset.hadithCollection,query:'',shown:40,reader:null,book:null,showBooks:false};drawHadithPage()});
     window.scrollTo({top:0,behavior:'instant'});
     return;
   }
@@ -3185,11 +3188,23 @@ function drawHadithPage(){
     });
     return;
   }
-  drawHadithList(shell,bindShell,hadithCache.get(collectionId),false);
+  drawHadithList(shell,bindShell,hadithCache.get(collectionId).items,false);
+}
+function hadithBookList(collectionId,allItems){
+  const sections=hadithCache.get(collectionId)?.sections||{};
+  const counts=new Map();
+  for(const item of allItems){const b=Number(item.reference?.book);if(Number.isFinite(b)&&b>0)counts.set(b,(counts.get(b)||0)+1)}
+  return [...counts.entries()].sort((a,b)=>a[0]-b[0])
+    .map(([book,count])=>({book,count,name:String(sections[book]||sections[String(book)]||('الكتاب '+book)).trim()}))
+    .filter(entry=>entry.name);
 }
 function drawHadithList(shell,bindShell,allItems,isFavorites){
   const query=normalizeDuaSearchText(hadithView.query.trim());
-  const items=allItems.filter(item=>!query||normalizeDuaSearchText(item.text).includes(query)||String(item.hadithnumber)===hadithView.query.trim());
+  const books=isFavorites?[]:hadithBookList(hadithView.collection,allItems);
+  const activeBook=(!query&&hadithView.book!==null)?books.find(b=>b.book===hadithView.book):null;
+  const items=allItems.filter(item=>query
+    ? (normalizeDuaSearchText(item.text).includes(query)||String(item.hadithnumber)===hadithView.query.trim())
+    : (!activeBook||Number(item.reference?.book)===activeBook.book));
   if(hadithView.reader!==null){
     const index=Math.max(0,Math.min(items.length-1,hadithView.reader));
     const item=items[index];
@@ -3199,7 +3214,7 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
     const grades=(item.grades||[]).map(g=>g.grade).filter(Boolean).join('، ');
     app.innerHTML=shell(`
       <article class="hadith-reader">
-        <div class="hadith-reader-meta"><span>${escapeQuranText(hadithCollectionTitle(collectionId))}</span><b>حديث ${arNum(item.hadithnumber)}</b></div>
+        <div class="hadith-reader-meta"><span>${escapeQuranText(hadithCollectionTitle(collectionId))}${activeBook?' • '+escapeQuranText(activeBook.name):''}</span><b>حديث ${arNum(item.hadithnumber)}</b></div>
         <p class="hadith-reader-text">${escapeQuranText(item.text)}</p>
         ${grades?`<p class="hadith-reader-grade">الحكم: ${escapeQuranText(grades)}</p>`:''}
         <div class="hadith-reader-actions">
@@ -3219,7 +3234,14 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
     return;
   }
   const visible=items.slice(0,hadithView.shown);
+  const booksHtml=books.length>1?`
+    <div class="hadith-books-bar">
+      <button type="button" class="hadith-books-toggle" id="hadithBooksToggle" aria-expanded="${hadithView.showBooks}">تصفح حسب الكتاب (${arNum(books.length)} كتاب) ${hadithView.showBooks?'▴':'▾'}</button>
+      ${activeBook?`<button type="button" class="hadith-book-chip" id="hadithBookClear">${escapeQuranText(activeBook.name)} ✕</button>`:''}
+    </div>
+    ${hadithView.showBooks?`<section class="hadith-books-list">${books.map(b=>`<button type="button" class="hadith-book-row ${activeBook&&activeBook.book===b.book?'is-active':''}" data-hadith-book="${b.book}"><span>${escapeQuranText(b.name)}</span><small>${arNum(b.count)} حديث</small></button>`).join('')}</section>`:''}`:'';
   app.innerHTML=shell(`
+    ${booksHtml}
     <label class="hl-search"><span>⌕</span><input id="hadithSearch" type="search" placeholder="ابحث في ${escapeQuranText(hadithCollectionTitle(hadithView.collection))}..." value="${escapeQuranText(hadithView.query)}"></label>
     <p class="hl-count-label">${arNum(items.length)} حديث${query?' مطابق للبحث':''}</p>
     <section class="hadith-list">
@@ -3234,6 +3256,14 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
     </section>
     ${items.length>hadithView.shown?'<button type="button" class="hl-primary-btn hl-more-btn" id="hadithMore">عرض المزيد ('+arNum(items.length-hadithView.shown)+' متبقٍ)</button>':''}`);
   bindShell();
+  const booksToggle=document.getElementById('hadithBooksToggle');
+  if(booksToggle)booksToggle.onclick=()=>{hadithView.showBooks=!hadithView.showBooks;drawHadithList(shell,bindShell,allItems,isFavorites)};
+  const bookClear=document.getElementById('hadithBookClear');
+  if(bookClear)bookClear.onclick=()=>{hadithView.book=null;hadithView.shown=40;drawHadithList(shell,bindShell,allItems,isFavorites)};
+  document.querySelectorAll('[data-hadith-book]').forEach(btn=>btn.onclick=()=>{
+    hadithView.book=Number(btn.dataset.hadithBook);hadithView.showBooks=false;hadithView.query='';hadithView.shown=40;hadithView.reader=null;
+    drawHadithList(shell,bindShell,allItems,isFavorites);window.scrollTo({top:0,behavior:'instant'});
+  });
   const search=document.getElementById('hadithSearch');
   search.oninput=e=>{hadithView.query=e.target.value;hadithView.shown=40;const pos=e.target.selectionStart;drawHadithList(shell,bindShell,allItems,isFavorites);const input=document.getElementById('hadithSearch');input.focus();input.setSelectionRange(pos,pos)};
   document.querySelectorAll('[data-hadith-open]').forEach(card=>{
@@ -3838,3 +3868,10 @@ const updateBottomNavOnScroll = () => {
 };
 document.addEventListener('scroll', updateBottomNavOnScroll, { passive: true, capture: true });
 window.addEventListener('scroll', updateBottomNavOnScroll, { passive: true });
+
+/* ----- Offline support (Service Worker) ----- */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{/* offline support is optional; never break the app */});
+  });
+}
