@@ -36,10 +36,10 @@ function formatClock12(value){
 let qiblaReturnTab = 'prayer';
 const app = document.querySelector('#app');
 const navItems = [
-  ['home', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 14 12-10 12 10v13a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 27z"/><path d="M11 29v-8a5 5 0 0 1 10 0v8"/><path class="nav-accent" d="M16 4v5M13 9h6"/></svg>', 'الرئيسية'],
-  ['quran', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7.5A3.5 3.5 0 0 1 7.5 4H28v23H7.5A3.5 3.5 0 0 0 4 30z"/><path d="M4 7.5V30M8 9h15M8 13h12M8 17h14"/><path class="nav-accent" d="M18 22h6M21 19v6"/></svg>', 'القرآن'],
-  ['prayer', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V17l4-4 4 4v11M20 28V17l4-4 4 4v11M2 28h28"/><path d="M9 13a7 7 0 0 1 14 0v15H9z"/><path d="M13 28v-7a3 3 0 0 1 6 0v7"/><path class="nav-accent" d="M16 3v5M13 5h6"/></svg>', 'الصلاة'],
-  ['more', '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="9" height="9" rx="2.5"/><rect x="19" y="4" width="9" height="9" rx="2.5"/><rect x="4" y="19" width="9" height="9" rx="2.5"/><rect x="19" y="19" width="9" height="9" rx="2.5"/><path class="nav-accent" d="M16 13v6M13 16h6"/></svg>', 'المزيد'],
+  ['home', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4.5 14 11.5-9.5L27.5 14"/><path d="M8 11.5V25a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 24 25V11.5"/><path class="nav-accent" d="M13.4 26.5v-5.6a2.6 2.6 0 0 1 5.2 0v5.6"/></svg>', 'الرئيسية'],
+  ['quran', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8.2C13.9 6.5 11.1 5.7 7 5.7v19.1c4.1 0 6.9.8 9 2.5 2.1-1.7 4.9-2.5 9-2.5V5.7c-4.1 0-6.9.8-9 2.5Z"/><path d="M16 8.2v19.1"/><path class="nav-accent" d="M10.2 11.2c1.6.1 2.8.4 3.9 1M21.8 11.2c-1.6.1-2.8.4-3.9 1M10.2 15.2c1.6.1 2.8.4 3.9 1M21.8 15.2c-1.6.1-2.8.4-3.9 1"/></svg>', 'القرآن'],
+  ['prayer', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.5 26.5v-5a7.5 7.5 0 0 1 15 0v5"/><path d="M3.5 26.5h25"/><path d="M5 26.5V15.5M27 26.5V15.5"/><path d="M3.6 15.5a1.9 1.9 0 0 1 2.8 0M25.6 15.5a1.9 1.9 0 0 1 2.8 0"/><path class="nav-accent" d="M16 8.8V6.4M13.9 26.5v-3.4a2.1 2.1 0 0 1 4.2 0v3.4"/></svg>', 'الصلاة'],
+  ['more', '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="3"/><rect x="18" y="5" width="9" height="9" rx="3"/><rect x="5" y="18" width="9" height="9" rx="3"/><rect class="nav-accent" x="18" y="18" width="9" height="9" rx="3"/></svg>', 'المزيد'],
 ];
 
 
@@ -84,10 +84,10 @@ function removeLeadingBasmalah(value){
   }
   return text;
 }
-const assistantNavIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a7 7 0 0 1 7 7c0 1.2-.3 2.3-.8 3.3L24 15v7H8v-7l1.8-1.7A7 7 0 0 1 16 3Z"/><path d="M6 22v6M26 22v6M3 28h26"/><path class="nav-accent" d="M16 7.5v4M13.5 9.5h5"/></svg>';
+const assistantNavIcon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.8 21.6A9.8 9.8 0 1 1 11.2 5.4a7.9 7.9 0 0 0 10.6 16.2Z"/><path class="nav-accent" d="M23.6 3.8l1.15 3.55 3.55 1.15-3.55 1.15-1.15 3.55-1.15-3.55-3.55-1.15 3.55-1.15Z"/></svg>';
 function bottomNavHtml(){
-  const item=t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}" aria-label="${t[2]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`;
-  const assistant=`<button class="nav-item nav-assistant ${activeTab==='assistant'?'active':''}" data-tab="assistant" aria-label="المساعد الديني"><span class="nav-icon nav-assistant-icon">${assistantNavIcon}</span><b>المساعد</b></button>`;
+  const item=t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}" aria-label="${t[2]}"${activeTab===t[0]?' aria-current="page"':''}><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`;
+  const assistant=`<button class="nav-item nav-assistant ${activeTab==='assistant'?'active':''}" data-tab="assistant" aria-label="المساعد الديني"${activeTab==='assistant'?' aria-current="page"':''}><span class="nav-icon nav-assistant-icon">${assistantNavIcon}</span><b>المساعد</b></button>`;
   return `<nav class="bottom-nav" aria-label="التنقل الرئيسي">${item(navItems[0])}${item(navItems[1])}${assistant}${item(navItems[2])}${item(navItems[3])}</nav>`;
 }
 function quranNav(){
