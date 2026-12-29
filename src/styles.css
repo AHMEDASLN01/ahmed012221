@@ -8432,3 +8432,118 @@ body:has(.quran-floating-player:not([hidden])) .bottom-nav:not(.nav-hidden){
 @media (min-width:651px){
   .toast{bottom:calc(165px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* ----- Bottom nav: raised center assistant button (Ahmed) ----- */
+.bottom-nav{grid-template-columns:repeat(5,1fr)!important;overflow:visible!important}
+.nav-assistant{position:relative;overflow:visible!important;background:transparent!important;box-shadow:none!important}
+.nav-assistant .nav-assistant-icon{
+  width:58px!important;height:58px!important;border-radius:50%;
+  display:grid!important;place-items:center;
+  background:linear-gradient(145deg,var(--t-accent,#e0aa6e),var(--t-accent-2,#b4763a));
+  border:3px solid var(--t-surface,#101b29);
+  box-shadow:0 10px 24px var(--t-shadow,rgba(0,0,0,.45)),inset 0 2px rgba(255,255,255,.35);
+  transform:translateY(-20px);
+  margin-bottom:-14px;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.nav-assistant .nav-assistant-icon svg{width:32px!important;height:32px!important;stroke:var(--t-on-accent,#1d1206)!important}
+.nav-assistant .nav-assistant-icon svg .nav-accent{stroke:var(--t-on-accent,#1d1206)!important}
+.nav-assistant b{color:var(--t-accent,#e0aa6e)!important}
+.nav-assistant:active .nav-assistant-icon{transform:translateY(-20px) scale(.94)}
+.nav-assistant.active .nav-assistant-icon{
+  box-shadow:0 0 0 3px var(--t-accent-soft,rgba(224,170,110,.35)),0 12px 28px var(--t-shadow,rgba(0,0,0,.5)),inset 0 2px rgba(255,255,255,.35);
+}
+@media (max-width:650px){
+  .nav-assistant .nav-assistant-icon{width:54px!important;height:54px!important;transform:translateY(-18px);margin-bottom:-12px}
+  .nav-assistant .nav-assistant-icon svg{width:30px!important;height:30px!important}
+  .nav-assistant:active .nav-assistant-icon{transform:translateY(-18px) scale(.94)}
+}
+
+/* ----- Religious AI assistant screen ----- */
+.assistant-screen{
+  position:fixed;inset:0;z-index:30;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--t-bg-2,#0b1420),var(--t-bg,#070d16));
+  color:var(--t-text,#f3ead9);
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(104px + env(safe-area-inset-bottom,0px));
+  max-width:960px;margin:auto;
+}
+.assistant-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.assistant-heading{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.assistant-heading h1{font-size:24px;margin:0;line-height:1.2}
+.assistant-heading p{margin:2px 0 0;font-size:13px;color:var(--t-muted,#c2b299)}
+.assistant-avatar{
+  width:50px;height:50px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--t-accent,#e0aa6e),var(--t-accent-2,#b4763a));
+  box-shadow:0 8px 20px var(--t-shadow,rgba(0,0,0,.4));
+}
+.assistant-avatar svg{width:28px;height:28px;fill:none;stroke:var(--t-on-accent,#1d1206);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.assistant-clear{
+  width:44px;height:44px;flex:0 0 auto;border-radius:50%;font-size:18px;
+  background:var(--t-accent-soft,rgba(224,170,110,.14));border:1px solid var(--t-border,rgba(224,170,110,.35));
+  color:var(--t-text,#f3ead9);
+}
+.assistant-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.assistant-chips::-webkit-scrollbar{display:none}
+.assistant-chip{
+  flex:0 0 auto;padding:9px 14px;border-radius:999px;font-size:13.5px;font-weight:600;
+  background:var(--t-surface,#101b29);border:1px solid var(--t-border,rgba(224,170,110,.35));
+  color:var(--t-text,#f3ead9);
+}
+.assistant-chip:active{transform:scale(.97)}
+.assistant-messages{
+  flex:1;min-height:0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;
+  padding:6px 2px 12px;
+}
+.assistant-msg{display:flex}
+.assistant-msg.assistant{justify-content:flex-start}
+.assistant-msg.user{justify-content:flex-end}
+.assistant-bubble{
+  max-width:86%;padding:12px 16px;border-radius:20px;
+  font-size:15.5px;line-height:1.75;word-break:break-word;
+}
+.assistant-msg.assistant .assistant-bubble{
+  background:var(--t-surface,#101b29);border:1px solid var(--t-border,rgba(224,170,110,.3));
+  color:var(--t-text,#f3ead9);border-start-start-radius:6px;
+}
+.assistant-msg.user .assistant-bubble{
+  background:linear-gradient(145deg,var(--t-accent,#e0aa6e),var(--t-accent-2,#b4763a));
+  color:var(--t-on-accent,#1d1206);font-weight:600;border-start-end-radius:6px;
+}
+.assistant-typing .assistant-bubble{color:var(--t-muted,#c2b299);animation:assistantPulse 1.2s ease-in-out infinite}
+@keyframes assistantPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.assistant-retry{
+  margin-top:8px;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;
+  background:linear-gradient(145deg,var(--t-accent,#e0aa6e),var(--t-accent-2,#b4763a));
+  color:var(--t-on-accent,#1d1206);
+}
+.assistant-disclaimer{
+  margin:0 0 10px;text-align:center;font-size:12px;line-height:1.6;
+  color:var(--t-muted,#c2b299);
+}
+.assistant-composer{display:flex;gap:10px;align-items:center}
+.assistant-composer input{
+  flex:1;min-width:0;height:54px;padding:0 18px;border-radius:999px;
+  background:var(--t-surface,#101b29);border:1px solid var(--t-border,rgba(224,170,110,.4));
+  color:var(--t-text,#f3ead9);font:inherit;font-size:15.5px;outline:none;
+}
+.assistant-composer input::placeholder{color:var(--t-muted,#c2b299)}
+.assistant-composer input:focus{border-color:var(--t-accent,#e0aa6e)}
+.assistant-composer button{
+  width:54px;height:54px;flex:0 0 auto;border-radius:50%;font-size:20px;
+  background:linear-gradient(145deg,var(--t-accent,#e0aa6e),var(--t-accent-2,#b4763a));
+  color:var(--t-on-accent,#1d1206);
+  box-shadow:0 8px 20px var(--t-shadow,rgba(0,0,0,.4));
+  transform:scaleX(-1);
+}
+.assistant-composer button:disabled,.assistant-composer input:disabled{opacity:.55}
+@media (prefers-reduced-motion:reduce){
+  .assistant-typing .assistant-bubble{animation:none}
+  .nav-assistant .nav-assistant-icon{transition:none}
+}
+@media (max-width:650px){
+  .assistant-heading h1{font-size:21px;white-space:nowrap}
+  .assistant-heading p{font-size:12px}
+  .assistant-avatar{width:44px;height:44px}
+}
