@@ -2059,9 +2059,9 @@ body:has(.mushaf-reader) .quran-floating-player{bottom:calc(88px + env(safe-area
 
 /* Dock the Quran mini-player at the screen bottom; lift navigation above it while playing */
 .quran-floating-player{bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;}
-body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(105px + env(safe-area-inset-bottom, 0px))!important;}
+body:has(.quran-floating-player:not([hidden])) .bottom-nav:not(.nav-hidden){bottom:calc(105px + env(safe-area-inset-bottom, 0px))!important;}
 @media(min-width:651px){
-  body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(112px + env(safe-area-inset-bottom, 0px))!important;}
+  body:has(.quran-floating-player:not([hidden])) .bottom-nav:not(.nav-hidden){bottom:calc(112px + env(safe-area-inset-bottom, 0px))!important;}
 }
 
 
@@ -8232,3 +8232,6 @@ html[data-theme] .city-alphabet button.active,html[data-theme] .country-picker-a
 .mushaf-page-ayah{cursor:pointer}
 body:has(.quran-floating-player) .mushaf-reader{padding-bottom:185px!important}
 html[data-theme] .quran-verse-button,html[data-theme] .quran-repeat-button{background:var(--t-accent-soft)!important;color:var(--t-accent)!important;border-color:var(--t-border)!important}
+
+/* Player exists only inside the mushaf page; hidden must beat display:flex */
+.quran-floating-player[hidden]{display:none!important}
