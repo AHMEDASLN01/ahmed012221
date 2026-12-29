@@ -177,11 +177,110 @@ const preferredQuranReciters=[
   'Mansour Al-Salmi','Mansour Al-Salemi','Muhammad Al-Luhaidan','Mohammed Al-Lohaidan','Muhammad Al-Lohaidan'
 ];
 function normalizeReciterName(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'')}
+
+// Built-in fallback: the same 25 reciters the picker shows, with the exact
+// MP3Quran edition ids and CDN servers from the live API (verified
+// 2026-12-29). If the API is unreachable (VPN/mobile filtering, timeouts),
+// the sheet renders this list immediately instead of an empty error state,
+// and selection/playback keep working from the CDN servers.
+const quranRecitersFallbackData=[
+  [245,245,"Mansour Al-Salemi","منصور السالمي","https://cdn.mp3quran.net/audio/mansour-salimi/r1/"],
+  [107,107,"Mohammed Al-Lohaidan","محمد اللحيدان","https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/"],
+  [123,123,"Mishary Alafasi","مشاري العفاسي","https://cdn.mp3quran.net/audio/mishary-alafasy/r1/"],
+  [51,53,"Abdulbasit Abdulsamad","عبدالباسط عبدالصمد","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/"],
+  [31,31,"Saud Al-Shuraim","سعود الشريم","https://cdn.mp3quran.net/audio/saud-shuraim/r1/"],
+  [102,133,"Maher Al Meaqli","ماهر المعيقلي","https://cdn.mp3quran.net/audio/maher-muaiqly/r3/"],
+  [149,149,"Maher Shakhashero","ماهر شخاشيرو","https://cdn.mp3quran.net/audio/maher-shakhashiro/r1/"],
+  [112,10924,"Mohammed Siddiq Al-Minshawi","محمد صديق المنشاوي","https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/"],
+  [86,86,"Nasser Alqatami","ناصر القطامي","https://cdn.mp3quran.net/audio/nasser-qatami/r1/"],
+  [30,30,"Saad Al-Ghamdi","سعد الغامدي","https://cdn.mp3quran.net/audio/saad-ghamdi/r1/"],
+  [76,76,"Ali Jaber","علي جابر","https://cdn.mp3quran.net/audio/ali-jaber/r1/"],
+  [221,221,"Raad Al Kurdi","رعد محمد الكردي","https://cdn.mp3quran.net/audio/raad-kurdi/r1/"],
+  [89,89,"Hani Arrifai","هاني الرفاعي","https://cdn.mp3quran.net/audio/hani-rifai/r1/"],
+  [4,4,"Shaik Abu Bakr Al Shatri","شيخ أبو بكر الشاطري","https://cdn.mp3quran.net/audio/abubakr-shatri/r1/"],
+  [1,1,"Ibrahim Al-Akdar","إبراهيم الأخضر","https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/"],
+  [10,10,"Akram Alalaqmi","أكرم العلاقمي","https://cdn.mp3quran.net/audio/akram-alaqmi/r1/"],
+  [100,100,"Majed Al-Enezi","ماجد العنزي","https://cdn.mp3quran.net/audio/majed-anazi/r1/",'1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114'],
+  [104,104,"Mohammad Al-Airawy","محمد الأيراوي","https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/",'1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114'],
+  [106,10912,"Mohammad Al-Tablaway","محمد الطبلاوي","https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/"],
+  [108,108,"Mohammed Al-Muhasny","محمد المحيسني","https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/"],
+  [109,320,"Mohammed Ayyub","محمد أيوب","https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/"],
+  [110,110,"Mohammad Saleh Alim Shah","محمد صالح عالم شاه","https://cdn.mp3quran.net/audio/muhammad-shah/r1/"],
+  [111,111,"Mohammed Jibreel","محمد جبريل","https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/"],
+  [118,332,"Mahmoud Khalil Al-Hussary","محمود خليل الحصري","https://cdn.mp3quran.net/audio/mahmoud-husary/r6/"],
+  [12,12,"Idrees Abkr","إدريس أبكر","https://cdn.mp3quran.net/audio/idrees-abkar/r1/"]
+];
+const quranReciterArabicNames=new Map(quranRecitersFallbackData.map(row=>[row[0],row[3]]));
+function buildQuranRecitersFallback(){
+  return quranRecitersFallbackData.map(([personId,editionId,name,arabicName,audioServer,surahList])=>({
+    id:100000+editionId,
+    audioEditionId:editionId,
+    personId,
+    name,
+    translated_name:{name:arabicName},
+    source:'mp3quran',
+    audioServer,
+    audioUrlTemplate:normalizeReciterName(name).includes('haniarrifai')?'https://github.com/The-Quran-Project/Quran-Audio-Chapters/raw/refs/heads/main/Data/5/{surah}.mp3':null,
+    editionName:'رواية حفص • مرتّل',
+    surahList:surahList||Array.from({length:114},(_,i)=>i+1).join(',')
+  }));
+}
+let quranRecitersFromFallback=false;
+let quranRecitersRefreshPromise=null;
+function readQuranRecitersStoredCache(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem('hilal-reciters-cache')||'null');
+    if(Array.isArray(parsed)&&parsed.length>=10&&parsed.every(r=>r&&Number(r.id)&&r.name&&r.audioServer))return parsed;
+  }catch(error){}
+  return null;
+}
+function writeQuranRecitersStoredCache(list){
+  try{localStorage.setItem('hilal-reciters-cache',JSON.stringify(list))}catch(error){}
+}
+function refreshQuranRecitersInBackground(){
+  if(quranRecitersRefreshPromise)return quranRecitersRefreshPromise;
+  quranRecitersRefreshPromise=(async()=>{
+    let lastError=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const list=await fetchQuranRecitersFromApi();
+        quranRecitersCache=list;
+        quranRecitersFromFallback=false;
+        writeQuranRecitersStoredCache(list);
+        return list;
+      }catch(error){
+        lastError=error;
+        if(attempt===0)await new Promise(resolve=>setTimeout(resolve,1500));
+      }
+    }
+    console.warn('Quran reciters API refresh failed; keeping cached/fallback list',lastError);
+    return null;
+  })().finally(()=>{quranRecitersRefreshPromise=null});
+  return quranRecitersRefreshPromise;
+}
 async function getQuranReciters(){
-  if(quranRecitersCache)return quranRecitersCache;
+  if(quranRecitersCache){
+    if(quranRecitersFromFallback)refreshQuranRecitersInBackground();
+    return quranRecitersCache;
+  }
+  const stored=readQuranRecitersStoredCache();
+  if(stored){
+    quranRecitersCache=stored;
+    refreshQuranRecitersInBackground();
+    return quranRecitersCache;
+  }
+  // Never block (or empty) the sheet on the network: show the built-in list
+  // instantly and swap in the live API list when it arrives.
+  quranRecitersCache=buildQuranRecitersFallback();
+  quranRecitersFromFallback=true;
+  refreshQuranRecitersInBackground();
+  return quranRecitersCache;
+}
+
+async function fetchQuranRecitersFromApi(){
   // MP3Quran returns several recordings/styles per person. Choose exactly one
   // complete Hafs recording per distinct reciter, never duplicate a sheikh.
-  const response=await fetchWithTimeout('https://www.mp3quran.net/api/v3/reciters?language=eng',{},15000);
+  const response=await fetchWithTimeout('https://www.mp3quran.net/api/v3/reciters?language=eng',{},20000);
   if(!response.ok)throw new Error('تعذر تحميل قائمة القراء');
   const payload=await response.json();
   const excludedNames=[
@@ -209,7 +308,7 @@ async function getQuranReciters(){
       audioEditionId:Number(edition.id),
       personId:Number(person.id),
       name:person.name,
-      translated_name:{name:person.name},
+      translated_name:{name:quranReciterArabicNames.get(Number(person.id))||person.name},
       source:'mp3quran',
       audioServer:String(edition.server).replace(/[/]+$/,'')+'/',
       // Hani Al-Rifai full-surah audio is served from an independent mirror,
@@ -257,8 +356,7 @@ async function getQuranReciters(){
   // Keep the requested replacement reciters inside the 25 visible cards.
   const list=unique.slice(0,25);
   if(list.length<10)throw new Error('لم يتوفر عدد كافٍ من القراء حالياً');
-  quranRecitersCache=list;
-  return quranRecitersCache;
+  return list;
 }
 const quranReciterPhotoCache=new Map();
 // Fixed, verified Wikimedia Commons portraits. Use file-path redirects instead
@@ -412,12 +510,9 @@ async function openQuranReciters(){
   modal.querySelector('.quran-reciter-close').onclick=closeQuranReciters;
   const status=modal.querySelector('#quranReciterStatus');
   const grid=modal.querySelector('#quranReciterGrid');
-  try{
-    const reciters=await getQuranReciters();
-  if(token!==quranPlayToken)return;
+  const renderReciters=reciters=>{
     if(!modal.isConnected)return;
-    if(!reciters.length)throw new Error('لا توجد أسماء متاحة حالياً');
-    status.textContent=arNum(reciters.length)+' قارئاً • تلاوات هادئة ومتنوعة';
+    status.textContent=arNum(reciters.length)+' قارئاً • '+(quranRecitersFromFallback?'قائمة محفوظة داخل التطبيق':'تلاوات هادئة ومتنوعة');
     grid.innerHTML=reciters.map((r,i)=>{
       const label=r.translated_name?.name||r.name||'قارئ';
       const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
@@ -450,7 +545,19 @@ async function openQuranReciters(){
         },220);
       });
     });
+  };
+  try{
+    const reciters=await getQuranReciters();
+    if(!reciters.length)throw new Error('لا توجد أسماء متاحة حالياً');
+    renderReciters(reciters);
+    // If we rendered the built-in list, swap in the live list when it lands.
+    if(quranRecitersFromFallback){
+      refreshQuranRecitersInBackground().then(fresh=>{
+        if(fresh&&modal.isConnected)renderReciters(fresh);
+      }).catch(()=>{});
+    }
   }catch(error){
+    // The built-in fallback makes this practically unreachable.
     status.innerHTML='تعذّر تحميل القراء الآن. تأكد من اتصال الإنترنت. <button type="button" class="hl-retry-btn" id="quranRecitersRetry">إعادة المحاولة</button>';
     document.getElementById('quranRecitersRetry')?.addEventListener('click',openQuranReciters);
     console.error('Quran reciters load failed:',error);
