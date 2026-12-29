@@ -11024,3 +11024,37 @@ html[data-theme] .mushaf-reader .mushaf-page-surah-title b{font-size:.94em!impor
 html[data-theme] .mushaf-reader .mushaf-page-surah-title span{width:26px;height:26px;font-size:13px!important}
 html[data-theme] .mushaf-reader .mushaf-page-surah-title b,
 html[data-theme] .mushaf-reader .mushaf-page-basmalah{font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif!important}
+
+/* ===== أداء: تخفيف اللاق دون تغيير المظهر =====
+   القياس (CPU ×4): فهرس القرآن كان 119 عنصر backdrop-filter و115 أنيميشن
+   دخول يعمل معاً وتمرير ~40fps. البلاطات على خلفية صلبة فالـ blur غير مرئي. */
+html[data-theme] .surah-tile{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:0 6px 16px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+html[data-theme] .surah-grid .surah-tile:nth-child(n+15){animation:none!important}
+html[data-theme] .surah-rosette{filter:none!important}
+html[data-theme] .surah-play-button{box-shadow:0 6px 14px color-mix(in srgb,var(--t-accent) 42%,transparent),inset 0 2px 3px rgba(255,255,255,.45)!important}
+/* قوائم طويلة: لا ترسم ما هو خارج الشاشة */
+html[data-theme] .name-card{content-visibility:auto;contain-intrinsic-size:auto 92px}
+html[data-theme] .hadith-card{content-visibility:auto;contain-intrinsic-size:auto 150px}
+/* زجاج أخف على العناصر الثابتة فوق محتوى يتمرر (إعادة رسم كل إطار تمرير) */
+html[data-theme] .bottom-nav{backdrop-filter:blur(14px) saturate(140%)!important;-webkit-backdrop-filter:blur(14px) saturate(140%)!important}
+html[data-theme] .mushaf-reader .mushaf-reader-toolbar{backdrop-filter:blur(10px) saturate(140%)!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important}
+html[data-theme] .quran-floating-player{backdrop-filter:blur(12px) saturate(140%)!important;-webkit-backdrop-filter:blur(12px) saturate(140%)!important}
+/* إيقاف الأنيميشن خارج الشاشة أو عند إخفاء التبويب */
+.anim-off,.anim-off *,html.perf-hidden *{animation-play-state:paused!important}
+.prayer-falling-leaves .falling-leaf{will-change:auto!important}
+/* خلفية مؤقتة لبطاقات الاستكشاف قبل تحميل صورتها الكسول */
+.explore-card{background-color:var(--t-surface-2,#1c2a3b)}
+@media(prefers-reduced-motion:reduce){
+  .prayer-star,.prayer-orb,.hl-cd-colon i,.hl-cd-dot{animation:none!important}
+}
+/* لوحات زجاجية كبيرة فوق سماء متحركة: blur أخف يمنع إعادة رسم مكلفة كل إطار */
+html[data-theme] .prayer-next-top{backdrop-filter:blur(8px) saturate(140%)!important;-webkit-backdrop-filter:blur(8px) saturate(140%)!important}
+html[data-theme] .hl-countdown{backdrop-filter:blur(10px) saturate(140%)!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important}
+/* عناصر على خلفية صلبة: الـ blur غير مرئي أصلاً */
+html[data-theme] .prayer-log-check,html[data-theme] .prayer-action-bell,
+html[data-theme] .home-date-pill,html[data-theme] .streak-card,html[data-theme] .round-icon{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}

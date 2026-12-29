@@ -1,6 +1,19 @@
 import './styles.css';
-import duaLibrary from './dua-library.json';
-import quranMeta from './quran-meta.json';
+/* بيانات كبيرة تُحمَّل كسولاً عند أول فتح لشاشتها حتى لا تُحلَّل عند بدء التشغيل */
+let duaLibrary=[];
+let duaLibraryPromise=null;
+function ensureDuaLibrary(){
+  if(duaLibrary.length)return Promise.resolve(duaLibrary);
+  if(!duaLibraryPromise)duaLibraryPromise=import('./dua-library.json').then(m=>{duaLibrary=m.default||m;return duaLibrary});
+  return duaLibraryPromise;
+}
+let quranMeta=null;
+let quranMetaPromise=null;
+function ensureQuranMeta(){
+  if(quranMeta)return Promise.resolve(quranMeta);
+  if(!quranMetaPromise)quranMetaPromise=import('./quran-meta.json').then(m=>{quranMeta=m.default||m;return quranMeta});
+  return quranMetaPromise;
+}
 
 const prayers = [
   { name: 'الفجر', time: '--:--', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 33h34M12 33a12 12 0 0 1 24 0"/><path d="M24 5v6M10 14l4 4M38 14l-4 4M6 25h5M37 25h5" opacity=".8"/><path d="M17 33a7 7 0 0 1 14 0" class="icon-accent"/><path d="M9 39h30" opacity=".45"/></svg>' },
@@ -11,13 +24,13 @@ const prayers = [
 ];
 const exploreIcon = paths => '<svg viewBox="0 0 32 32" aria-hidden="true">' + paths + '</svg>';
 const explore = [
-  ['القرآن الكريم', 'quran-open.jpeg', exploreIcon('<path d="M16 8.2C13.9 6.5 11.1 5.7 7 5.7v19.1c4.1 0 6.9.8 9 2.5 2.1-1.7 4.9-2.5 9-2.5V5.7c-4.1 0-6.9.8-9 2.5Z"/><path d="M16 8.2v19.1"/><path class="icon-accent" d="M10.2 11.2c1.6.1 2.8.4 3.9 1M21.8 11.2c-1.6.1-2.8.4-3.9 1M10.2 15.2c1.6.1 2.8.4 3.9 1M21.8 15.2c-1.6.1-2.8.4-3.9 1"/>'), 'mushaf'],
+  ['القرآن الكريم', 'quran-warm.jpeg', exploreIcon('<path d="M16 8.2C13.9 6.5 11.1 5.7 7 5.7v19.1c4.1 0 6.9.8 9 2.5 2.1-1.7 4.9-2.5 9-2.5V5.7c-4.1 0-6.9.8-9 2.5Z"/><path d="M16 8.2v19.1"/><path class="icon-accent" d="M10.2 11.2c1.6.1 2.8.4 3.9 1M21.8 11.2c-1.6.1-2.8.4-3.9 1M10.2 15.2c1.6.1 2.8.4 3.9 1M21.8 15.2c-1.6.1-2.8.4-3.9 1"/>'), 'mushaf'],
   ['القبلة', 'mosque-light.jpeg', exploreIcon('<circle cx="16" cy="16" r="11"/><path class="icon-accent" d="m20.5 11.5-2.7 6.3-6.3 2.7 2.7-6.3Z"/><circle cx="16" cy="16" r="1.4"/>'), 'qibla'],
   ['الأذكار', 'quran-lamp.jpeg', exploreIcon('<path d="M21.8 21.6A9.8 9.8 0 1 1 11.2 5.4a7.9 7.9 0 0 0 10.6 16.2Z"/><path class="icon-accent" d="M23.6 3.8l1.15 3.55 3.55 1.15-3.55 1.15-1.15 3.55-1.15-3.55-3.55-1.15 3.55-1.15Z"/>'), 'adhkar'],
   ['التسبيح', 'tasbih.jpg', exploreIcon('<circle cx="16" cy="7" r="3"/><circle cx="23.5" cy="11.5" r="3"/><circle cx="25" cy="19.5" r="3"/><circle cx="19.5" cy="25" r="3"/><circle cx="12.5" cy="25" r="3"/><circle cx="7" cy="19.5" r="3"/><circle cx="8.5" cy="11.5" r="3"/><path class="icon-accent" d="M16 25v3.5"/>'), 'tasbih'],
   ['الحديث', 'quran-warm.jpeg', exploreIcon('<path d="M9 5.5h13A3.5 3.5 0 0 1 25.5 9v17.5H12A3.5 3.5 0 0 1 8.5 23V9A3.5 3.5 0 0 1 9 5.5Z" transform="translate(-1.5 0)"/><path d="M7 23a3.5 3.5 0 0 1 3.5-3.5H24"/><path class="icon-accent" d="M12 11h8M12 15h5.5"/>'), 'hadith'],
   ['التلاوات', 'mosque-prayer.jpg', exploreIcon('<path d="M12 24V9l13-3v14"/><circle cx="8.5" cy="24" r="3.5"/><circle cx="21.5" cy="20" r="3.5"/><path class="icon-accent" d="M12 13.5 25 10.5"/>'), 'recitations'],
-  ['الختمة', 'quran-open.jpeg', exploreIcon('<rect x="6" y="7" width="20" height="19" rx="3.5"/><path d="M6 13.5h20M11.5 4.5V9M20.5 4.5V9"/><path class="icon-accent" d="m11.5 20 3 3 6-6.5"/>'), 'khatma'],
+  ['الختمة', 'quran-lamp.jpeg', exploreIcon('<rect x="6" y="7" width="20" height="19" rx="3.5"/><path d="M6 13.5h20M11.5 4.5V9M20.5 4.5V9"/><path class="icon-accent" d="m11.5 20 3 3 6-6.5"/>'), 'khatma'],
 ];
 let activeTab = 'home';
 let prayerTimesLoaded = false;
@@ -100,7 +113,8 @@ function renderQuran(){
   activeTab='quran';setTitle('القرآن الكريم');
   const lastSurahNum=Math.max(1,Math.min(114,Number(localStorage.getItem('hilal-last-surah'))||1));
   const lastPageNum=Math.max(0,Math.min(604,Number(localStorage.getItem('hilal-last-page'))||0));
-  const lastSurahName=cleanSurahName(quranMeta.surahs[lastSurahNum-1]?.name||'الفاتحة');
+  const lastSurahName=cleanSurahName(quranMeta?.surahs[lastSurahNum-1]?.name||'الفاتحة');
+  if(!quranMeta)ensureQuranMeta().then(()=>{if(activeTab==='quran'&&document.activeElement?.id!=='quranSearch')renderQuran()});
   const readPct=lastPageNum?Math.max(1,Math.round(lastPageNum/604*100)):0;
   app.innerHTML=`
     <main class="quran-screen" dir="rtl">
@@ -137,7 +151,7 @@ function renderQuran(){
   });
   bindBottomNav();
   const search=document.getElementById('quranSearch');
-  search?.addEventListener('input',e=>{quranSearch=e.target.value;drawSurahIndex()});
+  search?.addEventListener('input',debounce(e=>{quranSearch=e.target.value;drawSurahIndex()},120));
   if(quranData) drawSurahIndex();
   else loadCompleteQuran();
 }
@@ -145,6 +159,7 @@ async function buildQuranFromLocalSource(){
   // The mushaf text ships with the app (Tanzil Uthmani, precached by the
   // Service Worker) and surah/page metadata is embedded, so the Quran
   // opens instantly and works fully offline — no external API dependency.
+  await ensureQuranMeta();
   const tanzilResponse=await fetchWithTimeout('/assets/quran/quran-uthmani.txt',{},15000);
   if(!tanzilResponse.ok)throw new Error('تعذر تحميل نص المصحف المحلي');
   const tanzilText=await tanzilResponse.text();
@@ -1380,7 +1395,7 @@ function render() {
       <section class="reading-card" data-action="reading" role="button" tabindex="0" aria-label="متابعة القراءة — سورة ${SURAH_NAMES[lastSurah-1]}"><div class="reading-image"></div><div class="reading-shade"></div><div class="reading-copy"><small>متابعة القراءة</small><h2>سورة ${SURAH_NAMES[lastSurah-1]}</h2><p>${lastPage?'صفحة '+arNum(lastPage)+' من ٦٠٤':'ابدأ من أول السورة'}</p>${lastPage?`<span class="reading-progress" aria-hidden="true"><i style="width:${Math.max(1,Math.round(lastPage/604*100))}%"></i></span>`:''}</div><span class="reading-arrow" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M26 16H7M14 8l-8 8 8 8"/></svg></span></section>
 
       <div class="explore-heading"><span class="explore-ornament" aria-hidden="true"></span><h2>استكشف هلال الدين</h2><span class="explore-ornament" aria-hidden="true"></span></div>
-      <section class="explore-grid">${explore.map(x=>`<button class="explore-card ${x[3]}" style="--bg:url('/assets/${x[1]}')" data-explore="${x[0]}" aria-label="${x[0]}"><i aria-hidden="true">${x[2]}</i><b>${x[0]}</b></button>`).join('')}</section>
+      <section class="explore-grid">${explore.map(x=>`<button class="explore-card ${x[3]}" data-bg="/assets/${x[1]}" data-explore="${x[0]}" aria-label="${x[0]}"><i aria-hidden="true">${x[2]}</i><b>${x[0]}</b></button>`).join('')}</section>
 
       ${renderHomeTrackCard()}
       ${renderHomeDailyCards()}
@@ -1417,10 +1432,10 @@ function updatePrayerLocationLabels(location=getSavedPrayerLocation()){
 }
 function updateHomePrayerTimes(){
   document.querySelectorAll('.prayer-list .prayer-item[data-prayer]:not(.prayer-item-sunrise) b').forEach((node,index)=>{
-    if(prayers[index])node.textContent=formatClock12(prayers[index].time);
+    if(prayers[index])setTextIfChanged(node,formatClock12(prayers[index].time));
   });
   const sunrise=document.getElementById('homeSunriseTime');
-  if(sunrise)sunrise.textContent=formatClock12(prayerSunriseTime);
+  if(sunrise)setTextIfChanged(sunrise,formatClock12(prayerSunriseTime));
 }
 
 function prayerFlag(code){
@@ -2108,6 +2123,7 @@ function updatePrayerCardStates(){
   let nextIndex=schedule.findIndex(item=>item.minuteOfDay>currentMinute);
   if(nextIndex<0)nextIndex=0;
   const log=getPrayerLogForDate();
+  const stateSig=nextIndex+'|'+currentMinute+'|'+JSON.stringify(log);
   const listEl=document.querySelector('.prayer-times-list');
   if(listEl){
     const nowSec=nowInPrayerTimezone().seconds;
@@ -2116,9 +2132,11 @@ function updatePrayerCardStates(){
     if(nowSec<secs[0])frac=0;
     else if(nowSec>=secs[4])frac=1;
     else{const i=secs.findIndex(v=>v>nowSec)-1;frac=(i+Math.max(0,Math.min(1,(nowSec-secs[i])/(secs[i+1]-secs[i]))))/4}
-    listEl.style.setProperty('--timeline-progress',frac.toFixed(4));
-    listEl.dataset.nextIndex=String(nextIndex);
+    const fracText=frac.toFixed(3);if(listEl.dataset.timelineProgress!==fracText){listEl.dataset.timelineProgress=fracText;listEl.style.setProperty('--timeline-progress',fracText)}
+    if(listEl.dataset.nextIndex!==String(nextIndex))listEl.dataset.nextIndex=String(nextIndex);
   }
+  if(updatePrayerCardStates._sig===stateSig&&rows[0].dataset.prayerState)return;
+  updatePrayerCardStates._sig=stateSig;
   rows.forEach((row,index)=>{
     const state=index===nextIndex?'active':(nextIndex===0&&schedule[0].minuteOfDay<=currentMinute)?'completed':index<nextIndex?'completed':'upcoming';
     row.classList.toggle('current',state==='active');
@@ -2129,7 +2147,7 @@ function updatePrayerCardStates(){
     row.setAttribute('aria-current',state==='active'?'time':'false');
     row.setAttribute('aria-label',row.dataset.prayerCard+'، '+(state==='active'?'الصلاة القادمة':state==='completed'?'انتهى وقت الصلاة':'صلاة لاحقة'));
     const pill=row.querySelector('.prayer-state-pill');
-    if(pill)pill.textContent=state==='active'?'القادمة':state==='completed'?'انتهت':'لاحقة';
+    setTextIfChanged(pill,state==='active'?'القادمة':state==='completed'?'انتهت':'لاحقة');
   });
 }
 function updateExtraTimeCardStates(){
@@ -3019,6 +3037,13 @@ function renderDuaItemPage(section){
 }
 function renderDua(){
  document.onkeydown=null;
+ if(!duaLibrary.length){
+   activeTab=duaReturnTab==='more'?'more':duaReturnTab==='prayer'?'prayer':'home';setTitle('الأذكار والأدعية');
+   app.innerHTML='<main class="dua-screen dua-library-screen" dir="rtl"><div class="quran-loading" style="margin:40px 18px"><span class="quran-spinner"></span><b>جارٍ تجهيز الأذكار...</b></div><div class="hl-bottom-space"></div></main>'+quranNav()+'<div class="toast" aria-live="polite"></div>';
+   bindBottomNav();
+   ensureDuaLibrary().then(()=>renderDua()).catch(()=>toast('تعذر تحميل الأذكار، حاول مجدداً'));
+   return;
+ }
  document.body.classList.remove('dua-reading-active');
  activeTab=duaReturnTab==='more'?'more':duaReturnTab==='prayer'?'prayer':'home';setTitle('الأذكار والأدعية');
  const favorites=getDuaFavorites(),query=normalizeDuaSearchText(duaSearchQuery.trim());
@@ -3116,7 +3141,7 @@ function renderDua(){
  ];
  const duaRails=duaRailDefinitions.map((rail,index)=>({...rail,items:visibleDuaSections.filter(section=>classifyDuaSection(section)===index)}));
  const duaProgress=getDuaProgress(),duaToday=duaTodayKey();
- const renderDuaRail=rail=>rail.items.length?'<section class="dua-topic-rail"><header class="dua-rail-heading"><span class="dua-rail-symbol">'+rail.icon+'</span><div><h2>'+rail.title+'</h2><small>'+rail.subtitle+'</small></div><b>'+arNum(rail.items.length)+'</b></header><div class="dua-rail-track">'+rail.items.map(section=>{const bg=duaImageUrl(section);const prog=duaProgress[section.id];const todayProg=prog&&prog.date===duaToday?prog:null;const furthest=todayProg?Math.min(section.items.length-1,Number(todayProg.furthest)||0):-1;const progressHtml=todayProg&&todayProg.completed?'<span class="dua-topic-done">✓ أتممته اليوم</span>':furthest>0?'<span class="dua-topic-progress"><i style="width:'+Math.round(((furthest+1)/section.items.length)*100)+'%"></i></span><span class="dua-topic-progress-label">وصلت للذكر '+arNum(furthest+1)+' من '+arNum(section.items.length)+'</span>':'';return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" style="--dua-card-bg:url(&quot;'+bg+'&quot;)"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+arNum(section.items.length)+' نصوص <span aria-hidden="true">←</span></b>'+progressHtml+'</button>'}).join('')+'</div></section>':'';
+ const renderDuaRail=rail=>rail.items.length?'<section class="dua-topic-rail"><header class="dua-rail-heading"><span class="dua-rail-symbol">'+rail.icon+'</span><div><h2>'+rail.title+'</h2><small>'+rail.subtitle+'</small></div><b>'+arNum(rail.items.length)+'</b></header><div class="dua-rail-track">'+rail.items.map(section=>{const bg=duaImageUrl(section);const prog=duaProgress[section.id];const todayProg=prog&&prog.date===duaToday?prog:null;const furthest=todayProg?Math.min(section.items.length-1,Number(todayProg.furthest)||0):-1;const progressHtml=todayProg&&todayProg.completed?'<span class="dua-topic-done">✓ أتممته اليوم</span>':furthest>0?'<span class="dua-topic-progress"><i style="width:'+Math.round(((furthest+1)/section.items.length)*100)+'%"></i></span><span class="dua-topic-progress-label">وصلت للذكر '+arNum(furthest+1)+' من '+arNum(section.items.length)+'</span>':'';return '<button type="button" class="dua-topic-card" data-dua-open="'+section.id+'" data-dua-bg="'+bg+'"><span class="dua-topic-icon">'+renderDuaIcon(section.id)+'</span><span class="dua-topic-title">'+escapeQuranText(section.title)+'</span><small>'+escapeQuranText(section.description)+'</small><b>'+arNum(section.items.length)+' نصوص <span aria-hidden="true">←</span></b>'+progressHtml+'</button>'}).join('')+'</div></section>':'';
  const categoryCards=duaRails.map(renderDuaRail).join('');
  const lastPosition=(!selected&&!query&&!duaShowFavorites)?getDuaLastPosition():null;
  const resumeCard=lastPosition?'<button type="button" class="dua-resume-card" id="duaResume"><span class="dua-resume-icon">'+renderDuaIcon(lastPosition.section.id)+'</span><span class="dua-resume-copy"><small>أكمل من حيث وقفت</small><b>'+escapeQuranText(lastPosition.section.title)+'</b><small>الذكر '+arNum(lastPosition.index+1)+' من '+arNum(lastPosition.section.items.length)+'</small></span><span class="dua-resume-arrow" aria-hidden="true">←</span></button>':'';
@@ -3130,7 +3155,7 @@ function renderDua(){
  document.getElementById('duaBack').onclick=()=>{if(duaSelectedItemIndex!==null){duaSelectedItemIndex=null;renderDua()}else if(duaSelectedSection){duaSelectedSection=null;renderDua()}else{goTab(duaReturnTab)}};
  document.querySelectorAll('[data-dua-open]').forEach(btn=>btn.onclick=()=>{const section=duaLibrary.find(x=>x.id===btn.dataset.duaOpen);duaSelectedSection=btn.dataset.duaOpen;let startIndex=0;if(section&&duaShowFavorites){const favIndex=section.items.findIndex((item,index)=>favorites.includes(section.id+'-'+index));if(favIndex>=0)startIndex=favIndex}else if(section&&query){const matchIndex=section.items.findIndex(item=>matches(section,item));if(matchIndex>=0)startIndex=matchIndex}duaSelectedItemIndex=startIndex;duaCurrentCount=0;renderDua()});
  const resumeButton=document.getElementById('duaResume');if(resumeButton&&lastPosition)resumeButton.onclick=()=>{duaSelectedSection=lastPosition.section.id;duaSelectedItemIndex=lastPosition.index;duaCurrentCount=0;renderDua()};
- document.getElementById('duaSearch').oninput=e=>{duaSearchQuery=e.target.value;const pos=e.target.selectionStart;window.__hilalDuaKeepScroll=true;renderDua();const input=document.getElementById('duaSearch');input.focus();input.setSelectionRange(pos,pos)};
+ document.getElementById('duaSearch').oninput=debounce(e=>{duaSearchQuery=e.target.value;const pos=e.target.selectionStart;window.__hilalDuaKeepScroll=true;renderDua();const input=document.getElementById('duaSearch');input.focus();input.setSelectionRange(pos,pos)},160);
  document.getElementById('duaSearchClear').onclick=()=>{duaSearchQuery='';renderDua()};
  document.getElementById('duaFavoritesOnly').onclick=()=>{duaShowFavorites=!duaShowFavorites;renderDua()};
  document.querySelectorAll('[data-dua-view]').forEach(card=>{const open=()=>{duaSelectedItemIndex=Number(card.dataset.duaView);duaCurrentCount=0;renderDua()};card.addEventListener('click',e=>{if(!e.target.closest('button'))open()});card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();open()}})});
@@ -3768,25 +3793,65 @@ function clockWidgetHtml(variant='hero',styleOverride=null){
   }
   return `<div class="hl-clock hl-clock-${variant} ck-type-${style.type} ck-shape-${style.shape} ck-tex-${tex}${style.carbon?' ck-carbon':''}${style.glow?' ck-glow':''}" data-hl-clock data-clock-style="${style.id}" style="${vars}" role="img" aria-label="الساعة الآن ${timeText} ${suffix}"><span class="ck-bevel" aria-hidden="true"></span>${inner}<span class="ck-glass" aria-hidden="true"></span></div>`;
 }
+/* ----- أداء: كتابة DOM عند التغيّر فقط + إيقاف الأنيميشن خارج الشاشة ----- */
+function setTextIfChanged(el,text){if(el&&el.textContent!==text)el.textContent=text}
+function debounce(fn,ms){let t;return(...args)=>{clearTimeout(t);t=setTimeout(()=>fn(...args),ms)}}
+function isNearViewport(el,margin=240){const r=el.getBoundingClientRect();return r.bottom>-margin&&r.top<innerHeight+margin&&r.right>0&&r.left<innerWidth}
+const animScopeObserver=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
+  entries.forEach(entry=>entry.target.classList.toggle('anim-off',!entry.isIntersecting));
+},{rootMargin:'80px'}):null;
+function observeAnimScopes(root=document){
+  if(!animScopeObserver)return;
+  root.querySelectorAll('.prayer-hero,.prayer-next-card,.quran-continue,.prayer-falling-leaves,.moon-cosmic-view').forEach(el=>{
+    if(!el.dataset.animObserved){el.dataset.animObserved='1';animScopeObserver.observe(el)}
+  });
+}
+const lazyBgObserver=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const el=entry.target;
+    if(el.dataset.bg)el.style.setProperty('--bg',`url('${el.dataset.bg}')`);
+    if(el.dataset.duaBg)el.style.setProperty('--dua-card-bg',`url("${el.dataset.duaBg}")`);
+    lazyBgObserver.unobserve(el);
+  });
+},{rootMargin:'200px'}):null;
+function observeLazyBackgrounds(root=document){
+  root.querySelectorAll('[data-bg],[data-dua-bg]').forEach(el=>{
+    if(lazyBgObserver)lazyBgObserver.observe(el);
+    else{
+      if(el.dataset.bg)el.style.setProperty('--bg',`url('${el.dataset.bg}')`);
+      if(el.dataset.duaBg)el.style.setProperty('--dua-card-bg',`url("${el.dataset.duaBg}")`);
+    }
+  });
+}
+document.addEventListener('visibilitychange',()=>{
+  document.documentElement.classList.toggle('perf-hidden',document.hidden);
+});
+if('MutationObserver' in window){
+  const appRoot=document.getElementById('app');
+  if(appRoot)new MutationObserver(()=>{observeAnimScopes();observeLazyBackgrounds()}).observe(appRoot,{childList:true});
+}
 function updateClockWidgets(parts){
   const angles=clockAngles(parts);
   const displayHour=parts.h%12||12,suffix=parts.h<12?'ص':'م';
   const timeText=String(displayHour).padStart(2,'0')+':'+String(parts.m).padStart(2,'0');
   document.querySelectorAll('[data-hl-clock]').forEach(el=>{
+    if(!isNearViewport(el,0))return;
     el.style.setProperty('--ck-sec',(parts.s/60).toFixed(3));
-    el.setAttribute('aria-label','الساعة الآن '+timeText+' '+suffix);
+    const aria='الساعة الآن '+timeText+' '+suffix;
+    if(el.getAttribute('aria-label')!==aria)el.setAttribute('aria-label',aria);
     const hour=el.querySelector('[data-ck-hour]'),minute=el.querySelector('[data-ck-minute]'),second=el.querySelector('[data-ck-second]');
     if(hour)hour.setAttribute('transform',`rotate(${angles.hour.toFixed(1)} 50 50)`);
     if(minute)minute.setAttribute('transform',`rotate(${angles.minute.toFixed(1)} 50 50)`);
     if(second)second.setAttribute('transform',`rotate(${angles.second.toFixed(1)} 50 50)`);
     const digital=el.querySelector('[data-ck-digital]');
     if(digital){
-      if(el.classList.contains('ck-type-analog'))digital.textContent=timeText+' '+suffix;
+      if(el.classList.contains('ck-type-analog'))setTextIfChanged(digital,timeText+' '+suffix);
       else{
         const sec=el.querySelector('[data-ck-seconds]');
-        digital.childNodes[0].textContent=timeText;
-        const suf=el.querySelector('.hl-clock-suffix');if(suf)suf.textContent=' '+suffix;
-        if(sec)sec.textContent=':'+String(parts.s).padStart(2,'0');
+        if(digital.childNodes[0]&&digital.childNodes[0].textContent!==timeText)digital.childNodes[0].textContent=timeText;
+        const suf=el.querySelector('.hl-clock-suffix');if(suf)setTextIfChanged(suf,' '+suffix);
+        if(sec)setTextIfChanged(sec,':'+String(parts.s).padStart(2,'0'));
       }
     }
   });
@@ -3850,15 +3915,16 @@ function countdownHtml(variant='hero'){
 }
 function updateCountdownWidgets(remaining,nextName,progress){
   document.querySelectorAll('[data-hl-countdown]').forEach(el=>{
+    if(!isNearViewport(el))return;
     const label=el.querySelector('[data-cd-label]');
     const bar=el.querySelector('[data-cd-progress]');
     const digits=el.querySelectorAll('[data-cd-digit]');
     if(remaining===null||remaining===undefined){
       el.classList.add('cd-empty');el.classList.remove('cd-soon','cd-urgent');
-      if(label)label.textContent='حدّد موقعك لبدء العدّ';
-      digits.forEach(d=>{d.textContent='–';delete d.dataset.value});
-      if(bar)bar.style.width='0%';
-      el.setAttribute('aria-label','العدّ التنازلي: حدّد موقعك لعرض المواقيت');
+      setTextIfChanged(label,'حدّد موقعك لبدء العدّ');
+      digits.forEach(d=>{setTextIfChanged(d,'–');delete d.dataset.value});
+      if(bar&&bar.style.width!=='0%')bar.style.width='0%';
+      if(el.getAttribute('aria-label')!=='العدّ التنازلي: حدّد موقعك لعرض المواقيت')el.setAttribute('aria-label','العدّ التنازلي: حدّد موقعك لعرض المواقيت');
       return;
     }
     el.classList.remove('cd-empty');
@@ -3868,7 +3934,7 @@ function updateCountdownWidgets(remaining,nextName,progress){
     const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
     const ss=String(remaining%60).padStart(2,'0');
     const text=hh+mm+ss;
-    if(label)label.textContent='متبقٍّ على صلاة '+nextName;
+    setTextIfChanged(label,'متبقٍّ على صلاة '+nextName);
     digits.forEach((d,i)=>{
       const ch=text[i];
       if(d.dataset.value===ch)return;
@@ -3880,8 +3946,10 @@ function updateCountdownWidgets(remaining,nextName,progress){
         d.classList.add('cd-tick');
       }
     });
-    if(bar)bar.style.width=(Math.max(0,Math.min(1,progress||0))*100).toFixed(1)+'%';
-    el.setAttribute('aria-label','متبقٍّ على صلاة '+nextName+' '+hh+' ساعة و'+mm+' دقيقة و'+ss+' ثانية');
+    const barWidth=(Math.max(0,Math.min(1,progress||0))*100).toFixed(1)+'%';
+    if(bar&&bar.style.width!==barWidth)bar.style.width=barWidth;
+    const cdAria='متبقٍّ على صلاة '+nextName+' '+hh+' ساعة و'+mm+' دقيقة و'+ss+' ثانية';
+    if(el.getAttribute('aria-label')!==cdAria)el.setAttribute('aria-label',cdAria);
   });
 }
 
@@ -4420,7 +4488,7 @@ function drawHadithList(shell,bindShell,allItems,isFavorites){
     drawHadithList(shell,bindShell,allItems,isFavorites);window.scrollTo({top:0,behavior:'instant'});
   });
   const search=document.getElementById('hadithSearch');
-  search.oninput=e=>{hadithView.query=e.target.value;hadithView.shown=40;const pos=e.target.selectionStart;drawHadithList(shell,bindShell,allItems,isFavorites);const input=document.getElementById('hadithSearch');input.focus();input.setSelectionRange(pos,pos)};
+  search.oninput=debounce(e=>{hadithView.query=e.target.value;hadithView.shown=40;const pos=e.target.selectionStart;drawHadithList(shell,bindShell,allItems,isFavorites);const input=document.getElementById('hadithSearch');input.focus();input.setSelectionRange(pos,pos)},160);
   document.querySelectorAll('[data-hadith-open]').forEach(card=>{
     const open=()=>{hadithView.reader=Number(card.dataset.hadithOpen);drawHadithList(shell,bindShell,allItems,isFavorites)};
     card.addEventListener('click',e=>{if(!e.target.closest('button'))open()});
@@ -4996,14 +5064,14 @@ function updatePrayerClock(){
   updateClockWidgets(nowParts);
   const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m,time:p.time}}).filter(p=>Number.isFinite(p.h)&&Number.isFinite(p.m));
   if(!schedule.length){
-    if(name)name.textContent='حدّد موقعك';
+    setTextIfChanged(name,'حدّد موقعك');
     const heroNoTime=document.querySelector('.prayer-hero');
     if(heroNoTime)heroNoTime.style.setProperty('--hero-progress','0');
     const nextTimeEl=document.getElementById('nextPrayerTime');
-    if(nextTimeEl)nextTimeEl.textContent='';
+    setTextIfChanged(nextTimeEl,'');
     updateCountdownWidgets(null,'',0);
     const fn=document.getElementById('prayerFeatureName');
-    if(fn)fn.textContent='حدّد موقعك لعرض المواقيت';
+    setTextIfChanged(fn,'حدّد موقعك لعرض المواقيت');
     return;
   }
   const current=nowParts.seconds;
@@ -5012,31 +5080,31 @@ function updatePrayerClock(){
   if(next)remaining=next.h*3600+next.m*60-current;
   else{next=schedule[0];remaining=86400-current+next.h*3600+next.m*60}
   remaining=Math.max(0,remaining);
-  if(name)name.textContent=next.name;
+  setTextIfChanged(name,next.name);
   const nextTimeEl=document.getElementById('nextPrayerTime');
-  if(nextTimeEl)nextTimeEl.textContent=formatClock12(next.time);
+  setTextIfChanged(nextTimeEl,formatClock12(next.time));
   const nextAbs=next.h*3600+next.m*60+(next.h*3600+next.m*60>current?0:86400);
   const prevList=schedule.filter(p=>p.h*3600+p.m*60<=current);
   const prevAbs=prevList.length?prevList[prevList.length-1].h*3600+prevList[prevList.length-1].m*60:schedule[schedule.length-1].h*3600+schedule[schedule.length-1].m*60-86400;
   const span=Math.max(1,nextAbs-prevAbs);
   const progress=Math.max(0,Math.min(1,(current-prevAbs)/span));
   const hero=document.querySelector('.prayer-hero');
-  if(hero)hero.style.setProperty('--hero-progress',String(progress));
+  if(hero){const hp=progress.toFixed(3);if(hero.dataset.heroProgress!==hp){hero.dataset.heroProgress=hp;hero.style.setProperty('--hero-progress',hp)}}
   updateCountdownWidgets(remaining,next.name,progress);
   const phaseByNext={'الفجر':'night','الظهر':'dawn','العصر':'day','المغرب':'sunset','العشاء':'dusk'};
   const phase=phaseByNext[next.name]||'night';
   const phaseLabels={night:'ليلٌ ساكن',dawn:'نور الصباح',day:'نهارٌ مشرق',sunset:'غروبٌ ذهبي',dusk:'شفقٌ هادئ'};
-  document.querySelectorAll('.prayer-next-card').forEach(card=>{card.dataset.phase=phase});
+  document.querySelectorAll('.prayer-next-card').forEach(card=>{if(card.dataset.phase!==phase)card.dataset.phase=phase});
   const phaseLabel=document.getElementById('prayerPhaseLabel');
-  if(phaseLabel)phaseLabel.textContent='• '+phaseLabels[phase];
+  setTextIfChanged(phaseLabel,'• '+phaseLabels[phase]);
   const featureName=document.getElementById('prayerFeatureName');
   const featureTime=document.getElementById('prayerFeatureTime');
-  if(featureName)featureName.textContent=next.name;
+  setTextIfChanged(featureName,next.name);
   const nextCard=document.querySelector('.prayer-next-card');
-  if(nextCard)nextCard.style.setProperty('--prayer-progress',String(progress));
-  if(featureTime)featureTime.innerHTML=formatPrayerTimeMarkup(next.time);
+  if(nextCard){const pp=progress.toFixed(3);if(nextCard.dataset.prayerProgress!==pp){nextCard.dataset.prayerProgress=pp;nextCard.style.setProperty('--prayer-progress',pp)}}
+  if(featureTime){const fm=formatPrayerTimeMarkup(next.time);if(featureTime.dataset.markup!==fm){featureTime.dataset.markup=fm;featureTime.innerHTML=fm}}
   updateHomePrayerTimes();
-  document.querySelectorAll('.prayer-item[data-prayer]').forEach(chip=>chip.classList.toggle('current',chip.dataset.prayer===next.name));
+  if(updatePrayerClock._lastNext!==next.name){updatePrayerClock._lastNext=next.name;document.querySelectorAll('.prayer-item[data-prayer]').forEach(chip=>chip.classList.toggle('current',chip.dataset.prayer===next.name))}
 }
 updatePrayerClock();
 setInterval(updatePrayerClock,1000);
