@@ -9237,3 +9237,211 @@ html[data-theme] .home-shell .bottom-space{height:8px!important}
 @media (min-width:651px){.hl-clock-hero.ck-type-segment .hl-clock-time,.hl-clock-hero.ck-type-ring .hl-clock-time{font-size:27px}}
 @media (max-width:374px){.hl-clock-hero.ck-type-segment .hl-clock-time,.hl-clock-hero.ck-type-ring .hl-clock-time{font-size:21px}}
 .hl-clock-mini.ck-type-segment .hl-clock-time,.hl-clock-mini.ck-type-ring .hl-clock-time{font-size:16px}
+
+/* ===== أشكال الساعة — طبقة فاخرة (وجوه ساعات) ===== */
+.hl-clock{
+  border:0;
+  background:
+    radial-gradient(115% 90% at 50% -12%,color-mix(in srgb,var(--ck-accent) 30%,transparent),transparent 56%),
+    radial-gradient(95% 80% at 50% 118%,rgba(0,0,0,.30),transparent 62%),
+    radial-gradient(120% 120% at 28% 16%,color-mix(in srgb,var(--ck-accent) 14%,transparent),transparent 55%),
+    linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2));
+  box-shadow:
+    0 20px 38px rgba(0,0,0,.40),
+    0 6px 16px color-mix(in srgb,var(--ck-accent) 32%,transparent),
+    0 0 0 1px color-mix(in srgb,var(--ck-rim) 55%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 -14px 26px rgba(0,0,0,.22),
+    inset 0 0 30px rgba(0,0,0,.16);
+}
+/* خامات القرص */
+.ck-tex-sunburst{background:
+  repeating-conic-gradient(from -90deg at 50% 50%,rgba(255,255,255,.075) 0 2deg,transparent 2deg 6deg),
+  radial-gradient(115% 90% at 50% -12%,color-mix(in srgb,var(--ck-accent) 30%,transparent),transparent 56%),
+  radial-gradient(95% 80% at 50% 118%,rgba(0,0,0,.32),transparent 62%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-tex-guilloche{background:
+  repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.085) 0 1px,transparent 1px 4px),
+  repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.045) 0 3deg,transparent 3deg 9deg),
+  radial-gradient(115% 90% at 50% -12%,color-mix(in srgb,var(--ck-accent) 28%,transparent),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-tex-waves{background:
+  repeating-radial-gradient(circle at 50% 132%,rgba(255,255,255,.10) 0 2px,transparent 2px 10px),
+  radial-gradient(115% 90% at 50% -12%,color-mix(in srgb,var(--ck-accent) 30%,transparent),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-tex-pearl{background:
+  radial-gradient(70% 55% at 22% 14%,rgba(255,214,232,.55),transparent 65%),
+  radial-gradient(65% 55% at 84% 26%,rgba(190,220,255,.45),transparent 65%),
+  radial-gradient(80% 60% at 50% 108%,rgba(255,240,205,.5),transparent 65%),
+  repeating-conic-gradient(from -90deg at 50% 50%,rgba(255,255,255,.16) 0 2deg,transparent 2deg 7deg),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-tex-marble{background:
+  repeating-linear-gradient(112deg,transparent 0 13px,color-mix(in srgb,var(--ck-accent) 13%,transparent) 13px 14.5px,transparent 14.5px 29px),
+  repeating-linear-gradient(24deg,transparent 0 21px,rgba(255,255,255,.35) 21px 22px,transparent 22px 44px),
+  radial-gradient(115% 90% at 50% -12%,rgba(255,255,255,.65),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-tex-sand{background:
+  radial-gradient(rgba(0,0,0,.07) 1px,transparent 1.5px),
+  radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px),
+  radial-gradient(115% 90% at 50% -12%,rgba(255,255,255,.55),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2));
+  background-size:7px 7px,11px 11px,auto,auto;background-position:0 0,3px 5px,0 0,0 0}
+.ck-tex-stars{background:
+  radial-gradient(1.6px 1.6px at 22% 26%,#fff,transparent 60%),
+  radial-gradient(1.2px 1.2px at 72% 18%,#fff,transparent 60%),
+  radial-gradient(1.8px 1.8px at 84% 58%,#ffe9f6,transparent 60%),
+  radial-gradient(1.1px 1.1px at 34% 74%,#fff,transparent 60%),
+  radial-gradient(1.4px 1.4px at 58% 86%,#fff,transparent 60%),
+  radial-gradient(1px 1px at 12% 56%,#fff,transparent 60%),
+  radial-gradient(115% 90% at 50% -12%,color-mix(in srgb,var(--ck-accent) 34%,transparent),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-tex-brushed{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,transparent 1px 3px),
+  repeating-conic-gradient(from -90deg at 50% 50%,rgba(255,255,255,.10) 0 2deg,transparent 2deg 6deg),
+  radial-gradient(115% 90% at 50% -12%,rgba(255,255,255,.6),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+.ck-carbon{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.075) 0 5px,rgba(0,0,0,.22) 5px 10px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.075) 0 5px,rgba(0,0,0,.22) 5px 10px),
+  radial-gradient(115% 90% at 50% -12%,color-mix(in srgb,var(--ck-accent) 26%,transparent),transparent 56%),
+  linear-gradient(160deg,var(--ck-bg1),var(--ck-bg2))}
+/* الحافة المعدنية المصقولة */
+.ck-bevel{
+  position:absolute;inset:0;border-radius:inherit;z-index:4;pointer-events:none;
+  background:conic-gradient(from 215deg,
+    color-mix(in srgb,var(--ck-rim) 72%,#000) 0deg,
+    #ffffff 42deg,
+    var(--ck-rim) 96deg,
+    color-mix(in srgb,var(--ck-accent) 80%,#000) 168deg,
+    color-mix(in srgb,var(--ck-rim) 88%,#fff) 228deg,
+    color-mix(in srgb,var(--ck-rim) 60%,#000) 300deg,
+    color-mix(in srgb,var(--ck-rim) 72%,#000) 360deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  opacity:.92;
+}
+.ck-shape-squircle .ck-bevel{
+  -webkit-mask:none;mask:none;background:none;
+  border:3px solid color-mix(in srgb,var(--ck-rim) 82%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 5px rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.14);
+}
+/* انعكاس الزجاج */
+.ck-glass{
+  position:absolute;inset:0;border-radius:inherit;z-index:6;pointer-events:none;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 34%,transparent 54%),
+    radial-gradient(82% 44% at 50% -6%,rgba(255,255,255,.38),transparent 70%);
+}
+.ck-glow{box-shadow:0 20px 38px rgba(0,0,0,.40),0 0 30px color-mix(in srgb,var(--ck-accent) 52%,transparent),0 0 0 1px color-mix(in srgb,var(--ck-rim) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.30),inset 0 -14px 26px rgba(0,0,0,.22)}
+/* رقمي فاخر */
+.hl-clock-label,.hl-clock-time,.hl-clock-date,.hl-clock-next{position:relative;z-index:2}
+.hl-clock-label{font-size:10.5px;letter-spacing:1.2px;color:var(--ck-muted)}
+.hl-clock-time{
+  font-size:31px;letter-spacing:.4px;
+  text-shadow:0 1px 0 rgba(255,255,255,.28),0 5px 16px rgba(0,0,0,.34);
+}
+.hl-clock-date{font-size:10.5px;font-weight:800;color:var(--ck-muted);line-height:1.5}
+.hl-clock-next{margin-top:1px}
+.ck-type-segment .hl-clock-time{
+  color:color-mix(in srgb,var(--ck-accent) 68%,var(--ck-text));
+  background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.20));
+  border:1px solid color-mix(in srgb,var(--ck-accent) 38%,transparent);
+  border-radius:15px;padding:3px 13px 5px;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.20),0 1px 0 rgba(255,255,255,.14);
+  text-shadow:0 0 14px color-mix(in srgb,var(--ck-accent) 72%,transparent),0 0 3px color-mix(in srgb,var(--ck-accent) 80%,transparent);
+}
+.ck-type-gradient .hl-clock-time{
+  background:linear-gradient(115deg,var(--ck-accent),#e8b45a 52%,var(--ck-accent));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--ck-accent) 42%,transparent));
+}
+.ck-type-ring:before{
+  inset:4px;z-index:1;
+  background:conic-gradient(from -90deg,var(--ck-accent),var(--ck-rim) calc(var(--ck-sec,0)*1turn),color-mix(in srgb,var(--ck-accent) 15%,transparent) calc(var(--ck-sec,0)*1turn));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ck-accent) 55%,transparent));
+}
+.ck-ring-dot{position:absolute;inset:4px;z-index:3;pointer-events:none;transform:rotate(calc(var(--ck-sec,0)*1turn))}
+.ck-ring-dot:after{
+  content:"";position:absolute;top:-1px;left:50%;width:10px;height:10px;border-radius:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(circle at 35% 30%,#fff,var(--ck-accent) 62%,color-mix(in srgb,var(--ck-accent) 65%,#000));
+  box-shadow:0 0 10px color-mix(in srgb,var(--ck-accent) 80%,transparent),0 1px 3px rgba(0,0,0,.35);
+}
+/* عقارب ومؤشرات فاخرة */
+.ck-dial-ring{fill:none;stroke:color-mix(in srgb,var(--ck-rim) 42%,transparent);stroke-width:.7}
+.ck-dial-inner{fill:color-mix(in srgb,var(--ck-text) 5%,transparent);stroke:color-mix(in srgb,var(--ck-accent) 24%,transparent);stroke-width:.6}
+.ck-minute-tick{stroke:color-mix(in srgb,var(--ck-text) 40%,transparent);stroke-width:.55;stroke-linecap:round}
+.ck-index-bar{stroke:rgba(0,0,0,.20);stroke-width:.35;filter:drop-shadow(0 1px 1px rgba(0,0,0,.38))}
+.ck-index-shine{fill:rgba(255,255,255,.72)}
+.ck-index-ring{fill:none;stroke:color-mix(in srgb,var(--ck-rim) 72%,transparent);stroke-width:.7}
+.ck-index-dot{stroke:rgba(0,0,0,.16);stroke-width:.4;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.ck-index-petal,.ck-index-star{stroke:rgba(0,0,0,.14);stroke-width:.4;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.32))}
+.ck-numeral{
+  fill:var(--ck-text);font-size:10.5px;font-weight:800;
+  font-family:'Amiri','IBM Plex Sans Arabic',serif;
+  stroke:color-mix(in srgb,var(--ck-bg2) 55%,transparent);stroke-width:.35;paint-order:stroke;
+}
+.ck-numeral-quarter{font-size:12.5px;fill:color-mix(in srgb,var(--ck-accent) 55%,var(--ck-text))}
+.ck-brand{fill:var(--ck-muted);font-size:6.4px;font-weight:800;letter-spacing:.6px;font-family:inherit}
+.ck-brand-crescent{fill:var(--ck-accent);opacity:.9}
+.ck-hand-body{stroke:rgba(0,0,0,.24);stroke-width:.4;stroke-linejoin:round;filter:drop-shadow(0 1.8px 1.8px rgba(0,0,0,.42))}
+.ck-hand-facet{fill:rgba(0,0,0,.20)}
+.ck-second-line{stroke:var(--ck-accent);stroke-width:1.15;stroke-linecap:round;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--ck-accent) 75%,transparent))}
+.ck-second-weight{fill:var(--ck-accent);stroke:rgba(255,255,255,.75);stroke-width:.6}
+.ck-second-tip{fill:var(--ck-accent)}
+.ck-center-ring{stroke:rgba(0,0,0,.22);stroke-width:.5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.ck-center-jewel{fill:var(--ck-accent);stroke:#fff;stroke-width:.7}
+.ck-center-shine{fill:#fff;opacity:.92}
+.hl-clock-mini-time{
+  z-index:3;bottom:10.5%;color:var(--ck-text);
+  background:color-mix(in srgb,var(--ck-bg2) 58%,transparent);
+  border:1px solid color-mix(in srgb,var(--ck-rim) 48%,transparent);
+  border-radius:999px;padding:1px 8px 2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.22);
+}
+.hl-clock-mini .hl-clock-mini-time{bottom:9.5%}
+/* منتقي الإعدادات — عرض أجمل */
+.hl-clock-mini{width:98px;height:98px}
+.hl-clock-prayer{width:96px;height:96px}
+.clock-style-grid{gap:14px}
+.clock-pick-card{padding:18px 10px 14px;border-radius:26px;gap:8px;overflow:hidden}
+.clock-pick-card:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(78% 52% at 50% 30%,color-mix(in srgb,var(--ck-accent,#e0aa6e) 20%,transparent),transparent 72%),
+    linear-gradient(180deg,color-mix(in srgb,var(--ck-bg1,#16233a) 13%,transparent),transparent 58%);
+}
+.clock-pick-stage{
+  position:relative;display:grid;place-items:center;padding:12px;border-radius:22px;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--ck-accent,#e0aa6e) 16%,transparent),transparent 78%);
+}
+.clock-pick-name{position:relative;font-size:15px}
+.clock-pick-type{position:relative;font-size:11.5px;font-weight:800;color:var(--t-muted);margin-top:-5px}
+.clock-pick-card.is-active{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ck-accent,#e0aa6e) 13%,var(--t-surface)),var(--t-surface));
+}
+@media (hover:hover){
+  .clock-pick-card:hover{transform:translateY(-2px);box-shadow:0 16px 30px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.16)}
+}
+@media (min-width:651px){
+  .hl-clock-hero .hl-clock-time{font-size:34px}
+  .hl-clock-mini{width:104px;height:104px}
+}
+@media (max-width:374px){
+  .hl-clock-mini{width:86px;height:86px}
+  .hl-clock-hero .hl-clock-time{font-size:27px}
+  .hl-clock-date{display:none}
+  .clock-pick-stage{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .clock-pick-card{transition:none}
+  .clock-pick-card:hover{transform:none}
+}
+.ck-type-segment .hl-clock-time{padding-inline:10px}
+.hl-clock-hero.ck-type-segment .hl-clock-time{font-size:22px}
+.hl-clock-mini.ck-type-segment .hl-clock-time{font-size:15.5px;padding-inline:8px}
+.hl-clock-prayer.ck-type-segment .hl-clock-time{font-size:17px;padding-inline:8px}
+@media (min-width:651px){.hl-clock-hero.ck-type-segment .hl-clock-time{font-size:25px}}
+@media (max-width:374px){.hl-clock-hero.ck-type-segment .hl-clock-time{font-size:20px;padding-inline:8px}}

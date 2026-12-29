@@ -3605,40 +3605,83 @@ const CLOCK_STYLES=[
   {id:'turquoise-ring',group:'feminine',name:'الفيروزي',type:'ring',shape:'circle',bg1:'#f4fbfa',bg2:'#bfe8e2',rim:'#2aa79b',accent:'#0f766e',text:'#123c3a',muted:'rgba(18,60,58,.58)',hand:'#123c3a'},
   {id:'violet-stars',group:'feminine',name:'البنفسجي النجمي',type:'analog',shape:'circle',marker:'star',handStyle:'classic',bg1:'#382266',bg2:'#1c0f33',rim:'#b79ced',accent:'#d9c8ff',text:'#f1eafd',muted:'rgba(241,234,253,.62)',hand:'#f1eafd'}
 ];
+/* خامة القرص لكل شكل — هوية بصرية خاصة بكل تصميم */
+const CLOCK_TEXTURES={
+  'bronze-night':'sunburst','charcoal-platinum':'guilloche','royal-silver':'sunburst','emerald-night':'waves',
+  'burgundy-segment':'guilloche','carbon':'carbon','steel':'brushed','amber-arabic':'guilloche',
+  'deep-sea-ring':'waves','black-gold':'sunburst',
+  'lavender':'pearl','blush-rosegold':'pearl','lilac-petal':'marble','coral-peach':'sand','mint':'waves',
+  'snow-pearl':'pearl','rose-night':'stars','honey-cream':'sand','turquoise-ring':'waves','violet-stars':'stars'
+};
+const CLOCK_TYPE_LABELS={analog:'عقارب فاخرة',digital:'رقمية زجاجية',segment:'رقمية مقسّمة',ring:'حلقة ثوانٍ',gradient:'نص متدرّج'};
 function getClockStyle(){
   try{const saved=localStorage.getItem('hilal-clock-style');return CLOCK_STYLES.find(s=>s.id===saved)||CLOCK_STYLES[0]}catch(e){return CLOCK_STYLES[0]}
+}
+function clockDateLabel(){
+  try{
+    const opts={weekday:'long',day:'numeric',month:'long'};
+    if(prayerTimezone)opts.timeZone=prayerTimezone;
+    return new Intl.DateTimeFormat('ar',opts).format(new Date());
+  }catch(e){return ''}
 }
 function clockAngles(parts){
   const s=parts.s,m=parts.m+s/60,h=(parts.h%12)+m/60;
   return {hour:h*30,minute:m*6,second:s*6};
 }
-function clockMarkersHtml(style){
+function clockMarkersHtml(style,uid){
   const marker=style.marker||'tick';
   let out='';
+  // مسار الدقائق الكامل — ٦٠ شرطة دقيقة
+  for(let i=0;i<60;i++){
+    if(i%5===0)continue;
+    const a=i*6*Math.PI/180,sin=Math.sin(a),cos=Math.cos(a);
+    out+=`<line class="ck-minute-tick" x1="${(50+sin*44.6).toFixed(1)}" y1="${(50-cos*44.6).toFixed(1)}" x2="${(50+sin*46.4).toFixed(1)}" y2="${(50-cos*46.4).toFixed(1)}"/>`;
+  }
   for(let i=0;i<12;i++){
     const a=i*30*Math.PI/180,sin=Math.sin(a),cos=Math.cos(a),quarter=i%3===0;
     if(marker==='dot'||marker==='petal'||marker==='star'){
-      const r=40,x=(50+sin*r).toFixed(1),y=(50-cos*r).toFixed(1);
-      if(marker==='dot')out+=`<circle class="ck-marker" cx="${x}" cy="${y}" r="${quarter?2.6:1.5}"/>`;
-      else if(marker==='petal')out+=`<ellipse class="ck-marker" cx="${x}" cy="${y}" rx="2" ry="${quarter?4.4:3.2}" transform="rotate(${i*30} ${x} ${y})"/>`;
-      else out+=`<path class="ck-marker" transform="translate(${x} ${y}) rotate(${i*30})" d="M0 ${quarter?-4.4:-3.2} L1.4 0 L0 ${quarter?4.4:3.2} L-1.4 0 Z"/>`;
+      const r=39.5,x=(50+sin*r).toFixed(1),y=(50-cos*r).toFixed(1);
+      if(marker==='dot')out+=`<circle class="ck-index-ring" cx="${x}" cy="${y}" r="${quarter?3.4:2.2}"/><circle class="ck-index-dot" fill="url(#ckDot-${uid})" cx="${x}" cy="${y}" r="${quarter?2.7:1.6}"/>`;
+      else if(marker==='petal')out+=`<ellipse class="ck-index-petal" fill="url(#ckIdx-${uid})" cx="${x}" cy="${y}" rx="${quarter?2.5:1.9}" ry="${quarter?5:3.8}" transform="rotate(${i*30} ${x} ${y})"/><ellipse class="ck-index-shine" cx="${(parseFloat(x)-sin*1.2).toFixed(1)}" cy="${(parseFloat(y)+cos*1.2).toFixed(1)}" rx=".8" ry="${quarter?2.6:1.9}" transform="rotate(${i*30} ${x} ${y})"/>`;
+      else out+=`<path class="ck-index-star" fill="url(#ckIdx-${uid})" transform="translate(${x} ${y}) rotate(${i*30})" d="M0 ${quarter?-5.4:-4} L1.5 -1.2 L${quarter?4.6:3.4} 0 L1.5 1.2 L0 ${quarter?5.4:4} L-1.5 1.2 L${quarter?-4.6:-3.4} 0 L-1.5 -1.2 Z"/>`;
     }else if(marker==='arabic'||marker==='roman'){
-      if(marker==='roman'&&!quarter)continue;
-      const r=37,x=(50+sin*r).toFixed(1),y=(50-cos*r).toFixed(1);
+      const r=36.5,x=(50+sin*r).toFixed(1),y=(50-cos*r).toFixed(1);
+      if(marker==='roman'&&!quarter){
+        out+=`<rect class="ck-index-bar" fill="url(#ckIdx-${uid})" x="-1.1" y="-45" width="2.2" height="5.4" rx="1.1" transform="rotate(${i*30} 50 50) translate(50 50)"/>`;
+        continue;
+      }
       const label=marker==='arabic'?arNum(i===0?12:i):['XII','III','VI','IX'][i/3];
-      out+=`<text class="ck-numeral" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+      out+=`<text class="ck-numeral${quarter?' ck-numeral-quarter':''}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${label}</text>`;
     }else if(marker==='minimal'){
-      if(i!==0)continue;
-      out+=`<circle class="ck-marker" cx="50" cy="10" r="2.8"/>`;
-    }else if(marker==='baton'){
-      const r1=quarter?34:37,r2=43;
-      out+=`<line class="ck-marker-line" x1="${(50+sin*r1).toFixed(1)}" y1="${(50-cos*r1).toFixed(1)}" x2="${(50+sin*r2).toFixed(1)}" y2="${(50-cos*r2).toFixed(1)}" stroke-width="${quarter?3.4:2}"/>`;
+      if(i===0)out+=`<path class="ck-index-star" fill="url(#ckIdx-${uid})" transform="translate(50 9.5)" d="M0 -4.6 L1.4 -1.2 L4.4 0 L1.4 1.2 L0 4.6 L-1.4 1.2 L-4.4 0 L-1.4 -1.2 Z"/>`;
+      else if(quarter)out+=`<circle class="ck-index-dot" fill="url(#ckDot-${uid})" cx="${(50+sin*40.5).toFixed(1)}" cy="${(50-cos*40.5).toFixed(1)}" r="1.7"/>`;
     }else{
-      const r1=quarter?36:39.5,r2=43.5;
-      out+=`<line class="ck-marker-line" x1="${(50+sin*r1).toFixed(1)}" y1="${(50-cos*r1).toFixed(1)}" x2="${(50+sin*r2).toFixed(1)}" y2="${(50-cos*r2).toFixed(1)}" stroke-width="${quarter?2.6:1.4}"/>`;
+      // مؤشرات مطبّقة معدنية (baton / tick) — شريط بتدرّج ولمعة
+      const w=marker==='baton'?(quarter?3.6:2.3):(quarter?3:1.9);
+      const len=marker==='baton'?(quarter?9.5:7):(quarter?8.4:6);
+      out+=`<g transform="rotate(${i*30} 50 50)"><rect class="ck-index-bar" fill="url(#ckIdx-${uid})" x="${50-w/2}" y="${46.4-len}" width="${w}" height="${len}" rx="${w/2}"/><rect class="ck-index-shine" x="${50-w/2+.5}" y="${46.4-len+.7}" width="${Math.max(.7,w*.34)}" height="${len-1.4}" rx=".6"/></g>`;
     }
   }
   return out;
+}
+function clockHandsHtml(style,angles,uid){
+  const scale={classic:1,sword:1.18,thin:.62,rounded:1.08}[style.handStyle||'classic'];
+  const hw=(3.1*scale).toFixed(2),mw=(2.35*scale).toFixed(2);
+  const hand=(len,tail,w,cls,data,angle)=>`
+    <g class="ck-hand-g ${cls}" ${data} transform="rotate(${angle.toFixed(1)} 50 50)">
+      <polygon class="ck-hand-body" fill="url(#ckHand-${uid})" points="50,${50-len} ${(50+Number(w)).toFixed(2)},50 50,${50+tail} ${(50-Number(w)).toFixed(2)},50"/>
+      <polygon class="ck-hand-facet" points="50,${50-len} 50,${50+tail} ${50-w},50"/>
+    </g>`;
+  return `${hand(25,7,hw,'ck-hand-hour-g','data-ck-hour',angles.hour)}
+    ${hand(35.5,8,mw,'ck-hand-minute-g','data-ck-minute',angles.minute)}
+    <g class="ck-hand-second-g" data-ck-second transform="rotate(${angles.second.toFixed(1)} 50 50)">
+      <line class="ck-second-line" x1="50" y1="62" x2="50" y2="11"/>
+      <circle class="ck-second-weight" cx="50" cy="59" r="2.6"/>
+      <path class="ck-second-tip" d="M50 7.5 L52 13 L48 13 Z"/>
+    </g>
+    <circle class="ck-center-ring" fill="url(#ckIdx-${uid})" cx="50" cy="50" r="4.1"/>
+    <circle class="ck-center-jewel" cx="50" cy="50" r="2.1"/>
+    <circle class="ck-center-shine" cx="49.1" cy="49.1" r=".8"/>`;
 }
 function clockWidgetHtml(variant='hero',styleOverride=null){
   const style=styleOverride||getClockStyle();
@@ -3646,23 +3689,42 @@ function clockWidgetHtml(variant='hero',styleOverride=null){
   const angles=clockAngles(parts);
   const displayHour=parts.h%12||12,suffix=parts.h<12?'ص':'م';
   const timeText=String(displayHour).padStart(2,'0')+':'+String(parts.m).padStart(2,'0');
+  const uid=style.id+'-'+variant;
+  const tex=CLOCK_TEXTURES[style.id]||'sunburst';
   const vars=`--ck-bg1:${style.bg1};--ck-bg2:${style.bg2};--ck-rim:${style.rim};--ck-accent:${style.accent};--ck-text:${style.text};--ck-muted:${style.muted};--ck-hand:${style.hand};--ck-sec:${(parts.s/60).toFixed(3)}`;
   const label=variant==='hero'?'<span class="hl-clock-label">الساعة الآن</span>':'';
   const nextLabel=variant==='hero'?'<small class="hl-clock-next">متبقٍّ على الصلاة</small>':'';
+  const dateLabel=variant!=='mini'?`<span class="hl-clock-date">${clockDateLabel()}</span>`:'';
   let inner='';
   if(style.type==='analog'){
-    const widths={classic:[4.6,3.2],sword:[5.4,3.6],thin:[2.6,2],rounded:[5,3.6]}[style.handStyle||'classic'];
-    inner=`<svg class="hl-clock-face" viewBox="0 0 100 100" aria-hidden="true">${clockMarkersHtml(style)}
-      <line class="ck-hand ck-hand-hour" data-ck-hour x1="50" y1="56" x2="50" y2="27" stroke-width="${widths[0]}" transform="rotate(${angles.hour.toFixed(1)} 50 50)"/>
-      <line class="ck-hand ck-hand-minute" data-ck-minute x1="50" y1="58" x2="50" y2="16" stroke-width="${widths[1]}" transform="rotate(${angles.minute.toFixed(1)} 50 50)"/>
-      <line class="ck-hand ck-hand-second" data-ck-second x1="50" y1="60" x2="50" y2="12" stroke-width="1.3" transform="rotate(${angles.second.toFixed(1)} 50 50)"/>
-      <circle class="ck-center" cx="50" cy="50" r="3.4"/></svg>
-      <span class="hl-clock-mini-time" data-ck-digital>${timeText} ${suffix}</span>`;
+    inner=`<svg class="hl-clock-face" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="ckIdx-${uid}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".38" stop-color="${style.rim}"/>
+          <stop offset=".72" stop-color="${style.accent}"/><stop offset="1" stop-color="${style.rim}"/>
+        </linearGradient>
+        <radialGradient id="ckDot-${uid}" cx=".35" cy=".3" r=".9">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="${style.rim}"/><stop offset="1" stop-color="${style.accent}"/>
+        </radialGradient>
+        <linearGradient id="ckHand-${uid}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="${style.hand}"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".92"/>
+          <stop offset="1" stop-color="${style.hand}"/>
+        </linearGradient>
+      </defs>
+      <circle class="ck-dial-ring" cx="50" cy="50" r="47.2"/>
+      <circle class="ck-dial-inner" cx="50" cy="50" r="33"/>
+      ${clockMarkersHtml(style,uid)}
+      <text class="ck-brand" x="50" y="35.5" text-anchor="middle">هلال الدين</text>
+      <path class="ck-brand-crescent" transform="translate(50 63.5)" d="M3.4 2.6A4.4 4.4 0 1 1 -1.6 -3.4a3.5 3.5 0 0 0 5 6Z"/>
+      ${clockHandsHtml(style,angles,uid)}
+    </svg>
+    <span class="hl-clock-mini-time" data-ck-digital>${timeText} ${suffix}</span>`;
   }else{
     const seconds=style.type==='segment'||style.type==='ring'?`<small class="hl-clock-seconds" data-ck-seconds>:${String(parts.s).padStart(2,'0')}</small>`:'';
-    inner=`${label}<strong class="hl-clock-time" ${variant==='hero'?'id="liveClock"':''} data-ck-digital>${timeText}${seconds}<small class="hl-clock-suffix"> ${suffix}</small></strong>${nextLabel}`;
+    const ringDot=style.type==='ring'?'<span class="ck-ring-dot" aria-hidden="true"></span>':'';
+    inner=`${ringDot}${label}<strong class="hl-clock-time" ${variant==='hero'?'id="liveClock"':''} data-ck-digital>${timeText}${seconds}<small class="hl-clock-suffix"> ${suffix}</small></strong>${dateLabel}${nextLabel}`;
   }
-  return `<div class="hl-clock hl-clock-${variant} ck-type-${style.type} ck-shape-${style.shape}${style.carbon?' ck-carbon':''}${style.glow?' ck-glow':''}" data-hl-clock data-clock-style="${style.id}" style="${vars}" role="img" aria-label="الساعة الآن ${timeText} ${suffix}">${inner}</div>`;
+  return `<div class="hl-clock hl-clock-${variant} ck-type-${style.type} ck-shape-${style.shape} ck-tex-${tex}${style.carbon?' ck-carbon':''}${style.glow?' ck-glow':''}" data-hl-clock data-clock-style="${style.id}" style="${vars}" role="img" aria-label="الساعة الآن ${timeText} ${suffix}"><span class="ck-bevel" aria-hidden="true"></span>${inner}<span class="ck-glass" aria-hidden="true"></span></div>`;
 }
 function updateClockWidgets(parts){
   const angles=clockAngles(parts);
@@ -3693,9 +3755,10 @@ function renderClockStylePicker(){
     <h3 class="clock-group-title">${title}<span>${arNum(10)} أشكال</span></h3>
     <div class="clock-style-grid">
       ${CLOCK_STYLES.filter(s=>s.group===id).map(s=>`
-      <button type="button" class="clock-pick-card ${s.id===current?'is-active':''}" data-clock-pick="${s.id}" aria-pressed="${s.id===current}" aria-label="شكل الساعة ${s.name}">
-        ${clockWidgetHtml('mini',s)}
+      <button type="button" class="clock-pick-card ${s.id===current?'is-active':''}" data-clock-pick="${s.id}" aria-pressed="${s.id===current}" aria-label="شكل الساعة ${s.name}" style="--ck-accent:${s.accent};--ck-bg1:${s.bg1};--ck-rim:${s.rim}">
+        <span class="clock-pick-stage">${clockWidgetHtml('mini',s)}</span>
         <span class="clock-pick-name">${s.name}</span>
+        <span class="clock-pick-type">${CLOCK_TYPE_LABELS[s.type]||''}</span>
         <span class="clock-pick-check" aria-hidden="true">✓</span>
       </button>`).join('')}
     </div>`;
