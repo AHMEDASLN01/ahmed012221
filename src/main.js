@@ -2081,6 +2081,17 @@ function updatePrayerCardStates(){
   let nextIndex=schedule.findIndex(item=>item.minuteOfDay>currentMinute);
   if(nextIndex<0)nextIndex=0;
   const log=getPrayerLogForDate();
+  const listEl=document.querySelector('.prayer-times-list');
+  if(listEl){
+    const nowSec=nowInPrayerTimezone().seconds;
+    const secs=schedule.map(item=>item.minuteOfDay*60);
+    let frac;
+    if(nowSec<secs[0])frac=0;
+    else if(nowSec>=secs[4])frac=1;
+    else{const i=secs.findIndex(v=>v>nowSec)-1;frac=(i+Math.max(0,Math.min(1,(nowSec-secs[i])/(secs[i+1]-secs[i]))))/4}
+    listEl.style.setProperty('--timeline-progress',frac.toFixed(4));
+    listEl.dataset.nextIndex=String(nextIndex);
+  }
   rows.forEach((row,index)=>{
     const state=index===nextIndex?'active':(nextIndex===0&&schedule[0].minuteOfDay<=currentMinute)?'completed':index<nextIndex?'completed':'upcoming';
     row.classList.toggle('current',state==='active');
@@ -2138,7 +2149,7 @@ function renderPrayerLogCard(){
   const dateLabel=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
   return `<section class="prayer-log-card" aria-label="سجل الصلاة اليوم">
     <div class="prayer-log-card-head">
-      <div><span class="prayer-log-kicker">متابعة يومية</span><h3>صلوات اليوم</h3><p>${dateLabel}</p></div>
+      <div><span class="prayer-log-kicker">متابعة يومية</span><h3>صلوات اليوم</h3><p>${dateLabel}</p><span class="prayer-streak-chip"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5c1.2 4.6-4.6 7-4.6 11.6a4.9 4.9 0 0 0 9.8 0c0-2-1.1-3.6-2.2-5-.3 1.4-1 2.4-2 3.2.5-3.6.1-7-1-9.8Z"/><path class="prayer-streak-core" d="M16 26.5a3.6 3.6 0 0 1-3.6-3.6c0-2.3 2.2-3.4 3.6-5.8 1.4 2.4 3.6 3.5 3.6 5.8A3.6 3.6 0 0 1 16 26.5Z"/></svg>${getPrayerStreak()===0?'ابدأ تتابعك اليوم':getPrayerStreak()===1?'تتابع يوم واحد':getPrayerStreak()===2?'تتابع يومين':'تتابع '+arNum(getPrayerStreak())+' أيام'}</span></div>
       <div class="prayer-log-progress" style="--log-progress:${percent}%"><strong>${arNum(done)}<small>/٥</small></strong><span>صلوات مكتملة</span></div>
     </div>
     <div class="prayer-log-meter"><span style="width:${percent}%"></span></div>
@@ -4800,13 +4811,13 @@ function renderPrayer(){
         </div>
       </header>
 
-      <section class="prayer-next-card">
-        <div class="prayer-next-image"></div><div class="prayer-next-overlay"></div>
-        <svg class="prayer-next-arch" viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true"><path d="M28 340V150C28 74 104 18 200 18s172 56 172 132v190"/><path d="M52 340V158c0-62 66-112 148-112s148 50 148 112v182"/></svg>
+      <section class="prayer-next-card" data-phase="night">
+        <div class="prayer-next-image"></div><div class="prayer-sky" aria-hidden="true"><span class="prayer-orb"></span>${Array.from({length:26},(_,i)=>`<i class="prayer-star" style="--x:${(i*37+11)%97}%;--y:${(i*23+5)%46}%;--d:${(i%5)*.7}s;--s:${i%4===0?3:2}px"></i>`).join('')}<svg class="prayer-skyline" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120V92h34V74h8V52l4-16 4 16v22h10v18h26v-8c0-16 12-24 24-30 3-10 10-16 18-20l2-12 2 12c8 4 15 10 18 20 12 6 24 14 24 30v8h30V70h9V46l4-18 4 18v24h9v22h28v-6c0-13 9-20 19-25 2-8 8-13 14-16l2-9 2 9c6 3 12 8 14 16 10 5 19 12 19 25v6h29v28Z"/><g class="prayer-skyline-windows"><circle cx="46" cy="84" r="2"/><circle cx="112" cy="88" r="2"/><circle cx="128" cy="78" r="2"/><circle cx="200" cy="86" r="2.4"/><circle cx="216" cy="76" r="2"/><circle cx="272" cy="88" r="2"/><circle cx="330" cy="84" r="2"/><circle cx="346" cy="74" r="2"/></g></svg></div><div class="prayer-next-overlay"></div>
+        <svg class="prayer-next-arch" viewBox="0 0 400 340" preserveAspectRatio="none" aria-hidden="true"><path d="M28 340V150C28 74 104 18 200 18s172 56 172 132v190"/><path d="M52 340V158c0-62 66-112 148-112s148 50 148 112v182"/></svg><span class="prayer-arch-star prayer-arch-star-a" aria-hidden="true"></span><span class="prayer-arch-star prayer-arch-star-b" aria-hidden="true"></span>
         <div class="prayer-next-top">
           <div class="prayer-next-copy">
             <button type="button" class="prayer-location" data-action="location-picker" aria-label="تغيير المدينة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s8.5-7.3 8.5-14A8.5 8.5 0 1 0 7.5 14C7.5 20.7 16 28 16 28Z"/><circle cx="16" cy="14" r="3"/></svg><span id="prayerLocationLabel">${escapeQuranText(getSavedPrayerLocation()?.city||'حدد موقعك')}</span><svg class="prayer-location-chevron" viewBox="0 0 32 32" aria-hidden="true"><path d="m20 8-8 8 8 8"/></svg></button>
-            <div class="prayer-next-kicker">الصلاة القادمة</div>
+            <div class="prayer-next-kicker"><span class="prayer-phase-dot" aria-hidden="true"></span>الصلاة القادمة<span class="prayer-phase-label" id="prayerPhaseLabel"></span></div>
             <div class="prayer-next-name" id="prayerFeatureName">الصلاة القادمة</div>
             <strong id="prayerFeatureTime">--:--</strong>
           </div>
@@ -4824,7 +4835,8 @@ function renderPrayer(){
 
       <div class="prayer-section-heading"><span class="prayer-section-ornament" aria-hidden="true"></span><h2>مواقيت اليوم</h2><span class="prayer-section-ornament" aria-hidden="true"></span></div>
       <section class="prayer-times-list" aria-label="مواقيت الصلاة">
-        ${prayers.map((p,i)=>`<article class="prayer-time-row" data-prayer-card="${p.name}">
+        ${prayers.map((p,i)=>`<article class="prayer-time-row" data-prayer-card="${p.name}" style="--row-i:${i}">
+          <span class="prayer-timeline-node" aria-hidden="true"><i></i><svg viewBox="0 0 32 32"><path d="m8 16.5 5.5 5.5L24 10.5"/></svg></span>
           <div class="prayer-card-top"><span class="prayer-row-icon">${p.icon}</span><span class="prayer-state-pill" aria-hidden="true"></span></div>
           <div class="prayer-card-main"><span class="prayer-row-name">${p.name}</span><b class="prayer-card-time">${formatPrayerTimeMarkup(p.time)}</b></div>
           <div class="prayer-card-actions">
@@ -4984,6 +4996,12 @@ function updatePrayerClock(){
   const hero=document.querySelector('.prayer-hero');
   if(hero)hero.style.setProperty('--hero-progress',String(progress));
   updateCountdownWidgets(remaining,next.name,progress);
+  const phaseByNext={'الفجر':'night','الظهر':'dawn','العصر':'day','المغرب':'sunset','العشاء':'dusk'};
+  const phase=phaseByNext[next.name]||'night';
+  const phaseLabels={night:'ليلٌ ساكن',dawn:'نور الصباح',day:'نهارٌ مشرق',sunset:'غروبٌ ذهبي',dusk:'شفقٌ هادئ'};
+  document.querySelectorAll('.prayer-next-card').forEach(card=>{card.dataset.phase=phase});
+  const phaseLabel=document.getElementById('prayerPhaseLabel');
+  if(phaseLabel)phaseLabel.textContent='• '+phaseLabels[phase];
   const featureName=document.getElementById('prayerFeatureName');
   const featureTime=document.getElementById('prayerFeatureTime');
   if(featureName)featureName.textContent=next.name;
