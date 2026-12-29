@@ -8235,3 +8235,142 @@ html[data-theme] .quran-verse-button,html[data-theme] .quran-repeat-button{backg
 
 /* Player exists only inside the mushaf page; hidden must beat display:flex */
 .quran-floating-player[hidden]{display:none!important}
+
+/* ===== Reader header repair + explore hardening =====
+   Root cause of the broken header: the toolbar grid has 6 columns, and an
+   extra toolbar play button made 7 items — the title was squeezed into a
+   narrow column (wrapping «سورة / الفاتحة») and the last buttons wrapped
+   to a second row clipped by the fixed height. The play button is gone;
+   these rules also make the header structurally incapable of that breakage:
+   auto height, explicit 6 columns, nowrap title, leaves behind content. */
+.mushaf-reader-toolbar{
+  direction:ltr!important;
+  display:grid!important;
+  grid-template-columns:44px 44px 40px minmax(0,1fr) 40px 44px!important;
+  align-items:center!important;
+  gap:4px!important;
+  height:auto!important;
+  min-height:calc(64px + env(safe-area-inset-top,0px))!important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+.mushaf-reader-toolbar>*:not(.mushaf-leaf-decor){position:relative!important;z-index:2!important}
+.mushaf-leaf-decor{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important;pointer-events:none!important}
+.mushaf-branch{opacity:.35!important}
+.falling-leaf{pointer-events:none!important}
+.mushaf-toolbar-button{
+  width:100%!important;height:48px!important;min-width:0!important;
+  display:grid!important;place-items:center!important;
+  padding:0!important;border-radius:12px!important;
+}
+.mushaf-toolbar-button svg{width:26px!important;height:26px!important;flex:none!important}
+.mushaf-toolbar-back svg{width:32px!important;height:26px!important}
+.mushaf-toolbar-title{min-width:0!important;text-align:center!important;direction:rtl!important;padding:0 2px!important}
+.mushaf-toolbar-title h1{
+  margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:clamp(19px,5.2vw,26px)!important;line-height:1.35!important;
+}
+.mushaf-toolbar-title p{
+  margin:1px 0 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:clamp(12px,3.4vw,15px)!important;line-height:1.4!important;opacity:.85!important;
+}
+@media(max-width:380px){
+  .mushaf-reader-toolbar{grid-template-columns:40px 40px 36px minmax(0,1fr) 36px 40px!important;gap:2px!important;padding-left:6px!important;padding-right:6px!important}
+  .mushaf-toolbar-button{height:44px!important}
+  .mushaf-toolbar-button svg{width:23px!important;height:23px!important}
+}
+/* Player bar is always visible (paused) inside the page: keep page text
+   clear of it, and only while it is actually shown. */
+body:has(.quran-floating-player:not([hidden])) .mushaf-reader{padding-bottom:190px!important}
+.mushaf-page-ayah{cursor:pointer}
+
+/* «استكشف هلال الدين» explore cards: labels can never spill or clip,
+   cards keep a themed backdrop if an image fails, tap targets intact. */
+.explore-grid{min-width:0!important}
+.explore-card{
+  min-width:0!important;padding:0!important;
+  background-color:var(--t-surface,#16202c)!important;
+  background-image:var(--bg)!important;background-size:cover!important;background-position:center!important;
+}
+.explore-card b{
+  right:10px!important;left:8px!important;bottom:8px!important;
+  max-width:calc(100% - 18px)!important;
+  font-size:clamp(14px,4.4vw,17px)!important;line-height:1.35!important;
+  white-space:normal!important;overflow-wrap:break-word!important;
+  color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.45)!important;
+}
+.explore-card i{right:10px!important;top:8px!important;text-shadow:0 1px 4px rgba(0,0,0,.7)!important}
+.explore-heading h2{white-space:nowrap!important}
+@media(max-width:380px){
+  .explore-grid{gap:6px!important}
+  .explore-card b{font-size:14px!important;right:8px!important;bottom:7px!important}
+}
+
+/* Visual sweep fixes: photo cards keep light text in every theme
+   (light themes were putting dark text on dark photos / white on light). */
+html[data-theme] .hero-title h1,html[data-theme] .hero-title p,
+html[data-theme] .reading-copy h2,html[data-theme] .reading-copy p,
+html[data-theme] .explore-card b{color:#fff8eb!important}
+html[data-theme] .digital-clock,html[data-theme] .countdown-card{
+  background:rgba(10,20,32,.74)!important;border-color:rgba(255,240,210,.35)!important;color:#fff8eb!important}
+html[data-theme] .digital-clock span,html[data-theme] .digital-clock strong,
+html[data-theme] .digital-clock small,html[data-theme] .countdown-card span,
+html[data-theme] .countdown-card strong,html[data-theme] .countdown-card b{color:#fff8eb!important}
+html[data-theme] .prayer-time-row .prayer-row-name,
+html[data-theme] .prayer-time-row .prayer-card-time,
+html[data-theme] .prayer-next-copy .prayer-location,
+html[data-theme] .prayer-next-copy .prayer-next-remaining{color:#fff8eb!important;text-shadow:0 1px 5px rgba(0,0,0,.65)!important}
+html[data-theme] .prayer-extra-copy b,html[data-theme] .prayer-extra-copy small,
+html[data-theme] .prayer-extra-card strong{color:var(--t-text)!important}
+html[data-theme] .prayer-shortcuts .home-shortcut strong{color:var(--t-text)!important}
+html[data-theme] .prayer-heading p{color:var(--t-muted)!important}
+.prayer-extra-card{height:auto!important;min-height:84px!important}
+/* Home topbar must fit 360px without squeezing the streak card */
+@media(max-width:400px){
+  .topbar{height:auto!important;min-height:62px!important;gap:8px!important}
+  .streak-card{width:118px!important}
+  .brand-side strong{font-size:23px!important}
+  .brand-side span{font-size:11px!important;white-space:nowrap!important}
+  .settings-row{flex-wrap:wrap!important}
+}
+/* Theme preview mock must not wrap inside its own card */
+@media(max-width:560px){
+  .theme-preview-top b{font-size:14px!important;white-space:nowrap!important}
+  .theme-preview-top small{display:none!important}
+  .theme-preview-hero i{font-size:11px!important;padding:4px 7px!important;white-space:nowrap!important}
+  .theme-card-title b{font-size:22px!important}
+}
+
+/* Visual sweep fixes 2: calendar/dua/quran-list/qibla/tasbih structure */
+.year-calendar-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.dua-clean-actions{grid-template-columns:1.25fr .5fr .5fr .5fr 1.25fr!important}
+@media(max-width:400px){.dua-clean-actions{gap:6px!important}.dua-clean-actions button{font-size:13px!important;padding-inline:4px!important}}
+.qibla-needle{transform:translate(-50%,-50%)}
+.calendar-event-info{padding-inline-end:88px!important}
+.moon-info-item b{font-size:clamp(19px,5.5vw,37px)!important}
+.moon-hide-track:not(.moon-hide-calendar) .moon-month-card{display:block!important}
+.dua-topic-rails .dua-rail-heading{padding-inline:14px!important}
+@media(max-width:520px){
+  .tasbih-beads{gap:4px!important}
+  .tasbih-bead{flex:0 0 auto!important;width:clamp(18px,6vw,28px)!important;height:clamp(18px,6vw,28px)!important}
+}
+/* Surah number: upright digits (badge rotation was tilting the number) */
+.surah-number{transform:none!important;border-radius:12px!important}
+/* Theme text coverage: quran list, dua detail, calendar, hadith/library/khatma */
+html[data-theme] .quran-intro,html[data-theme] .quran-intro span,html[data-theme] .quran-intro strong,
+html[data-theme] .quran-section-head h2,html[data-theme] .surah-details b,
+html[data-theme] .dua-arabic,html[data-theme] .dua-detail-intro h2,
+html[data-theme] .calendar-event-info h3,html[data-theme] .month-view-switch strong,
+html[data-theme] .year-picker-head strong,html[data-theme] .hl-state b,
+html[data-theme] .quiz-note{color:var(--t-text)!important}
+html[data-theme] .quran-section-head p,html[data-theme] .surah-details small,
+html[data-theme] .quran-loading,html[data-theme] .quran-empty,
+html[data-theme] .dua-header small,html[data-theme] .dua-header p,
+html[data-theme] .dua-detail-intro p,html[data-theme] .dua-library-note,
+html[data-theme] .dua-empty,html[data-theme] .dua-rail-heading small,
+html[data-theme] .dua-resume-copy small,html[data-theme] .quiz-card small,
+html[data-theme] .khatma-plans small,html[data-theme] .year-picker-head small{
+  color:var(--t-muted)!important}
+html[data-theme] .khatma-complete{color:var(--t-accent)!important}
+html[data-theme] .qibla-location{background:var(--t-surface)!important;color:var(--t-text)!important;border-color:var(--t-border)!important}

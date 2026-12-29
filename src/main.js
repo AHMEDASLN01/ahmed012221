@@ -591,16 +591,7 @@ function updateQuranPlayerMeta(){
   const titleEl=quranFloatingPlayer.querySelector('#quranFloatingTitle');
   const subEl=quranFloatingPlayer.querySelector('#quranFloatingReciter');
   if(titleEl)titleEl.textContent='سورة '+cleanSurahName(quranSurahTitle(chapter))+(quranCurrentVerse?' • الآية '+arNum(quranCurrentVerse):'');
-  if(subEl&&!quranFloatingPlayer.classList.contains('is-loading'))subEl.textContent=quranCurrentReciterName+' — اضغط لتغيير القارئ';
-}
-function syncReaderPlayButton(){
-  const btn=document.getElementById('readerPlayToggle');
-  if(!btn)return;
-  const playing=!!(quranFloatingAudio&&!quranFloatingAudio.paused&&Number(quranAudioChapter)===Number(selectedSurah));
-  btn.textContent=playing?'❚❚':'▶';
-  btn.classList.toggle('is-playing',playing);
-  btn.setAttribute('aria-label',playing?'إيقاف التلاوة مؤقتاً':'تشغيل التلاوة من هذه الصفحة');
-  btn.title=playing?'إيقاف مؤقت':'تشغيل التلاوة';
+  if(subEl&&!quranFloatingPlayer.classList.contains('is-loading'))subEl.textContent=quranFloatingAudio?.src?(quranCurrentReciterName+' — اضغط لتغيير القارئ'):(quranCurrentReciterName+' — اضغط ▶ للتلاوة أو اضغط أي آية');
 }
 function setQuranMediaSession(){
   try{
@@ -687,13 +678,20 @@ function suspendQuranPlayerOutsideReader(){
   if(quranFloatingAudio&&!quranFloatingAudio.paused)quranFloatingAudio.pause();
   if(quranFloatingPlayer){quranFloatingPlayer.hidden=true;quranFloatingPlayer.classList.remove('is-playing','is-loading');}
   clearQuranMediaSession();
-  syncReaderPlayButton();
+  
 }
-function showQuranPlayerInReader(){
-  if(!quranFloatingPlayer||!isQuranReaderOpen())return;
-  quranFloatingPlayer.hidden=false;
+function showQuranPlayerInReader(chapter,startVerse){
+  if(!isQuranReaderOpen())return;
+  // The player bar is the in-page way to start recitation (no toolbar play
+  // button): always show it, paused, inside the mushaf page.
+  const player=ensureQuranFloatingPlayer();
+  if(!quranFloatingAudio?.src){
+    player.dataset.chapter=String(chapter||selectedSurah||1);
+    player.dataset.startVerse=String(startVerse||1);
+    quranCurrentVerse=Number(startVerse)||0;
+  }
+  player.hidden=false;
   updateQuranPlayerMeta();
-  syncReaderPlayButton();
 }
 // Safety net for every navigation path: if #app no longer contains the
 // mushaf reader, the player must be silent and hidden.
@@ -761,11 +759,11 @@ function ensureQuranFloatingPlayer(){
   const seek=quranFloatingPlayer.querySelector('#quranMiniSeek');
   const clock=value=>{if(!Number.isFinite(value))return '0:00';const mins=Math.floor(value/60);const secs=Math.floor(value%60);return mins+':'+String(secs).padStart(2,'0')};
   playButton.onclick=async()=>{
-    if(!quranFloatingAudio.src){const ch=Number(quranFloatingPlayer.dataset.chapter||selectedSurah||1);playSurahFromIndex(ch).catch(()=>{});return}
+    if(!quranFloatingAudio.src){const ch=Number(quranFloatingPlayer.dataset.chapter||selectedSurah||1);playSurahFromIndex(ch,{startVerse:Number(quranFloatingPlayer.dataset.startVerse)||1}).catch(()=>{});return}
     if(quranFloatingAudio.paused){try{quranFloatingAudio.playbackRate=quranPlaybackRate;await quranFloatingAudio.play()}catch(error){toast('تعذّر التشغيل، تحقق من الإنترنت وحاول مرة أخرى')}}else quranFloatingAudio.pause();
   };
-  quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');syncReaderPlayButton();setQuranMediaSession()});
-  quranFloatingAudio.addEventListener('pause',()=>{quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');syncReaderPlayButton();setQuranMediaSession()});
+  quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession()});
+  quranFloatingAudio.addEventListener('pause',()=>{quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession()});
   quranFloatingAudio.addEventListener('waiting',()=>{quranFloatingPlayer.classList.add('is-loading');playButton.textContent='…'});
   quranFloatingAudio.addEventListener('canplay',()=>{quranFloatingPlayer.classList.remove('is-loading');if(quranFloatingAudio.paused)playButton.textContent='▶'});
   quranFloatingAudio.addEventListener('error',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='▶';if(quranFloatingAudio.src)toast('تعذّر تحميل التلاوة، تحقق من الإنترنت ثم اضغط تشغيل')});
@@ -954,7 +952,7 @@ async function playSurahFromIndex(chapter,options={}){
     player.classList.remove('is-loading');
     updateQuranPlayerMeta();
     setQuranMediaSession();
-    syncReaderPlayButton();
+    
   }catch(error){
     if(token!==quranPlayToken||!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
     player.classList.remove('is-loading');
@@ -1070,7 +1068,6 @@ function renderMushafPage(page){
           <i class="falling-leaf leaf-e"></i><i class="falling-leaf leaf-f"></i>
           <i class="falling-leaf leaf-g"></i><i class="falling-leaf leaf-h"></i>
         </div>
-        <button class="mushaf-toolbar-button mushaf-play-button" id="readerPlayToggle" aria-label="تشغيل التلاوة من هذه الصفحة" title="تشغيل التلاوة">▶</button>
         <button class="mushaf-toolbar-button" id="readerSettings" aria-label="إعدادات القراءة" title="إعدادات القراءة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h24M4 16h24M4 24h24M11 5v6M21 13v6M14 21v6" /></svg></button>
         <button class="mushaf-toolbar-button" id="quranBookmark" aria-label="حفظ موضع القراءة" title="حفظ الموضع"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4.5h16v24L16 23l-8 5.5z"/></svg></button>
         <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===604?'disabled':''} aria-label="الصفحة التالية"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg></button>
@@ -1104,17 +1101,7 @@ function renderMushafPage(page){
     </main>
     <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=()=>{renderQuran()};
-  document.getElementById('readerPlayToggle').onclick=()=>{
-    if(quranFloatingAudio&&Number(quranAudioChapter)===Number(selectedSurah)&&quranFloatingAudio.src){
-      if(quranFloatingAudio.paused)quranFloatingAudio.play().catch(()=>toast('تعذّر التشغيل، تحقق من الإنترنت'));
-      else quranFloatingAudio.pause();
-      return;
-    }
-    const firstOnPage=pageAyahs.find(a=>Number(a.surahNumber)===Number(selectedSurah));
-    playSurahFromIndex(selectedSurah,{startVerse:Number(firstOnPage?.numberInSurah)||1}).catch(()=>{});
-  };
-  showQuranPlayerInReader();
-  syncReaderPlayButton();
+  showQuranPlayerInReader(selectedSurah,Number(pageAyahs.find(a=>Number(a.surahNumber)===Number(selectedSurah))?.numberInSurah)||1);
   if(quranFloatingAudio&&!quranFloatingAudio.paused)syncQuranAyahToAudio();
   // Navigate the Mushaf one printed page at a time (not one surah at a time).
   const turnPage=direction=>{
@@ -1325,7 +1312,7 @@ function render() {
       ${renderHomeDailyCards()}
 
       <div class="explore-heading"><h2>استكشف هلال الدين</h2><span></span></div>
-      <section class="explore-grid">${explore.map(x=>`<button class="explore-card ${x[3]}" style="--bg:url('/assets/${x[1]}')" data-explore="${x[0]}"><i>${x[2]}</i><b>${x[0]}</b></button>`).join('')}</section>
+      <section class="explore-grid">${explore.map(x=>`<button class="explore-card ${x[3]}" style="--bg:url('/assets/${x[1]}')" data-explore="${x[0]}" aria-label="${x[0]}"><i aria-hidden="true">${x[2]}</i><b>${x[0]}</b></button>`).join('')}</section>
 
       <div class="bottom-space"></div>
     </main>
@@ -3279,7 +3266,8 @@ function applyHilalTheme(id){
   try{localStorage.setItem('hilal-theme',theme.id)}catch(e){}
   return theme;
 }
-function renderThemesPage(returnTo='more'){
+function renderThemesPage(returnTo='more',keepScroll=false){
+  const savedScrollY=keepScroll?window.scrollY:0;
   activeTab='more';setTitle('المظهر والثيمات');
   document.onkeydown=null;
   const current=getHilalTheme();
@@ -3312,10 +3300,10 @@ function renderThemesPage(returnTo='more'){
   document.getElementById('themesBack').onclick=()=>{if(returnTo==='settings')renderSettingsPage(settingsReturnTab);else renderMore()};
   document.querySelectorAll('[data-theme-pick]').forEach(btn=>btn.onclick=()=>{
     const theme=applyHilalTheme(btn.dataset.themePick);
-    renderThemesPage(returnTo);
+    renderThemesPage(returnTo,true);
     toast('تم تطبيق مظهر «'+theme.name+'»');
   });
-  window.scrollTo({top:0,behavior:'instant'});
+  window.scrollTo({top:savedScrollY,behavior:'instant'});
 }
 
 /* ----- «المزيد» page ----- */
@@ -4248,7 +4236,8 @@ function renderPrayer(){
     <main class="prayer-screen">
       <header class="prayer-header">
         <div class="prayer-header-actions">
-          <button class="prayer-header-icon prayer-calendar-trigger" data-action="calendar" aria-label="التقويم والمناسبات والأيام البيض" title="التقويم والمناسبات والأيام البيض"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2M14 14h3"/></svg></button>\n          <button class="prayer-header-icon" data-action="gps" aria-label="تحديد موقعي تلقائياً" title="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/><path d="M12 2V0M12 24v-2M2 9H0M24 9h-2"/></svg></button>
+          <button class="prayer-header-icon prayer-calendar-trigger" data-action="calendar" aria-label="التقويم والمناسبات والأيام البيض" title="التقويم والمناسبات والأيام البيض"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2M14 14h3"/></svg></button>
+          <button class="prayer-header-icon" data-action="gps" aria-label="تحديد موقعي تلقائياً" title="تحديد موقعي تلقائياً"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/><path d="M12 2V0M12 24v-2M2 9H0M24 9h-2"/></svg></button>
           <button class="prayer-header-icon" data-action="location-picker" aria-label="اختيار البلد والمحافظة والمدينة" title="اختيار البلد والمحافظة والمدينة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M9 19h6"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></svg></button>
         </div>
         <div class="prayer-heading"><h1>مواقيت الصلاة</h1><p>${formatPrayerHijriDate(new Date())}</p></div>
@@ -4294,7 +4283,8 @@ function renderPrayer(){
         </article>
       </section>
       ${renderPrayerSettingsCard()}
-      <section class="prayer-log-heading"><h2>سجل الصلاة</h2><span>✦</span></section>\n      ${renderPrayerLogCard()}
+      <section class="prayer-log-heading"><h2>سجل الصلاة</h2><span>✦</span></section>
+      ${renderPrayerLogCard()}
       <div class="prayer-screen-space"></div>
     </main>
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
