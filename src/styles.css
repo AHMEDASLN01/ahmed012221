@@ -9445,3 +9445,165 @@ html[data-theme] .home-shell .bottom-space{height:8px!important}
 .hl-clock-prayer.ck-type-segment .hl-clock-time{font-size:17px;padding-inline:8px}
 @media (min-width:651px){.hl-clock-hero.ck-type-segment .hl-clock-time{font-size:25px}}
 @media (max-width:374px){.hl-clock-hero.ck-type-segment .hl-clock-time{font-size:20px;padding-inline:8px}}
+
+/* ===== العدّاد التنازلي: بلاطات زجاجية بلون شكل الساعة ===== */
+html[data-theme] .home-shell .countdown-card{
+  padding:0!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.hl-countdown{
+  --cd-bg1:#16233a;--cd-bg2:#070d16;--cd-rim:#e0aa6e;--cd-accent:#e0aa6e;
+  --cd-text:#fff8eb;--cd-muted:rgba(255,248,235,.72);
+  position:relative;overflow:hidden;isolation:isolate;text-align:center;
+  padding:12px 12px 11px;border-radius:24px;color:var(--cd-text);
+  background:
+    radial-gradient(130% 130% at 82% 0%,color-mix(in srgb,var(--cd-accent) 22%,transparent),transparent 55%),
+    linear-gradient(160deg,color-mix(in srgb,var(--cd-bg1) 76%,transparent),color-mix(in srgb,var(--cd-bg2) 84%,transparent));
+  border:1px solid color-mix(in srgb,var(--cd-rim) 52%,transparent);
+  box-shadow:0 14px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -12px 24px rgba(0,0,0,.14);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  transition:border-color .4s ease,box-shadow .4s ease;
+}
+.hl-countdown:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 42%);
+}
+.hl-countdown span{margin:0!important}
+.hl-cd-head{
+  position:relative;z-index:1;display:flex!important;align-items:center;justify-content:center;gap:7px;
+  margin-bottom:9px;font-size:12.5px;font-weight:900;line-height:1.35;
+  color:color-mix(in srgb,var(--cd-accent) 38%,var(--cd-text));
+}
+.hl-cd-dot{
+  flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--cd-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--cd-accent) 26%,transparent),0 0 10px var(--cd-accent);
+  animation:hlCdDotPulse 1.6s ease-in-out infinite;
+}
+@keyframes hlCdDotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.65}}
+.hl-cd-tiles{
+  position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;gap:5px;
+}
+.hl-cd-group{display:flex!important;flex-direction:column;align-items:center;gap:4px;flex:1 1 0;min-width:0}
+.hl-cd-pair{display:flex!important;gap:3px;width:100%}
+.hl-cd-tile{
+  position:relative;flex:1 1 0;min-width:0;height:46px;overflow:hidden;
+  display:grid!important;place-items:center;border-radius:11px;perspective:140px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cd-bg1) 84%,#ffffff 7%),var(--cd-bg2));
+  border:1px solid color-mix(in srgb,var(--cd-rim) 58%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -9px 15px rgba(0,0,0,.20),0 5px 12px rgba(0,0,0,.22);
+}
+.hl-cd-tile:before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:1px;z-index:1;
+  background:color-mix(in srgb,var(--cd-rim) 34%,transparent);
+  box-shadow:0 1px 0 rgba(255,255,255,.14);
+}
+.hl-cd-tile:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 46%);
+}
+.hl-cd-tile b{
+  display:block;font-size:25px;line-height:1;font-weight:900;letter-spacing:0;
+  color:var(--cd-text);font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+  text-shadow:0 1px 8px color-mix(in srgb,var(--cd-accent) 42%,transparent);
+  transform-origin:center 58%;
+}
+.hl-cd-tile b.cd-tick{animation:hlCdFlip .45s cubic-bezier(.32,.72,.24,1)}
+@keyframes hlCdFlip{
+  0%{transform:rotateX(-78deg) translateY(34%);opacity:.15}
+  55%{transform:rotateX(13deg) translateY(-3%);opacity:1}
+  100%{transform:rotateX(0) translateY(0);opacity:1}
+}
+.hl-cd-unit{font-size:10.5px;font-weight:800;line-height:1.3;color:var(--cd-muted)}
+.hl-cd-colon{
+  flex:0 0 auto;display:flex;flex-direction:column;gap:7px;padding-top:16px;
+  animation:hlCdColonPulse 1s ease-in-out infinite;
+}
+.hl-cd-colon i{
+  width:5px;height:5px;border-radius:50%;background:var(--cd-accent);
+  box-shadow:0 0 7px color-mix(in srgb,var(--cd-accent) 75%,transparent);
+}
+@keyframes hlCdColonPulse{0%,100%{opacity:1}50%{opacity:.38}}
+.hl-cd-progress{
+  position:relative;z-index:1;height:5px;margin-top:9px;border-radius:99px;overflow:hidden;
+  background:color-mix(in srgb,var(--cd-text) 17%,transparent);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.22);
+}
+.hl-cd-progress i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--cd-rim),var(--cd-accent));
+  box-shadow:0 0 9px color-mix(in srgb,var(--cd-accent) 70%,transparent);
+  transition:width 1s linear;
+}
+/* آخر عشر دقائق: توهّج أوضح، وآخر دقيقة: نبض لطيف */
+.hl-countdown.cd-soon{
+  border-color:color-mix(in srgb,var(--cd-accent) 82%,transparent);
+  box-shadow:0 14px 32px rgba(0,0,0,.30),0 0 22px color-mix(in srgb,var(--cd-accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.hl-countdown.cd-urgent{
+  border-color:var(--cd-accent);
+  animation:hlCdUrgent 1.1s ease-in-out infinite alternate;
+}
+@keyframes hlCdUrgent{
+  from{box-shadow:0 14px 32px rgba(0,0,0,.30),0 0 12px color-mix(in srgb,var(--cd-accent) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+  to{box-shadow:0 14px 32px rgba(0,0,0,.30),0 0 30px color-mix(in srgb,var(--cd-accent) 62%,transparent),inset 0 1px 0 rgba(255,255,255,.32)}
+}
+/* بدون موقع: شكل مقصود وهادئ */
+.hl-countdown.cd-empty .hl-cd-tile{opacity:.58}
+.hl-countdown.cd-empty .hl-cd-tile b{color:var(--cd-muted);text-shadow:none}
+.hl-countdown.cd-empty .hl-cd-dot{animation:none;opacity:.45;box-shadow:none}
+.hl-countdown.cd-empty .hl-cd-colon{animation:none;opacity:.45}
+/* نسخة صفحة الصلاة: أصغر قليلاً */
+.prayer-next-remaining{margin-top:10px!important}
+.hl-countdown-prayer{width:min(206px,60vw);padding:10px 11px 10px;border-radius:20px}
+.hl-countdown-prayer .hl-cd-head{font-size:11.5px;margin-bottom:7px}
+.hl-countdown-prayer .hl-cd-tile{height:37px;border-radius:9px}
+.hl-countdown-prayer .hl-cd-tile b{font-size:20px}
+.hl-countdown-prayer .hl-cd-colon{padding-top:12px;gap:6px}
+.hl-countdown-prayer .hl-cd-unit{font-size:9.5px}
+.hl-countdown-prayer .hl-cd-progress{margin-top:7px;height:4px}
+@media (max-width:374px){
+  .hl-countdown{padding:10px 10px 9px;border-radius:21px}
+  .hl-cd-head{font-size:11.5px;margin-bottom:7px}
+  .hl-cd-tile{height:42px;border-radius:10px}
+  .hl-cd-tile b{font-size:22px}
+  .hl-cd-colon{padding-top:14px}
+  .hl-countdown-prayer{width:min(188px,58vw)}
+  .hl-countdown-prayer .hl-cd-tile{height:34px}
+  .hl-countdown-prayer .hl-cd-tile b{font-size:18px}
+}
+@media (min-width:651px){
+  .hl-countdown-hero{padding:16px 18px 14px;border-radius:27px}
+  .hl-countdown-hero .hl-cd-head{font-size:14px;margin-bottom:11px}
+  .hl-countdown-hero .hl-cd-tiles{max-width:330px;margin-inline:auto;gap:7px}
+  .hl-countdown-hero .hl-cd-tile{height:56px;border-radius:13px}
+  .hl-countdown-hero .hl-cd-tile b{font-size:31px}
+  .hl-countdown-hero .hl-cd-colon{padding-top:20px}
+  .hl-countdown-hero .hl-cd-unit{font-size:11.5px}
+  .hl-countdown-prayer{width:242px;padding:12px 13px}
+  .hl-countdown-prayer .hl-cd-tile{height:44px}
+  .hl-countdown-prayer .hl-cd-tile b{font-size:24px}
+  .hl-countdown-prayer .hl-cd-colon{padding-top:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hl-cd-tile b.cd-tick,.hl-cd-colon,.hl-cd-dot,.hl-countdown.cd-urgent{animation:none!important}
+  .hl-cd-progress i{transition:none!important}
+}
+/* قاعدة قديمة (.countdown-card span{display:block!important}) أعلى خصوصية — نتجاوزها صراحة */
+html[data-theme] .hl-countdown div.hl-cd-head{display:flex!important}
+html[data-theme] .hl-countdown span.hl-cd-group{display:flex!important}
+html[data-theme] .hl-countdown span.hl-cd-pair{display:flex!important}
+html[data-theme] .hl-countdown span.hl-cd-tile{display:grid!important}
+html[data-theme] .hl-countdown span.hl-cd-colon{display:flex!important}
+html[data-theme] .hl-countdown small.hl-cd-unit{display:block!important;font-size:10.5px!important}
+html[data-theme] .hl-countdown-prayer small.hl-cd-unit{font-size:9.5px!important}
+html[data-theme] .hl-countdown .hl-cd-head span{font-size:inherit!important}
+/* ألوان العدّاد من لوحة الساعة تتغلب على قواعد .countdown-card القديمة */
+html[data-theme] .hl-countdown .hl-cd-tile b{color:var(--cd-text)!important}
+html[data-theme] .hl-countdown .hl-cd-head span{color:inherit!important}
+html[data-theme] .hl-countdown small.hl-cd-unit{color:var(--cd-muted)!important}
+/* صفحة الصلاة: بطاقة أطول قليلاً حتى لا تُقصّ لوحة العدّاد */
+@media (max-width:650px){
+  .prayer-next-card{height:254px!important}
+  .hl-countdown-prayer .hl-cd-head{margin-bottom:6px}
+  .hl-countdown-prayer .hl-cd-progress{margin-top:6px}
+}

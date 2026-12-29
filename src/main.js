@@ -1345,7 +1345,7 @@ function render() {
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="hero-ring-track" cx="60" cy="60" r="52"/><circle class="hero-ring-progress" cx="60" cy="60" r="52"/></svg>
             ${clockWidgetHtml('hero')}
           </div>
-          <div class="countdown-card"><span>العدّ التنازلي</span><strong id="prayerCountdown">--:--:--</strong></div>
+          <div class="countdown-card" id="prayerCountdown">${countdownHtml('hero')}</div>
         </div>
         <div class="prayer-list">${prayers.map(p=>`<button class="prayer-item" data-prayer="${p.name}" aria-label="مواقيت الصلاة — ${p.name}"><span class="prayer-symbol">${p.icon}</span><strong>${p.name}</strong><b>${formatClock12(p.time)}</b></button>`).join('')}<button class="prayer-item prayer-item-sunrise" data-prayer="الشروق" aria-label="مواقيت الصلاة — الشروق"><span class="prayer-symbol">${sunriseIcon}</span><strong>الشروق</strong><b id="homeSunriseTime">${formatClock12(prayerSunriseTime)}</b></button></div>
       </section>
@@ -3782,6 +3782,67 @@ function bindClockStylePicker(){
   });
 }
 
+/* ----- العدّاد التنازلي: بلاطات زجاجية بلون شكل الساعة المختار ----- */
+function countdownHtml(variant='hero'){
+  const style=getClockStyle();
+  const vars=`--cd-bg1:${style.bg1};--cd-bg2:${style.bg2};--cd-rim:${style.rim};--cd-accent:${style.accent};--cd-text:${style.text};--cd-muted:${style.muted}`;
+  const group=(label,start)=>`
+      <span class="hl-cd-group">
+        <span class="hl-cd-pair">
+          <span class="hl-cd-tile"><b data-cd-digit="${start}">–</b></span>
+          <span class="hl-cd-tile"><b data-cd-digit="${start+1}">–</b></span>
+        </span>
+        <small class="hl-cd-unit">${label}</small>
+      </span>`;
+  return `<div class="hl-countdown hl-countdown-${variant} cd-empty" data-hl-countdown style="${vars}" role="timer" aria-label="العدّ التنازلي للصلاة القادمة">
+    <div class="hl-cd-head"><i class="hl-cd-dot" aria-hidden="true"></i><span data-cd-label>متبقٍّ على الصلاة القادمة</span></div>
+    <div class="hl-cd-tiles" dir="ltr" aria-hidden="true">
+      ${group('ساعة',0)}
+      <span class="hl-cd-colon"><i></i><i></i></span>
+      ${group('دقيقة',2)}
+      <span class="hl-cd-colon"><i></i><i></i></span>
+      ${group('ثانية',4)}
+    </div>
+    <div class="hl-cd-progress" aria-hidden="true"><i data-cd-progress></i></div>
+  </div>`;
+}
+function updateCountdownWidgets(remaining,nextName,progress){
+  document.querySelectorAll('[data-hl-countdown]').forEach(el=>{
+    const label=el.querySelector('[data-cd-label]');
+    const bar=el.querySelector('[data-cd-progress]');
+    const digits=el.querySelectorAll('[data-cd-digit]');
+    if(remaining===null||remaining===undefined){
+      el.classList.add('cd-empty');el.classList.remove('cd-soon','cd-urgent');
+      if(label)label.textContent='حدّد موقعك لبدء العدّ';
+      digits.forEach(d=>{d.textContent='–';delete d.dataset.value});
+      if(bar)bar.style.width='0%';
+      el.setAttribute('aria-label','العدّ التنازلي: حدّد موقعك لعرض المواقيت');
+      return;
+    }
+    el.classList.remove('cd-empty');
+    el.classList.toggle('cd-soon',remaining<600&&remaining>=60);
+    el.classList.toggle('cd-urgent',remaining<60);
+    const hh=String(Math.floor(remaining/3600)).padStart(2,'0');
+    const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
+    const ss=String(remaining%60).padStart(2,'0');
+    const text=hh+mm+ss;
+    if(label)label.textContent='متبقٍّ على صلاة '+nextName;
+    digits.forEach((d,i)=>{
+      const ch=text[i];
+      if(d.dataset.value===ch)return;
+      const first=d.dataset.value===undefined;
+      d.dataset.value=ch;d.textContent=ch;
+      if(!first){
+        d.classList.remove('cd-tick');
+        void d.offsetWidth;
+        d.classList.add('cd-tick');
+      }
+    });
+    if(bar)bar.style.width=(Math.max(0,Math.min(1,progress||0))*100).toFixed(1)+'%';
+    el.setAttribute('aria-label','متبقٍّ على صلاة '+nextName+' '+hh+' ساعة و'+mm+' دقيقة و'+ss+' ثانية');
+  });
+}
+
 /* ----- الإعدادات ----- */
 let settingsReturnTab='more';
 function getAdhkarReminders(){
@@ -4729,7 +4790,7 @@ function renderPrayer(){
           <div class="prayer-location" id="prayerLocationLabel">${escapeQuranText(getSavedPrayerLocation()?.city||'حدد موقعك')} <span>●</span></div>
           <div class="prayer-next-name" id="prayerFeatureName">الصلاة القادمة</div>
           <strong id="prayerFeatureTime">--:--</strong>
-          <div class="prayer-next-remaining" id="prayerFeatureRemaining">يتم تحديث الوقت حسب موقعك</div>
+          <div class="prayer-next-remaining" id="prayerFeatureRemaining">${countdownHtml('prayer')}</div>
         </div>
         ${clockWidgetHtml('prayer')}
       </section>
@@ -4871,7 +4932,6 @@ if(!introSeen&&!introReducedMotion){
 function updatePrayerClock(){
   const clock=document.getElementById('liveClock');
   const name=document.getElementById('nextPrayerName');
-  const countdown=document.getElementById('prayerCountdown');
   const nowParts=nowInPrayerTimezone();
   updateClockWidgets(nowParts);
   const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m,time:p.time}}).filter(p=>Number.isFinite(p.h)&&Number.isFinite(p.m));
@@ -4881,10 +4941,9 @@ function updatePrayerClock(){
     if(heroNoTime)heroNoTime.style.setProperty('--hero-progress','0');
     const nextTimeEl=document.getElementById('nextPrayerTime');
     if(nextTimeEl)nextTimeEl.textContent='';
-    if(countdown)countdown.textContent='--:--:--';
-    const fn=document.getElementById('prayerFeatureName'),fr=document.getElementById('prayerFeatureRemaining');
+    updateCountdownWidgets(null,'',0);
+    const fn=document.getElementById('prayerFeatureName');
     if(fn)fn.textContent='حدّد موقعك لعرض المواقيت';
-    if(fr)fr.textContent='اختر مدينتك أو فعّل GPS';
     return;
   }
   const current=nowParts.seconds;
@@ -4893,27 +4952,21 @@ function updatePrayerClock(){
   if(next)remaining=next.h*3600+next.m*60-current;
   else{next=schedule[0];remaining=86400-current+next.h*3600+next.m*60}
   remaining=Math.max(0,remaining);
-  const hh=String(Math.floor(remaining/3600)).padStart(2,'0');
-  const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
-  const ss=String(remaining%60).padStart(2,'0');
   if(name)name.textContent=next.name;
   const nextTimeEl=document.getElementById('nextPrayerTime');
   if(nextTimeEl)nextTimeEl.textContent=formatClock12(next.time);
+  const nextAbs=next.h*3600+next.m*60+(next.h*3600+next.m*60>current?0:86400);
+  const prevList=schedule.filter(p=>p.h*3600+p.m*60<=current);
+  const prevAbs=prevList.length?prevList[prevList.length-1].h*3600+prevList[prevList.length-1].m*60:schedule[schedule.length-1].h*3600+schedule[schedule.length-1].m*60-86400;
+  const span=Math.max(1,nextAbs-prevAbs);
+  const progress=Math.max(0,Math.min(1,(current-prevAbs)/span));
   const hero=document.querySelector('.prayer-hero');
-  if(hero){
-    const nextAbs=next.h*3600+next.m*60+(next.h*3600+next.m*60>current?0:86400);
-    const prevList=schedule.filter(p=>p.h*3600+p.m*60<=current);
-    const prevAbs=prevList.length?prevList[prevList.length-1].h*3600+prevList[prevList.length-1].m*60:schedule[schedule.length-1].h*3600+schedule[schedule.length-1].m*60-86400;
-    const span=Math.max(1,nextAbs-prevAbs);
-    hero.style.setProperty('--hero-progress',String(Math.max(0,Math.min(1,(current-prevAbs)/span))));
-  }
-  if(countdown)countdown.textContent=hh+':'+mm+':'+ss;
+  if(hero)hero.style.setProperty('--hero-progress',String(progress));
+  updateCountdownWidgets(remaining,next.name,progress);
   const featureName=document.getElementById('prayerFeatureName');
   const featureTime=document.getElementById('prayerFeatureTime');
-  const featureRemaining=document.getElementById('prayerFeatureRemaining');
   if(featureName)featureName.textContent=next.name+' القادمة';
   if(featureTime)featureTime.innerHTML=formatPrayerTimeMarkup(next.time);
-  if(featureRemaining)featureRemaining.textContent='بعد '+hh+':'+mm+':'+ss;
   updateHomePrayerTimes();
   document.querySelectorAll('.prayer-item[data-prayer]').forEach(chip=>chip.classList.toggle('current',chip.dataset.prayer===next.name));
 }
