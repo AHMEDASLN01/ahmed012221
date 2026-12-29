@@ -1352,11 +1352,11 @@ function render() {
 
       <section class="reading-card" data-action="reading" role="button" tabindex="0" aria-label="متابعة القراءة — سورة ${SURAH_NAMES[lastSurah-1]}"><div class="reading-image"></div><div class="reading-shade"></div><div class="reading-copy"><small>متابعة القراءة</small><h2>سورة ${SURAH_NAMES[lastSurah-1]}</h2><p>${lastPage?'صفحة '+arNum(lastPage)+' من ٦٠٤':'ابدأ من أول السورة'}</p>${lastPage?`<span class="reading-progress" aria-hidden="true"><i style="width:${Math.max(1,Math.round(lastPage/604*100))}%"></i></span>`:''}</div><span class="reading-arrow" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M26 16H7M14 8l-8 8 8 8"/></svg></span></section>
 
-      ${renderHomeTrackCard()}
-      ${renderHomeDailyCards()}
-
       <div class="explore-heading"><span class="explore-ornament" aria-hidden="true"></span><h2>استكشف هلال الدين</h2><span class="explore-ornament" aria-hidden="true"></span></div>
       <section class="explore-grid">${explore.map(x=>`<button class="explore-card ${x[3]}" style="--bg:url('/assets/${x[1]}')" data-explore="${x[0]}" aria-label="${x[0]}"><i aria-hidden="true">${x[2]}</i><b>${x[0]}</b></button>`).join('')}</section>
+
+      ${renderHomeTrackCard()}
+      ${renderHomeDailyCards()}
 
       <div class="bottom-space"></div>
     </main>
