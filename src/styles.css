@@ -2183,7 +2183,7 @@ body:has(.quran-floating-player:not([hidden])) .bottom-nav:not(.nav-hidden){bott
 .quran-mini-seek::-webkit-slider-thumb{-webkit-appearance:none!important;width:10px!important;height:10px!important;border-radius:50%!important;background:#f5dfa2!important;border:2px solid #123321!important;box-shadow:0 0 0 3px #e4c77b30!important}
 .quran-mini-seek::-moz-range-thumb{width:8px!important;height:8px!important;border-radius:50%!important;background:#f5dfa2!important;border:2px solid #123321!important}
 .quran-floating-player audio{display:none!important}
-body:has(.quran-floating-player) .bottom-nav:not(.nav-hidden){bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+body:has(.quran-floating-player:not([hidden])) .bottom-nav:not(.nav-hidden){bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 @media(max-width:520px){
  .quran-floating-player{left:9px!important;right:9px!important;max-width:none!important;padding:9px 11px 8px!important;gap:6px!important;border-radius:17px!important}
  .quran-mini-art{width:41px!important;height:41px!important;border-radius:13px!important}
@@ -8230,7 +8230,7 @@ html[data-theme] .city-alphabet button.active,html[data-theme] .country-picker-a
 .quran-repeat-button.is-on{background:var(--t-accent)!important;color:var(--t-on-accent)!important;border-color:var(--t-accent)!important}
 .quran-floating-player.is-loading .quran-mini-play{opacity:.65;animation:quranDotPulse 1s infinite}
 .mushaf-page-ayah{cursor:pointer}
-body:has(.quran-floating-player) .mushaf-reader{padding-bottom:185px!important}
+body:has(.quran-floating-player:not([hidden])) .mushaf-reader{padding-bottom:185px!important}
 html[data-theme] .quran-verse-button,html[data-theme] .quran-repeat-button{background:var(--t-accent-soft)!important;color:var(--t-accent)!important;border-color:var(--t-border)!important}
 
 /* Player exists only inside the mushaf page; hidden must beat display:flex */
@@ -8400,3 +8400,35 @@ html[data-theme] .qibla-reading p{color:var(--t-muted)!important}
 }
 /* Player loading state follows the theme accent, not fixed green. */
 html[data-theme] .quran-floating-player.is-loading .quran-mini-play{background:linear-gradient(145deg,var(--t-accent),var(--t-accent-2))!important;color:var(--t-on-accent)!important}
+
+/* Bottom navigation — final fixes (Ahmed: «الشريط السفلي لسا فيو مشاكل»).
+   1) The nav must sit at the screen bottom on every screen. A stale rule
+      raised it 104px whenever the (hidden) player element existed in the
+      DOM, so after visiting the mushaf it floated mid-screen everywhere;
+      the raised position now applies only while the player is visible.
+   2) Safe-area inset is honoured on mobile too (a later mobile rule had
+      overridden it with a fixed 10px).
+   3) Hide-on-scroll slides smoothly instead of display:none popping, and
+      the toast clears the bar. */
+.bottom-nav{
+  bottom:max(10px,env(safe-area-inset-bottom,0px))!important;
+  transition:transform .28s ease,opacity .28s ease,visibility .28s!important;
+  will-change:transform;
+}
+body:has(.quran-floating-player:not([hidden])) .bottom-nav:not(.nav-hidden){
+  bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+}
+.bottom-nav.nav-hidden{
+  display:grid!important;
+  transform:translateY(calc(100% + 24px))!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+.toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+@media (prefers-reduced-motion:reduce){
+  .bottom-nav{transition:none!important}
+}
+@media (min-width:651px){
+  .toast{bottom:calc(165px + env(safe-area-inset-bottom,0px))!important}
+}

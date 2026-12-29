@@ -3080,6 +3080,10 @@ function goTab(tab){
   stopQiblaCompass();
   // Any tab (including the surah list) is outside the mushaf page.
   suspendQuranPlayerOutsideReader();
+  // The calendar is an overlay page; never leave it covering a tab screen.
+  document.querySelector('.prayer-calendar-page')?.remove();
+  if (typeof navScrollAccum !== 'undefined') navScrollAccum = 0;
+  window.scrollTo(0, 0);
   activeTab=tab;
   if(tab==='quran')renderQuran();
   else if(tab==='prayer')renderPrayer();
@@ -4473,18 +4477,36 @@ setInterval(()=>{
 setInterval(updatePrayerCardStates,1000);
 setInterval(updateExtraTimeCardStates,15000);
 
-// Track document scrolling (including mobile browsers) and toggle the bar on the first scroll movement.
+// Bottom bar hide-on-scroll, calmed down: it used to vanish instantly on
+// the first 1px downward movement (display:none, no transition), which
+// felt broken/jumpy. Now it hides only after a deliberate downward scroll,
+// reappears on a small upward scroll, and is always visible near the top
+// and bottom of the page. Inner scroll containers never affect it.
 let lastScrollY = document.scrollingElement ? document.scrollingElement.scrollTop : window.pageYOffset;
-const updateBottomNavOnScroll = () => {
+let navScrollAccum = 0;
+const updateBottomNavOnScroll = (event) => {
+  if (event && event.target && event.target !== document && event.target !== window) return;
   const scroller = document.scrollingElement || document.documentElement;
   const currentY = scroller.scrollTop || window.pageYOffset || 0;
   const delta = currentY - lastScrollY;
-  const nav = document.querySelector('.bottom-nav');
-  if (nav) {
-    if (currentY <= 0 || delta < 0) nav.classList.remove('nav-hidden');
-    else if (delta > 0) nav.classList.add('nav-hidden');
-  }
   lastScrollY = currentY;
+  const nav = document.querySelector('.bottom-nav');
+  if (!nav) { navScrollAccum = 0; return; }
+  const maxY = Math.max(0, scroller.scrollHeight - window.innerHeight);
+  if (currentY <= 24 || currentY >= maxY - 48) {
+    nav.classList.remove('nav-hidden');
+    navScrollAccum = 0;
+    return;
+  }
+  if ((delta > 0 && navScrollAccum < 0) || (delta < 0 && navScrollAccum > 0)) navScrollAccum = 0;
+  navScrollAccum += delta;
+  if (navScrollAccum > 28 && currentY > 140) {
+    nav.classList.add('nav-hidden');
+    navScrollAccum = 0;
+  } else if (navScrollAccum < -12) {
+    nav.classList.remove('nav-hidden');
+    navScrollAccum = 0;
+  }
 };
 document.addEventListener('scroll', updateBottomNavOnScroll, { passive: true, capture: true });
 window.addEventListener('scroll', updateBottomNavOnScroll, { passive: true });
