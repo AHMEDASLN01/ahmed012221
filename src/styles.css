@@ -10789,3 +10789,238 @@ html[data-theme] .mushaf-reader .mushaf-toolbar-title{min-width:0;overflow:hidde
 html[data-theme] .quran-floating-meta b{color:var(--t-text)!important}
 html[data-theme] .quran-floating-meta small,html[data-theme] .quran-player-topline,html[data-theme] .quran-mini-time{color:var(--t-muted)!important}
 html[data-theme] .quran-player-live-dot{background:var(--t-accent)!important;box-shadow:0 0 10px var(--t-accent)}
+
+/* ===== Mushaf page interior premium redesign (paper, frame, banner, medallions) =====
+   Paper stays light in every theme; frame/banner/medallion accents harmonize
+   with the active theme (--t-accent) over a constant gold trim. Font sizes,
+   line-height and page padding are untouched so page mapping never shifts. */
+html[data-theme] .mushaf-reader{
+  --mp-gold:#c9a24d;--mp-gold-deep:#9a742f;--mp-gold-soft:#e8d194;
+  --mp-ink:#211b0f;--mp-paper:#f8efdb;
+  --mp-accent-deep:color-mix(in srgb,var(--t-accent) 62%,#2a1d08);
+  --mp-accent-dark:color-mix(in srgb,var(--t-accent) 78%,#000);
+}
+html[data-theme] .mushaf-reader .mushaf-page-content{
+  color:var(--mp-ink)!important;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 42%,transparent 55%,rgba(146,110,52,.16) 88%,rgba(110,80,34,.26) 100%),
+    radial-gradient(ellipse 80% 46% at 50% -6%,rgba(255,255,248,.95),transparent 62%),
+    radial-gradient(ellipse 60% 34% at 12% 96%,rgba(214,182,116,.20),transparent 70%),
+    radial-gradient(ellipse 60% 34% at 88% 4%,rgba(214,182,116,.16),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(150,116,58,.035) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(150,116,58,.028) 0 1px,transparent 1px 4px),
+    linear-gradient(168deg,#fffdf4 0%,#fbf3dd 34%,#f7ecd2 68%,#f2e3c0 100%)!important;
+  border:3px solid var(--mp-accent-deep)!important;
+  outline:1.5px solid var(--mp-gold)!important;outline-offset:3px!important;
+  border-radius:12px;
+  box-shadow:
+    0 30px 60px var(--t-shadow),
+    0 4px 14px rgba(60,42,12,.22),
+    inset 0 0 0 3px #fff9ea,
+    inset 0 0 0 4.5px color-mix(in srgb,var(--mp-gold) 78%,transparent),
+    inset 0 0 0 7px color-mix(in srgb,var(--t-accent) 30%,#f8efdb),
+    inset 0 0 0 8.5px color-mix(in srgb,var(--mp-gold) 55%,transparent),
+    inset 0 0 46px rgba(150,112,48,.20),
+    inset 0 0 120px rgba(120,86,32,.14)!important;
+}
+html[data-theme] .mushaf-reader .mushaf-page-content::before{
+  content:"";position:absolute;inset:11px;pointer-events:none;z-index:1;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--mp-gold-deep) 52%,transparent);
+  box-shadow:inset 0 0 0 1px rgba(255,250,232,.75),inset 0 0 22px rgba(150,112,48,.10);
+}
+html[data-theme] .mushaf-reader .mushaf-page-content::after{
+  content:"";position:absolute;inset:15px;pointer-events:none;z-index:1;border-radius:5px;
+  border:1px dotted color-mix(in srgb,var(--t-accent) 42%,transparent);
+}
+html[data-theme] .mushaf-reader.reader-paper-light .mushaf-page-content{
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 42%,transparent 58%,rgba(150,116,58,.10) 90%,rgba(110,80,34,.16) 100%),
+    radial-gradient(ellipse 80% 46% at 50% -6%,#ffffff,transparent 62%),
+    repeating-linear-gradient(0deg,rgba(150,116,58,.025) 0 1px,transparent 1px 3px),
+    linear-gradient(168deg,#fffef9 0%,#fdf8ec 40%,#faf1dc 100%)!important;
+}
+/* corner rosettes */
+html[data-theme] .mushaf-corner{
+  width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
+  font-size:19px;color:var(--mp-gold-deep);
+  background:radial-gradient(circle at 38% 32%,#fffdf4,#f3e3ba 62%,#e2c98c);
+  border:1px solid color-mix(in srgb,var(--mp-gold-deep) 65%,transparent);
+  box-shadow:0 2px 7px rgba(96,68,20,.30),inset 0 1px 2px #fffdf4,inset 0 -2px 4px rgba(146,110,52,.35);
+  text-shadow:0 1px 0 #fff8e2;z-index:3;
+}
+html[data-theme] .mushaf-corner-tr{top:4px;inset-inline-start:4px}
+html[data-theme] .mushaf-corner-tl{top:4px;inset-inline-end:4px}
+html[data-theme] .mushaf-corner-br{bottom:4px;inset-inline-start:4px}
+html[data-theme] .mushaf-corner-bl{bottom:4px;inset-inline-end:4px}
+/* juz margin tab */
+html[data-theme] .mushaf-juz-marker{
+  position:absolute;top:50%;inset-inline-start:-8px;transform:translateY(-50%);
+  writing-mode:vertical-rl;z-index:4;pointer-events:none;
+  padding:14px 3px;border-radius:8px 0 0 8px;
+  font-family:'IBM Plex Sans Arabic',sans-serif;font-size:10.5px;font-weight:900;letter-spacing:.4px;
+  color:#fff6dd;background:linear-gradient(180deg,var(--mp-accent-dark),var(--mp-accent-deep));
+  border:1px solid var(--mp-gold);border-inline-start:0;
+  box-shadow:-3px 4px 12px rgba(60,42,12,.35),inset 0 1px 0 rgba(255,255,255,.35);
+  text-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+/* geometric pattern strips, top & bottom */
+html[data-theme] .mushaf-reader .mushaf-page-top-ornament,
+html[data-theme] .mushaf-reader .mushaf-page-bottom-ornament{
+  position:relative;z-index:2;border-radius:3px;
+  border-top:2px solid var(--mp-gold)!important;border-bottom:2px solid var(--mp-gold)!important;
+  background:
+    radial-gradient(circle at 50% 50%,#fff3cf 0 1.6px,transparent 2.2px) 0 50%/18px 100% repeat-x,
+    conic-gradient(from 45deg,transparent 0 25%,rgba(255,240,200,.34) 0 50%,transparent 0 75%,rgba(0,0,0,.16) 0) 0 50%/18px 18px repeat-x,
+    linear-gradient(90deg,var(--mp-accent-deep),var(--t-accent) 26%,var(--t-accent-2) 50%,var(--t-accent) 74%,var(--mp-accent-deep))!important;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.38),inset 0 -3px 6px rgba(0,0,0,.38),0 2px 7px rgba(96,68,20,.28);
+}
+/* surah banner cartouche */
+html[data-theme] .mushaf-reader .mushaf-page-surah-title{
+  position:relative;z-index:2;border-radius:8px;
+  color:#fff6dd!important;
+  background:
+    radial-gradient(ellipse 70% 150% at 50% -50%,rgba(255,244,205,.42),transparent 62%),
+    radial-gradient(circle at 50% 50%,rgba(255,240,200,.20) 0 1.4px,transparent 2px) 0 50%/20px 100% repeat-x,
+    conic-gradient(from 45deg,transparent 0 25%,rgba(255,240,200,.13) 0 50%,transparent 0 75%,rgba(0,0,0,.12) 0) 0 50%/20px 20px repeat-x,
+    linear-gradient(90deg,var(--mp-accent-deep),var(--t-accent) 30%,var(--t-accent-2) 52%,var(--t-accent) 72%,var(--mp-accent-deep))!important;
+  border:2px solid var(--mp-gold)!important;
+  outline:1px solid color-mix(in srgb,var(--mp-gold-deep) 80%,transparent)!important;outline-offset:3px!important;
+  box-shadow:0 7px 18px rgba(70,48,12,.34),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 16px rgba(0,0,0,.26),inset 0 0 0 3px rgba(255,244,205,.16)!important;
+}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title::before{
+  content:"";position:absolute;inset:4px;border-radius:5px;pointer-events:none;
+  border:1px solid rgba(255,240,200,.55);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.18);
+}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title b{
+  font-family:'Amiri Quran','Amiri',serif!important;font-weight:700!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.5),0 0 18px rgba(255,232,170,.35);
+}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title span{
+  flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+  font-size:17px!important;color:#5c4210!important;
+  background:radial-gradient(circle at 36% 30%,#fff8dc,#ecd28f 58%,#c9a24d);
+  border:1px solid rgba(120,88,28,.65);
+  box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 1px 2px #fffdf0,inset 0 -3px 6px rgba(120,88,28,.45);
+  text-shadow:0 1px 0 #fff6d8;
+}
+/* basmalah with ornament rules */
+html[data-theme] .mushaf-reader .mushaf-page-basmalah{
+  display:flex!important;align-items:center;gap:14px;position:relative;z-index:2;
+  color:color-mix(in srgb,var(--mp-accent-deep) 72%,var(--mp-ink))!important;
+  font-family:'Amiri Quran','Amiri',serif!important;font-weight:700!important;
+  text-shadow:0 1px 0 rgba(255,252,238,.9),0 2px 10px rgba(201,162,77,.30);
+}
+html[data-theme] .mushaf-reader .mushaf-page-basmalah::before,
+html[data-theme] .mushaf-reader .mushaf-page-basmalah::after{
+  content:"✦";flex:1;font-size:.42em;color:var(--mp-gold-deep);letter-spacing:0;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--mp-gold) 85%,transparent)) left center/100% 1.5px no-repeat;
+  text-shadow:none;
+}
+html[data-theme] .mushaf-reader .mushaf-page-basmalah::before{text-align:left;background-position:right center}
+html[data-theme] .mushaf-reader .mushaf-page-basmalah::after{text-align:right;background:linear-gradient(90deg,color-mix(in srgb,var(--mp-gold) 85%,transparent),transparent) left center/100% 1.5px no-repeat}
+/* verses: ink unchanged in size/leading, richer tone */
+html[data-theme] .mushaf-reader .mushaf-page-verses{
+  position:relative;z-index:2;color:var(--mp-ink)!important;
+  text-shadow:0 .4px 0 rgba(255,252,240,.65);
+}
+html[data-theme] .mushaf-reader.reader-colored-ink .mushaf-page-verses{color:inherit!important}
+/* ayah medallion: eight-point star, gold ring, cream disc */
+html[data-theme] .mushaf-reader .mushaf-verse-medallion{
+  color:var(--mp-accent-deep)!important;
+  filter:drop-shadow(0 1.5px 2.5px rgba(110,80,30,.45));
+  transition:transform .25s ease,filter .25s ease;
+}
+html[data-theme] .mushaf-verse-medallion .medallion-star rect{
+  fill:color-mix(in srgb,var(--t-accent) 26%,#fdf3d8);
+  stroke:var(--mp-gold-deep);stroke-width:2.4;stroke-linejoin:round;
+}
+html[data-theme] .mushaf-verse-medallion .medallion-ring{
+  fill:none;stroke:var(--mp-gold);stroke-width:2.6;
+}
+html[data-theme] .mushaf-verse-medallion .medallion-disc{
+  fill:#fffaf0;stroke:color-mix(in srgb,var(--t-accent) 55%,var(--mp-gold-deep));stroke-width:1.4;
+}
+html[data-theme] .mushaf-verse-medallion .medallion-dots{
+  fill:none;stroke:color-mix(in srgb,var(--mp-gold-deep) 75%,transparent);
+  stroke-width:2.6;stroke-dasharray:.1 6.05;stroke-linecap:round;
+}
+html[data-theme] .mushaf-verse-medallion .medallion-points circle{
+  fill:var(--mp-gold);stroke:var(--mp-gold-deep);stroke-width:1;
+}
+html[data-theme] .mushaf-verse-medallion .medallion-number{
+  fill:color-mix(in srgb,var(--mp-accent-deep) 82%,#3a2a08);
+}
+/* playing ayah: warm gold glow */
+html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current{
+  color:var(--mp-ink)!important;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--mp-gold-soft) 52%,transparent) 14%,color-mix(in srgb,var(--t-accent) 26%,#fdf3d8) 50%,color-mix(in srgb,var(--mp-gold-soft) 52%,transparent) 86%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--mp-gold-deep) 72%,transparent)!important;
+  border-radius:14px!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--mp-gold) 26%,transparent),0 4px 18px color-mix(in srgb,var(--mp-gold) 38%,transparent),inset 0 0 18px rgba(255,240,196,.55)!important;
+}
+html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current .mushaf-verse-medallion{
+  transform:scale(1.14);
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--mp-gold) 85%,transparent)) drop-shadow(0 2px 3px rgba(110,80,30,.5));
+}
+html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current .medallion-disc{fill:#fff0c4}
+html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current .medallion-star rect{
+  fill:color-mix(in srgb,var(--t-accent) 48%,#fdf3d8);
+}
+/* sajdah marker + gradual/tafsir affordances */
+html[data-theme] .mushaf-sajdah-marker{
+  color:var(--mp-accent-deep);font-size:.92em;
+  text-shadow:0 0 9px color-mix(in srgb,var(--mp-gold) 75%,transparent),0 1px 0 #fff8e2;
+}
+html[data-theme] .mushaf-reader.reader-gradual .mushaf-page-ayah:not(.is-revealed) .mushaf-verse-medallion{opacity:.55}
+html[data-theme] .mushaf-reader.reader-gradual .mushaf-page-ayah.is-revealed .mushaf-verse-medallion{opacity:1}
+/* page number cartouche */
+html[data-theme] .mushaf-reader .mushaf-page-number{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 20px;border-radius:999px;
+  font-family:'Amiri',serif;font-size:14.5px;font-weight:700;
+  color:#fff6dd!important;
+  background:linear-gradient(140deg,var(--t-accent),var(--mp-accent-deep))!important;
+  border:1.5px solid var(--mp-gold)!important;
+  box-shadow:0 10px 24px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -5px 10px rgba(0,0,0,.22)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+html[data-theme] .mushaf-reader .mushaf-page-number::before,
+html[data-theme] .mushaf-reader .mushaf-page-number::after{
+  content:"۞";font-size:13px;color:var(--mp-gold-soft);text-shadow:none;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .mushaf-reader .mushaf-verse-medallion{transition:none}
+  html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current .mushaf-verse-medallion{transform:none}
+}
+
+/* mushaf page interior: fixes from screenshot review */
+html[data-theme] .mushaf-reader .mushaf-page-content{
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 42%,transparent 55%,rgba(146,110,52,.15) 88%,rgba(110,80,34,.24) 100%),
+    radial-gradient(ellipse 80% 46% at 50% -6%,rgba(255,255,248,.95),transparent 62%),
+    radial-gradient(ellipse 60% 34% at 12% 96%,rgba(214,182,116,.18),transparent 70%),
+    radial-gradient(ellipse 60% 34% at 88% 4%,rgba(214,182,116,.14),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(150,116,58,.016) 0 1px,transparent 1px 5px),
+    repeating-linear-gradient(90deg,rgba(150,116,58,.013) 0 1px,transparent 1px 6px),
+    linear-gradient(168deg,#fffdf4 0%,#fbf3dd 34%,#f7ecd2 68%,#f2e3c0 100%)!important;
+}
+html[data-theme] .mushaf-juz-marker{
+  inset-inline-start:auto;inset-inline-end:-9px;
+  width:19px;height:86px;padding:0;
+  display:grid;place-items:center;
+  border-radius:0 8px 8px 0;border-inline-start:1px solid var(--mp-gold);border-inline-end:0;
+  box-shadow:3px 4px 12px rgba(60,42,12,.35),inset 0 1px 0 rgba(255,255,255,.35);
+}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title{gap:10px!important}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title b{flex:none;white-space:nowrap}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title span{width:30px;height:30px;font-size:15px!important}
+html[data-theme] .mushaf-reader .mushaf-page-basmalah{gap:9px}
+html[data-theme] .mushaf-basmalah-text{flex:none;white-space:nowrap}
+html[data-theme] .mushaf-reader .mushaf-page-basmalah::before,
+html[data-theme] .mushaf-reader .mushaf-page-basmalah::after{flex:1 1 0;min-width:8px}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title{gap:8px!important;padding-inline:10px!important}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title b{font-size:.94em!important}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title span{width:26px;height:26px;font-size:13px!important}
+html[data-theme] .mushaf-reader .mushaf-page-surah-title b,
+html[data-theme] .mushaf-reader .mushaf-page-basmalah{font-family:'Tanzil Hafs','Amiri Quran','Amiri',serif!important}
