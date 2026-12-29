@@ -98,21 +98,32 @@ function renderQuran(){
   // The player lives only inside the mushaf page: the surah list is outside it.
   suspendQuranPlayerOutsideReader();
   activeTab='quran';setTitle('القرآن الكريم');
+  const lastSurahNum=Math.max(1,Math.min(114,Number(localStorage.getItem('hilal-last-surah'))||1));
+  const lastPageNum=Math.max(0,Math.min(604,Number(localStorage.getItem('hilal-last-page'))||0));
+  const lastSurahName=cleanSurahName(quranMeta.surahs[lastSurahNum-1]?.name||'الفاتحة');
+  const readPct=lastPageNum?Math.max(1,Math.round(lastPageNum/604*100)):0;
   app.innerHTML=`
     <main class="quran-screen" dir="rtl">
       <header class="quran-top">
-        <button class="quran-back" data-quran-back="home" aria-label="العودة">→</button>
-        <div><span class="quran-kicker">مصحف هلال الدين</span><h1>القرآن الكريم</h1></div>
-        <button class="quran-reciter-trigger" id="openQuranReciters" aria-label="أصوات القراء" title="أصوات القراء"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 10v21a7 7 0 1 1-4-6.3V14l22-5v22a7 7 0 1 1-4-6.3V5z"/></svg><span>القراء</span></button>
+        <button class="quran-back" data-quran-back="home" aria-label="العودة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16h19M17 7l9 9-9 9"/></svg></button>
+        <div class="quran-top-copy"><span class="quran-kicker">۞ مصحف هلال الدين ۞</span><h1>القرآن الكريم</h1></div>
+        <button class="quran-reciter-trigger" id="openQuranReciters" aria-label="أصوات القراء" title="أصوات القراء"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 10v21a7 7 0 1 1-4-6.3V14l22-5v22a7 7 0 1 1-4-6.3V5z"/></svg><span>القراء</span><small>${escapeQuranText(quranCurrentReciterName||'')}</small></button>
       </header>
       <section class="quran-intro">
         <div class="quran-intro-pattern">۞</div>
-        <span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+        <span class="quran-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
         <strong>وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ</strong>
         <small>سورة القمر • ١٧</small>
+        <div class="quran-stats" aria-hidden="true"><span><b>١١٤</b> سورة</span><i>✦</i><span><b>٦٢٣٦</b> آية</span><i>✦</i><span><b>٣٠</b> جزءاً</span><i>✦</i><span><b>٦٠٤</b> صفحات</span></div>
       </section>
-      <div class="quran-section-head"><div><h2>فهرس السور</h2><p>المصحف الشريف كاملاً • ١١٤ سورة</p></div><span class="quran-total">٦٢٣٦ آية</span></div>
-      <label class="quran-search"><span>⌕</span><input id="quranSearch" type="search" placeholder="ابحث عن سورة..." value="${escapeQuranText(quranSearch)}"></label>
+      <button type="button" class="quran-continue" id="quranContinue" aria-label="متابعة القراءة — سورة ${escapeQuranText(lastSurahName)}">
+        <span class="quran-continue-medallion" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 8.2C13.9 6.5 11.1 5.7 7 5.7v19.1c4.1 0 6.9.8 9 2.5 2.1-1.7 4.9-2.5 9-2.5V5.7c-4.1 0-6.9.8-9 2.5Z"/><path d="M16 8.2v19.1"/></svg></span>
+        <span class="quran-continue-copy"><small>${lastPageNum?'متابعة القراءة':'ابدأ القراءة'}</small><b>سورة ${escapeQuranText(lastSurahName)}</b><span>${lastPageNum?'صفحة '+arNum(lastPageNum)+' من ٦٠٤ • '+arNum(readPct)+'٪':'من أول المصحف الشريف'}</span>
+        ${lastPageNum?`<span class="quran-continue-progress" aria-hidden="true"><i style="width:${readPct}%"></i></span>`:''}</span>
+        <span class="quran-continue-arrow" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M26 16H7M14 8l-8 8 8 8"/></svg></span>
+      </button>
+      <div class="quran-section-head"><span class="quran-head-ornament" aria-hidden="true"></span><div><h2>فهرس السور</h2><p>المصحف الشريف كاملاً بالرسم العثماني</p></div><span class="quran-head-ornament" aria-hidden="true"></span></div>
+      <label class="quran-search"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="m20 20 7 7"/></svg><input id="quranSearch" type="search" placeholder="ابحث عن سورة بالاسم أو الرقم..." value="${escapeQuranText(quranSearch)}"></label>
       <div id="quran-content" class="quran-content">
         <div class="quran-loading"><span class="quran-spinner"></span><b>جارٍ تجهيز المصحف الشريف...</b><small>يتم تحميل النص بالرسم العثماني</small></div>
       </div>
@@ -120,6 +131,10 @@ function renderQuran(){
     ${quranNav()}<div class="toast" aria-live="polite"></div>`;
   document.querySelector('[data-quran-back]')?.addEventListener('click',()=>{suspendQuranPlayerOutsideReader();activeTab='home';render()});
   document.getElementById('openQuranReciters')?.addEventListener('click',openQuranReciters);
+  document.getElementById('quranContinue')?.addEventListener('click',()=>{
+    const go=()=>{if(lastPageNum>0)renderMushafPage(lastPageNum);else openSurah(lastSurahNum)};
+    if(quranData)go();else loadCompleteQuran().then(()=>{if(quranData)go()});
+  });
   bindBottomNav();
   const search=document.getElementById('quranSearch');
   search?.addEventListener('input',e=>{quranSearch=e.target.value;drawSurahIndex()});
@@ -509,7 +524,9 @@ async function openQuranReciters(){
   modal.dir='rtl';
   modal.innerHTML=`
     <div class="quran-reciter-sheet" role="dialog" aria-modal="true" aria-label="أصوات القراء">
-      <header><div><small>مصحف هلال الدين</small><h2>أصوات القراء</h2><p>اختر شيخك المفضّل واستمع للتلاوة</p></div><button type="button" class="quran-reciter-close" aria-label="إغلاق">×</button></header>
+      <span class="quran-sheet-grab" aria-hidden="true"></span>
+      <header><div><small>۞ مصحف هلال الدين ۞</small><h2>أصوات القراء</h2><p>اختر شيخك المفضّل واستمع للتلاوة</p></div><button type="button" class="quran-reciter-close" aria-label="إغلاق">×</button></header>
+      <label class="quran-reciter-search"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="m20 20 7 7"/></svg><input id="quranReciterSearch" type="search" placeholder="ابحث عن قارئ..."></label>
       <div class="quran-reciter-status" id="quranReciterStatus">جارٍ تحميل أشهر القراء...</div>
       <div class="quran-reciter-grid" id="quranReciterGrid"></div>
       <p class="quran-reciter-status">اختر بطاقة الشيخ فقط؛ التشغيل يكون داخل صفحة المصحف.</p>
@@ -518,6 +535,12 @@ async function openQuranReciters(){
   document.body.appendChild(modal);
   modal.addEventListener('click',e=>{if(e.target===modal)closeQuranReciters()});
   modal.querySelector('.quran-reciter-close').onclick=closeQuranReciters;
+  modal.querySelector('#quranReciterSearch')?.addEventListener('input',e=>{
+    const q=String(e.target.value||'').trim().replace(/[\u064B-\u065F\u0670]/g,'');
+    modal.querySelectorAll('.quran-reciter-card').forEach(card=>{
+      card.style.display=!q||String(card.dataset.reciterName||'').replace(/[\u064B-\u065F\u0670]/g,'').includes(q)?'':'none';
+    });
+  });
   const status=modal.querySelector('#quranReciterStatus');
   const grid=modal.querySelector('#quranReciterGrid');
   const renderReciters=reciters=>{
@@ -526,7 +549,7 @@ async function openQuranReciters(){
     grid.innerHTML=reciters.map((r,i)=>{
       const label=r.translated_name?.name||r.name||'قارئ';
       const initials=Array.from(label).filter(ch=>/[\u0600-\u06ffA-Za-z]/.test(ch)).slice(0,2).join('');
-      return `<button type="button" class="quran-reciter-card" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar"><span>${escapeQuranText(initials||'۞')}</span></span><span><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><i>▶</i></button>`;
+      return `<button type="button" class="quran-reciter-card" style="--i:${Math.min(i,14)}" data-reciter-id="${r.id}" data-reciter-name="${escapeQuranText(label)}"><span class="quran-reciter-avatar"><span>${escapeQuranText(initials||'۞')}</span></span><span class="quran-reciter-copy"><b>${escapeQuranText(label)}</b><small>${i<5?'من أشهر القراء':'رواية حفص • مرتّل'}</small></span><span class="quran-reciter-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m8 17 5.5 5.5L24 11"/></svg></span><i>▶</i></button>`;
     }).join('');
     loadQuranReciterPhotos(reciters,grid);
     // Keep the previously selected reciter visibly highlighted whenever the picker opens.
@@ -984,15 +1007,18 @@ async function playSurahFromIndex(chapter,options={}){
 function drawSurahIndex(){
   const target=document.getElementById('quran-content');
   if(!target||!quranData)return;
-  const normalizeSearch=value=>String(value||'').toLocaleLowerCase('ar').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const normalizeSearch=value=>String(value||'').toLocaleLowerCase('ar').replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   const term=normalizeSearch(quranSearch.trim()).replace(/^سوره\s+/,'');
   const surahs=quranData.surahs.filter(s=>!term||normalizeSearch(s.name).includes(term)||s.englishName.toLowerCase().includes(term)||String(s.number)===term);
-  target.innerHTML=surahs.length?'<div class="surah-grid">'+surahs.map(s=>`
-    <div class="surah-tile" data-surah="${s.number}" role="button" tabindex="0" aria-label="سورة ${escapeQuranText(cleanSurahName(s.name))}">
-      <span class="surah-number">${arNum(s.number)}</span>
-      <span class="surah-details"><b>${escapeQuranText(cleanSurahName(s.name))}</b><small>${s.revelationType==='Meccan'?'مكية':'مدنية'} • ${arNum(s.ayahs?.length||0)} آية</small></span>
+  const lastReadSurah=Math.max(1,Math.min(114,Number(localStorage.getItem('hilal-last-surah'))||1));
+  const rosette=n=>`<svg class="surah-rosette" viewBox="0 0 64 64" aria-hidden="true"><path class="rosette-star" d="M32.0 3.0L40.2 12.1L52.5 11.5L51.9 23.8L61.0 32.0L51.9 40.2L52.5 52.5L40.2 51.9L32.0 61.0L23.8 51.9L11.5 52.5L12.1 40.2L3.0 32.0L12.1 23.8L11.5 11.5L23.8 12.1Z"/><circle class="rosette-ring" cx="32" cy="32" r="16.5"/><circle class="rosette-dots" cx="32" cy="32" r="20"/><text x="32" y="33" text-anchor="middle" dominant-baseline="middle">${arNum(n)}</text></svg>`;
+  target.innerHTML=surahs.length?'<div class="surah-grid">'+surahs.map((s,i)=>`
+    <div class="surah-tile${s.number===lastReadSurah?' is-last-read':''}" style="--i:${Math.min(i,14)}" data-surah="${s.number}" role="button" tabindex="0" aria-label="سورة ${escapeQuranText(cleanSurahName(s.name))}">
+      <span class="surah-number">${rosette(s.number)}</span>
+      <span class="surah-details"><b>${escapeQuranText(cleanSurahName(s.name))}</b><small class="surah-english" dir="ltr">${escapeQuranText(s.englishName||'')}</small>
+      <span class="surah-chips"><i>${s.revelationType==='Meccan'?'مكية':'مدنية'}</i><i>${arNum(s.ayahs?.length||0)} آية</i><i>ص ${arNum(s.ayahs?.[0]?.page||1)}</i><i>ج ${arNum(s.ayahs?.[0]?.juz||1)}</i>${s.number===lastReadSurah?'<i class="surah-last-chip">آخر قراءة</i>':''}</span></span>
       <button type="button" class="surah-play-button" data-play-surah="${s.number}" aria-label="تشغيل سورة ${escapeQuranText(s.name)}" title="فتح السورة وتشغيل التلاوة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2a1 1 0 0 1 0 1.8l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"/></svg></button>
-    </div>`).join('')+'</div>':'<div class="quran-empty">لا توجد سورة بهذا الاسم</div>';
+    </div>`).join('')+'</div>':'<div class="quran-empty"><span class="quran-empty-mark" aria-hidden="true">۞</span>لا توجد سورة بهذا الاسم<small>جرّب اسماً آخر أو رقم السورة</small></div>';
   target.querySelectorAll('[data-surah]').forEach(card=>{
     card.addEventListener('click',event=>{
       if(event.target.closest('[data-play-surah]'))return;
@@ -1091,11 +1117,12 @@ function renderMushafPage(page){
         <button class="mushaf-toolbar-button" id="readerSettings" aria-label="إعدادات القراءة" title="إعدادات القراءة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h24M4 16h24M4 24h24M11 5v6M21 13v6M14 21v6" /></svg></button>
         <button class="mushaf-toolbar-button" id="quranBookmark" aria-label="حفظ موضع القراءة" title="حفظ الموضع"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4.5h16v24L16 23l-8 5.5z"/></svg></button>
         <button class="mushaf-toolbar-button" id="readerPrev" ${selectedPage===604?'disabled':''} aria-label="الصفحة التالية"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg></button>
-        <div class="mushaf-toolbar-title"><h1>سورة ${escapeQuranText(cleanSurahName(currentSurah.surahName))}</h1><p>ج ${juz.toLocaleString('ar-EG')} • ص ${selectedPage.toLocaleString('ar-EG')}</p></div>
+        <div class="mushaf-toolbar-title"><h1>سورة ${escapeQuranText(cleanSurahName(currentSurah.surahName))}</h1><p><span>الجزء ${juz.toLocaleString('ar-EG')}</span><i aria-hidden="true">✦</i><span>صفحة ${selectedPage.toLocaleString('ar-EG')}</span></p></div>
         <button class="mushaf-toolbar-button" id="readerNext" ${selectedPage===1?'disabled':''} aria-label="الصفحة السابقة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg></button>
         <button class="mushaf-toolbar-button mushaf-toolbar-back" id="quranIndexBack" aria-label="العودة إلى فهرس السور"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 16h29M22 5l11 11-11 11"/></svg></button>
       </header>
-      <section class="mushaf-page-content" style="--mushaf-reader-size:${readerFontSize}px"><div class="mushaf-page-top-ornament" aria-hidden="true"></div>
+      <div class="mushaf-progress" aria-hidden="true"><i style="width:${Math.max(1,Math.round(selectedPage/604*100))}%"></i></div>
+      <section class="mushaf-page-content" style="--mushaf-reader-size:${readerFontSize}px"><span class="mushaf-corner mushaf-corner-tr" aria-hidden="true">۞</span><span class="mushaf-corner mushaf-corner-tl" aria-hidden="true">۞</span><span class="mushaf-corner mushaf-corner-br" aria-hidden="true">۞</span><span class="mushaf-corner mushaf-corner-bl" aria-hidden="true">۞</span><div class="mushaf-page-top-ornament" aria-hidden="true"></div>
         ${hasSurahHeading?'':'<div class="mushaf-page-no-heading"></div>'}
         <div class="mushaf-page-verses">${verses}</div><div class="mushaf-page-bottom-ornament" aria-hidden="true"></div>
       </section>
