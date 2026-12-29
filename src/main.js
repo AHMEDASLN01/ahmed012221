@@ -2831,6 +2831,7 @@ const hlIcons={
   history:'<path d="M4 12a8 8 0 1 1 2.3 5.6"/><path d="M4 20v-5h5M12 8v4l3 2"/>',
   heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
   calendar:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  theme:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor" stroke="none"/><path d="M12 21a3 3 0 0 1 3-3h2a4 4 0 0 0 4-4"/>',
   quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>'
 };
 const hlIcon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${hlIcons[name]||hlIcons.adhkar}</svg>`;
@@ -2922,6 +2923,73 @@ function bindHomeDailyCards(){
   if(hadithBtn)hadithBtn.onclick=()=>renderHadithPage('home');
 }
 
+
+/* ----- Themes (المظهر والثيمات) ----- */
+const HILAL_THEMES=[
+  {id:'hilal',name:'هلال الدين',desc:'الأخضر العميق والذهبي، هوية التطبيق الأصلية',meta:'#123527',
+   dots:['#f7f2e3','#e5c98e','#b28a3d','#174431','#0d1a17'],
+   preview:{bg:'#10231e',surface:'#174431',accent:'#e5c98e',text:'#f7f2e3',muted:'#b9c8bc'}},
+  {id:'masculine',name:'الثيم الرجالي',desc:'فخامة ليلية داكنة بلمسات البرونز والعنبر',meta:'#070d16',
+   dots:['#f3ead9','#e0aa6e','#b4763a','#22344a','#070d16'],
+   preview:{bg:'#070d16',surface:'#101b29',accent:'#d29a55',text:'#f3ead9',muted:'#b8ab93'}},
+  {id:'ivory',name:'العاجي',desc:'ضوء اللؤلؤ وخضرة الزيتون ولمسة من النحاس',meta:'#f6f1e3',
+   dots:['#2c2a1e','#5c6b3c','#a9713f','#efe6d0','#fffaf0'],
+   preview:{bg:'#f6f1e3',surface:'#fffaf0',accent:'#a9713f',text:'#2c2a1e',muted:'#5f5a44'}},
+  {id:'feminine',name:'الثيم النسائي',desc:'أناقة حالمة بدرجات اللافندر والوردي الدافئ',meta:'#3d3358',
+   dots:['#fdf3ec','#f2a9a2','#e58bb0','#65588a','#3d3358'],
+   preview:{bg:'#3d3358',surface:'#574b78',accent:'#f2a9a2',text:'#fdf3ec',muted:'#e3cdd8'}}
+];
+function getHilalTheme(){
+  try{const saved=localStorage.getItem('hilal-theme');return HILAL_THEMES.some(t=>t.id===saved)?saved:'hilal'}catch(e){return 'hilal'}
+}
+function applyHilalTheme(id){
+  const theme=HILAL_THEMES.find(t=>t.id===id)||HILAL_THEMES[0];
+  if(theme.id==='hilal')document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme=theme.id;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',theme.meta);
+  try{localStorage.setItem('hilal-theme',theme.id)}catch(e){}
+  return theme;
+}
+function renderThemesPage(){
+  activeTab='more';
+  document.onkeydown=null;
+  const current=getHilalTheme();
+  const previewMock=t=>`
+    <span class="theme-preview" style="background:${t.preview.bg};color:${t.preview.text}" aria-hidden="true">
+      <span class="theme-preview-top"><b>وقار</b><small style="background:${t.preview.surface};color:${t.preview.accent}">٧ أيام</small></span>
+      <span class="theme-preview-hero" style="background:${t.preview.surface}"><i style="background:${t.preview.accent};color:${t.preview.bg}">العصر 02:37 م</i></span>
+      <span class="theme-preview-line" style="background:${t.preview.surface}"></span>
+      <span class="theme-preview-nav" style="background:${t.preview.surface}"><i></i><i></i><i></i><i class="is-on" style="background:${t.preview.accent}"></i></span>
+    </span>`;
+  app.innerHTML=`
+  <main class="hl-screen themes-screen" dir="rtl">
+    ${screenHeader('المظهر والثيمات','اختر ألوان التطبيق التي تناسبك','themesBack')}
+    <section class="themes-list">
+      ${HILAL_THEMES.map(t=>`
+      <button type="button" class="theme-card theme-card-${t.id} ${t.id===current?'is-active':''}" data-theme-pick="${t.id}" aria-pressed="${t.id===current}">
+        ${previewMock(t)}
+        <span class="theme-card-copy">
+          <span class="theme-card-title"><b>${t.name}</b>${t.id===current?'<span class="theme-card-check" aria-hidden="true">✓</span>':''}</span>
+          <small>${t.desc}</small>
+          <span class="theme-dots" aria-hidden="true">${t.dots.map(d=>`<i style="background:${d}"></i>`).join('')}</span>
+          <span class="theme-card-apply">${t.id===current?'المظهر النشط حالياً':'اضغط لتطبيق هذا المظهر'}</span>
+        </span>
+      </button>`).join('')}
+    </section>
+    <div class="hl-bottom-space"></div>
+  </main>
+  ${quranNav()}<div class="toast" aria-live="polite"></div>`;
+  bindBottomNav();
+  document.getElementById('themesBack').onclick=()=>renderMore();
+  document.querySelectorAll('[data-theme-pick]').forEach(btn=>btn.onclick=()=>{
+    const theme=applyHilalTheme(btn.dataset.themePick);
+    renderThemesPage();
+    toast('تم تطبيق مظهر «'+theme.name+'»');
+  });
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
 /* ----- «المزيد» page ----- */
 function renderMore(){
   activeTab='more';
@@ -2953,6 +3021,7 @@ function renderMore(){
       ${card('dua-favorites','heart','مفضلة الأذكار',duaFavCount?arNum(duaFavCount)+' ذكر محفوظ':'لا محفوظات بعد')}
       ${card('hadith-favorites','heart','مفضلة الحديث',hadithFavCount?arNum(hadithFavCount)+' حديث محفوظ':'لا محفوظات بعد')}
       ${card('calendar','calendar','التقويم الهجري','المناسبات والأيام البيض')}
+      ${card('themes','theme','المظهر والثيمات','رجالي • عاجي • نسائي • هلال الدين',true)}
     </section>
     <div class="hl-bottom-space"></div>
   </main>
@@ -2971,7 +3040,8 @@ function renderMore(){
     'prayer-history':()=>openPrayerLogHistory(),
     'dua-favorites':()=>openDuaScreen('more',{favorites:true}),
     'hadith-favorites':()=>renderHadithPage('more',{collection:'favorites'}),
-    calendar:()=>openPrayerCalendar()
+    calendar:()=>openPrayerCalendar(),
+    themes:()=>renderThemesPage()
   };
   document.querySelectorAll('[data-more-action]').forEach(btn=>btn.onclick=()=>actions[btn.dataset.moreAction]?.());
   window.scrollTo({top:0,behavior:'instant'});
