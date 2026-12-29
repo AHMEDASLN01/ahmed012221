@@ -2964,7 +2964,37 @@ const HILAL_THEMES=[
    preview:{bg:'#eef3f8',surface:'#ffffff',accent:'#3d6ea5',text:'#1d2c3d',muted:'#54677c'}},
   {id:'charcoal',name:'الأسود الفحمي',desc:'أناقة الفحم الأسود بلمعان البلاتين',meta:'#101012',
    dots:['#f2f2f4','#d6d6de','#9a9aa6','#26262c','#101012'],
-   preview:{bg:'#101012',surface:'#1b1b1f',accent:'#d6d6de',text:'#f2f2f4',muted:'#b8b8c0'}}
+   preview:{bg:'#101012',surface:'#1b1b1f',accent:'#d6d6de',text:'#f2f2f4',muted:'#b8b8c0'}},
+  {id:'dawn',name:'سماوي الفجر',desc:'أول ضوء الفجر بين زرقة السماء وورد الشفق',meta:'#eaf2fb',
+   dots:['#2b3350','#c94f78','#6a8fd9','#f6e3ea','#fff8f5'],
+   preview:{bg:'#eaf2fb',surface:'#fff8f5',accent:'#c94f78',text:'#2b3350',muted:'#57617f'}},
+  {id:'olive',name:'الزيتوني العميق',desc:'ظلال بساتين الزيتون في ليلٍ هادئ',meta:'#171d0e',
+   dots:['#f0f2df','#b5c46a','#7d8f45','#323d20','#262e18'],
+   preview:{bg:'#171d0e',surface:'#262e18',accent:'#b5c46a',text:'#f0f2df',muted:'#c6cca6'}},
+  {id:'coral',name:'المرجاني',desc:'دفء الشعاب المرجانية وضوء الشاطئ',meta:'#fff0e8',
+   dots:['#47251c','#c94f33','#f0976f','#ffe9db','#fffaf5'],
+   preview:{bg:'#fff0e8',surface:'#fffaf5',accent:'#c94f33',text:'#47251c',muted:'#7a5346'}},
+  {id:'lilac',name:'الليلكي الفاتح',desc:'نسيم الليلك في ربيعٍ مضيء',meta:'#f1ebfb',
+   dots:['#382b52','#7350b8','#b39ddb','#eee5fa','#fbf8ff'],
+   preview:{bg:'#f1ebfb',surface:'#fbf8ff',accent:'#7350b8',text:'#382b52',muted:'#655784'}},
+  {id:'chocolate',name:'البني الشوكولاتي',desc:'عمق الشوكولاتة الداكنة بلمسة كراميل',meta:'#1f130c',
+   dots:['#f7ead9','#d99a5b','#9c6642','#3d281a','#2e1d13'],
+   preview:{bg:'#1f130c',surface:'#2e1d13',accent:'#d99a5b',text:'#f7ead9',muted:'#d8c0a8'}},
+  {id:'mint',name:'النعناعي',desc:'انتعاش أوراق النعناع وصفاء الصباح',meta:'#e8f7ee',
+   dots:['#173d2a','#177a4e','#6fc79a','#e2f4e8','#f7fdf9'],
+   preview:{bg:'#e8f7ee',surface:'#f7fdf9',accent:'#177a4e',text:'#173d2a',muted:'#486c5a'}},
+  {id:'ruby',name:'الأحمر الياقوتي',desc:'بريق الياقوت الأحمر في عتمةٍ فاخرة',meta:'#2b060d',
+   dots:['#fdeeee','#f0718a','#c22a4d','#521222','#3f0a16'],
+   preview:{bg:'#2b060d',surface:'#3f0a16',accent:'#f0718a',text:'#fdeeee',muted:'#efc3cb'}},
+  {id:'honey',name:'العسلي',desc:'حلاوة العسل الذهبي في ضوء النهار',meta:'#fdf3d8',
+   dots:['#42320f','#9a6f0a','#e0b84f','#fbeecb','#fffaf0'],
+   preview:{bg:'#fdf3d8',surface:'#fffaf0',accent:'#9a6f0a',text:'#42320f',muted:'#6f5e35'}},
+  {id:'deepsea',name:'البحري العميق',desc:'غوصٌ في أعماق البحر وزرقته الصافية',meta:'#03222e',
+   dots:['#e6f6fa','#38b6c9','#1c7f96','#0c4054','#07303f'],
+   preview:{bg:'#03222e',surface:'#07303f',accent:'#38b6c9',text:'#e6f6fa',muted:'#a9cdd8'}},
+  {id:'rose',name:'الوردي الليلي',desc:'وردٌ ليلي يتفتح تحت ضوء القمر',meta:'#2a1226',
+   dots:['#fbeef6','#f08ac0','#b84f8f','#4c2345','#3b1a35'],
+   preview:{bg:'#2a1226',surface:'#3b1a35',accent:'#f08ac0',text:'#fbeef6',muted:'#e5bfd9'}}
 ];
 function getHilalTheme(){
   try{const saved=localStorage.getItem('hilal-theme');return HILAL_THEMES.some(t=>t.id===saved)?saved:'masculine'}catch(e){return 'masculine'}
@@ -3047,7 +3077,7 @@ function renderMore(){
       ${card('dua-favorites','heart','مفضلة الأذكار',duaFavCount?arNum(duaFavCount)+' ذكر محفوظ':'لا محفوظات بعد')}
       ${card('hadith-favorites','heart','مفضلة الحديث',hadithFavCount?arNum(hadithFavCount)+' حديث محفوظ':'لا محفوظات بعد')}
       ${card('calendar','calendar','التقويم الهجري','المناسبات والأيام البيض')}
-      ${card('themes','theme','المظهر والثيمات','١٣ مظهرًا بألوان متنوعة',true)}
+      ${card('themes','theme','المظهر والثيمات','٢٣ مظهرًا بألوان متنوعة',true)}
     </section>
     <div class="hl-bottom-space"></div>
   </main>

@@ -13,7 +13,7 @@
       // Apply the saved theme before first paint to avoid a flash of the default look.
       try{
         var hilalTheme=localStorage.getItem('hilal-theme');
-        var hilalMeta={masculine:'#070d16',ivory:'#f6f1e3',feminine:'#3d3358',royal:'#0a1633',emerald:'#04211d',amber:'#f7ead2',blush:'#fbeef0',violet:'#1c0f33',sand:'#f3e7d3',turquoise:'#e3f4f2',burgundy:'#2a0a14',snow:'#eef3f8',charcoal:'#101012'};
+        var hilalMeta={masculine:'#070d16',ivory:'#f6f1e3',feminine:'#3d3358',royal:'#0a1633',emerald:'#04211d',amber:'#f7ead2',blush:'#fbeef0',violet:'#1c0f33',sand:'#f3e7d3',turquoise:'#e3f4f2',burgundy:'#2a0a14',snow:'#eef3f8',charcoal:'#101012',dawn:'#eaf2fb',olive:'#171d0e',coral:'#fff0e8',lilac:'#f1ebfb',chocolate:'#1f130c',mint:'#e8f7ee',ruby:'#2b060d',honey:'#fdf3d8',deepsea:'#03222e',rose:'#2a1226'};
         if(!hilalMeta[hilalTheme])hilalTheme='masculine';
         document.documentElement.dataset.theme=hilalTheme;
         document.documentElement.style.background=hilalMeta[hilalTheme];
