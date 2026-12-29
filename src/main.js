@@ -679,32 +679,43 @@ function seekQuranVerse(delta){
   quranLastTrackedVerse='';
   quranFloatingAudio.play().catch(()=>{});
 }
+// Ahmed's rule: the mushaf text must NOT move during ayah tracking. The
+// highlight is visual only — never scroll, never auto-flip the page. If the
+// playing ayah is on another page, offer a jump chip in the player bar and
+// let Ahmed tap it voluntarily.
+function updateQuranJumpChip(targetPage){
+  const chip=quranFloatingPlayer?.querySelector('#quranJumpChip');
+  if(!chip)return;
+  if(targetPage&&targetPage!==selectedPage){
+    chip.dataset.page=String(targetPage);
+    chip.textContent='الآية في صفحة '+arNum(targetPage)+' — انتقل';
+    chip.hidden=false;
+  }else{
+    chip.hidden=true;
+    delete chip.dataset.page;
+  }
+}
 function syncQuranAyahToAudio(){
-  if(!quranFloatingAudio||!quranAudioChapter||!quranAudioTimestamps.length)return;
+  if(!quranFloatingAudio||!quranAudioChapter||!quranAudioTimestamps.length){updateQuranJumpChip(null);return}
   if(!document.querySelector('.mushaf-reader'))return;
   const now=quranFloatingAudio.currentTime*1000;
   const timing=quranAudioTimestamps.find(item=>now>=Number(item.timestamp_from)&&now<Number(item.timestamp_to));
   if(!timing?.verse_key)return;
   const key=String(timing.verse_key);
-  const isNewVerse=key!==quranLastTrackedVerse;
   const [chapter,verse]=key.split(':').map(Number);
   if(chapter!==quranAudioChapter)return;
-  if(!isNewVerse)return; // timeupdate fires ~4x/sec; nothing to do until verse changes
-  quranLastTrackedVerse=key;quranCurrentVerse=verse;updateQuranPlayerMeta();
   if(!quranPageIndex)buildQuranPageIndex();
-  let targetPage=quranVersePageMap?.get(key)??selectedPage;
-  // Follow the recitation only when the verse changes. If the reader browses
-  // another page, don't pull them back on every audio timeupdate.
-  if(targetPage!==selectedPage){
-    if(isNewVerse)renderMushafPage(targetPage);
-    else return;
-  }
-  document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));
+  const targetPage=quranVersePageMap?.get(key)??selectedPage;
   const current=document.querySelector(`.mushaf-page-ayah[data-verse-key="${key}"]`);
-  if(current){
-    current.classList.add('is-audio-current');
-    if(isNewVerse)current.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
-  }
+  // timeupdate fires ~4x/sec; skip when verse, highlight and chip are settled
+  // (also covers manual page turns landing on the playing ayah's page).
+  const chip=quranFloatingPlayer?.querySelector('#quranJumpChip');
+  const chipSettled=targetPage===selectedPage?!chip||chip.hidden:!!chip&&!chip.hidden&&Number(chip.dataset.page)===targetPage;
+  if(key===quranLastTrackedVerse&&chipSettled&&(targetPage!==selectedPage||current?.classList.contains('is-audio-current')))return;
+  quranLastTrackedVerse=key;quranCurrentVerse=verse;updateQuranPlayerMeta();
+  document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>{if(el!==current)el.classList.remove('is-audio-current')});
+  if(current)current.classList.add('is-audio-current');
+  updateQuranJumpChip(targetPage);
 }
 function saveQuranPlaybackPosition(){
   if(!quranFloatingAudio||!quranAudioChapter||!Number.isFinite(quranFloatingAudio.currentTime))return;
@@ -799,6 +810,7 @@ function ensureQuranFloatingPlayer(){
       <button type="button" id="quranFloatingReciters" class="quran-book-button" aria-label="اختيار القارئ" title="اختيار القارئ">◫</button>
       <button type="button" id="quranMiniPlay" class="quran-mini-play" aria-label="تشغيل أو إيقاف">▶</button>
     </div>
+    <button type="button" id="quranJumpChip" class="quran-jump-chip" hidden></button>
     <div class="quran-mini-progress">
       <span id="quranMiniCurrent" class="quran-mini-time">0:00</span>
       <input id="quranMiniSeek" class="quran-mini-seek" type="range" dir="ltr" min="0" max="1000" value="0" aria-label="تقدم التلاوة">
@@ -857,7 +869,11 @@ function ensureQuranFloatingPlayer(){
   });
   seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
   quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>stopAndCloseQuranPlayer();
-  quranFloatingPlayer.querySelector('#quranStopButton').onclick=()=>{quranFloatingAudio.pause();quranFloatingAudio.currentTime=0;playButton.textContent='▶';quranLastTrackedVerse='';try{localStorage.removeItem(`hilal-quran-resume-${quranCurrentReciterId||'default'}-${quranAudioChapter}`)}catch(error){}};
+  quranFloatingPlayer.querySelector('#quranJumpChip').onclick=event=>{
+    const page=Number(event.currentTarget.dataset.page);
+    if(page&&page!==selectedPage){renderMushafPage(page);syncQuranAyahToAudio();}
+  };
+  quranFloatingPlayer.querySelector('#quranStopButton').onclick=()=>{quranFloatingAudio.pause();quranFloatingAudio.currentTime=0;playButton.textContent='▶';quranLastTrackedVerse='';document.querySelectorAll('.mushaf-page-ayah.is-audio-current').forEach(el=>el.classList.remove('is-audio-current'));updateQuranJumpChip(null);try{localStorage.removeItem(`hilal-quran-resume-${quranCurrentReciterId||'default'}-${quranAudioChapter}`)}catch(error){}};
   quranFloatingPlayer.querySelector('#quranSpeedButton').onclick=event=>{const speeds=[0.75,1,1.25,1.5];const i=speeds.indexOf(quranPlaybackRate);quranPlaybackRate=speeds[(i+1)%speeds.length];quranFloatingAudio.playbackRate=quranPlaybackRate;event.currentTarget.textContent=String(quranPlaybackRate).replace('.5','٫٥').replace('.25','٫٢٥').replace('.75','٫٧٥')+'×';toast('سرعة التلاوة '+event.currentTarget.textContent)};
   quranFloatingPlayer.querySelector('#quranFloatingPrev').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);if(chapter<=1){toast('هذه أول سورة');return}playSurahFromIndex(chapter-1,{fromStart:true});};
   quranFloatingPlayer.querySelector('#quranFloatingNext').onclick=()=>{const chapter=Number(quranFloatingPlayer.dataset.chapter||1);if(chapter>=114){toast('هذه آخر سورة');return}playSurahFromIndex(chapter+1,{fromStart:true});};
@@ -891,6 +907,7 @@ async function playSurahFromIndex(chapter,options={}){
   player.classList.add('is-loading');
   player.querySelector('#quranFloatingTitle').textContent='سورة '+cleanSurahName(title);
   player.querySelector('#quranFloatingReciter').textContent='جارٍ تجهيز تلاوة '+quranCurrentReciterName+'…';
+  updateQuranJumpChip(null);
   player.hidden=false;
   try{
     let url='';
@@ -1170,7 +1187,8 @@ function renderMushafPage(page){
     <div class="toast" aria-live="polite"></div>`;
   document.getElementById('quranIndexBack').onclick=()=>{renderQuran()};
   showQuranPlayerInReader(selectedSurah,Number(pageAyahs.find(a=>Number(a.surahNumber)===Number(selectedSurah))?.numberInSurah)||1);
-  if(quranFloatingAudio&&!quranFloatingAudio.paused)syncQuranAyahToAudio();
+  // Re-apply highlight/jump-chip for the page Ahmed chose; never scrolls.
+  syncQuranAyahToAudio();
   // Navigate the Mushaf one printed page at a time (not one surah at a time).
   const turnPage=direction=>{
     const nextPage=Math.max(1,Math.min(604,selectedPage+direction));
