@@ -1613,13 +1613,121 @@ async function applyPrayerLocation(location){
   updatePrayerClock();
   toast('تم تحديث موقع الصلاة إلى '+location.city);
 }
+/* ----- إعدادات حساب المواقيت والمنطقة الزمنية ----- */
+// Method IDs verified against https://api.aladhan.com/v1/methods
+const PRAYER_METHODS=[
+  {id:'auto',name:'تلقائي حسب الدولة'},
+  {id:3,name:'رابطة العالم الإسلامي'},
+  {id:4,name:'أم القرى — مكة المكرمة'},
+  {id:5,name:'الهيئة المصرية العامة للمساحة'},
+  {id:13,name:'ديانت — تركيا'},
+  {id:23,name:'وزارة الأوقاف — الأردن'},
+  {id:2,name:'الجمعية الإسلامية لأمريكا الشمالية ISNA'},
+  {id:1,name:'جامعة العلوم الإسلامية — كراتشي'},
+  {id:8,name:'منطقة الخليج'},
+  {id:9,name:'الكويت'},
+  {id:10,name:'قطر'},
+  {id:16,name:'دبي — الإمارات'},
+  {id:17,name:'جاكيم — ماليزيا'},
+  {id:11,name:'سنغافورة'},
+  {id:20,name:'إندونيسيا'},
+  {id:18,name:'تونس'},
+  {id:19,name:'الجزائر'},
+  {id:21,name:'المغرب'},
+  {id:12,name:'اتحاد المنظمات الإسلامية — فرنسا'},
+  {id:22,name:'لشبونة — البرتغال'},
+  {id:14,name:'روسيا'},
+  {id:15,name:'لجنة رؤية الهلال العالمية'},
+  {id:7,name:'معهد الجيوفيزياء — طهران'},
+  {id:0,name:'الشيعة الاثنا عشرية — قم'}
+];
+const PRAYER_METHOD_BY_COUNTRY={SA:4,EG:5,TR:13,AE:16,KW:9,QA:10,BH:8,OM:8,MY:17,SG:11,BN:11,ID:20,US:2,CA:2,PK:1,IN:1,BD:1,AF:1,IR:7,JO:23,TN:18,DZ:19,MA:21,FR:12,PT:22,RU:14};
+let prayerTimezone='';
+function getPrayerSettings(){
+  try{
+    const saved=JSON.parse(localStorage.getItem('hilal-prayer-settings')||'{}');
+    return {method:saved.method==='auto'||saved.method===undefined?'auto':Number(saved.method),school:Number(saved.school)===1?1:0};
+  }catch(e){return {method:'auto',school:0}}
+}
+function savePrayerSettings(settings){
+  try{localStorage.setItem('hilal-prayer-settings',JSON.stringify(settings))}catch(e){}
+}
+function resolvePrayerMethod(){
+  const settings=getPrayerSettings();
+  if(settings.method!=='auto'&&Number.isFinite(settings.method))return settings.method;
+  const code=String(getSavedPrayerLocation()?.countryCode||'').toUpperCase();
+  return PRAYER_METHOD_BY_COUNTRY[code]||3;
+}
+function prayerMethodName(id){
+  return PRAYER_METHODS.find(m=>m.id===id)?.name||'رابطة العالم الإسلامي';
+}
+// Current wall-clock time in the prayer location's timezone (falls back to device time).
+function nowInPrayerTimezone(){
+  const now=new Date();
+  if(prayerTimezone){
+    try{
+      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:prayerTimezone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(now);
+      const get=type=>Number(parts.find(p=>p.type===type)?.value)||0;
+      const h=get('hour')%24,m=get('minute'),s=get('second');
+      return {h,m,s,minutes:h*60+m,seconds:h*3600+m*60+s};
+    }catch(e){}
+  }
+  const h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+  return {h,m,s,minutes:h*60+m,seconds:h*3600+m*60+s};
+}
+function prayerDateParam(){
+  // DD-MM-YYYY for the location's current day when its timezone is known.
+  if(prayerTimezone){
+    try{
+      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:prayerTimezone,day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date());
+      const get=type=>parts.find(p=>p.type===type)?.value||'';
+      return get('day')+'-'+get('month')+'-'+get('year');
+    }catch(e){}
+  }
+  const now=new Date();
+  return [String(now.getDate()).padStart(2,'0'),String(now.getMonth()+1).padStart(2,'0'),now.getFullYear()].join('-');
+}
+function renderPrayerSettingsCard(){
+  const settings=getPrayerSettings();
+  const autoName=prayerMethodName(resolvePrayerMethod());
+  return `<section class="prayer-settings-card" aria-label="إعدادات حساب المواقيت">
+    <div class="prayer-settings-head"><h3>طريقة الحساب</h3><span>⚙</span></div>
+    <label class="prayer-settings-row"><span>طريقة حساب المواقيت</span>
+      <select id="prayerMethodSelect">${PRAYER_METHODS.map(m=>`<option value="${m.id}" ${String(settings.method)===String(m.id)?'selected':''}>${escapeQuranText(m.name)}</option>`).join('')}</select>
+    </label>
+    <label class="prayer-settings-row"><span>مذهب العصر</span>
+      <select id="prayerSchoolSelect">
+        <option value="0" ${settings.school===0?'selected':''}>الجمهور (شافعي ومالكي وحنبلي)</option>
+        <option value="1" ${settings.school===1?'selected':''}>الحنفي</option>
+      </select>
+    </label>
+    <p class="prayer-settings-note">${settings.method==='auto'?'الطريقة الحالية تلقائياً: '+escapeQuranText(autoName):'طريقة مخصصة من اختيارك'}${prayerTimezone?' • المنطقة الزمنية للموقع: '+escapeQuranText(prayerTimezone):''}</p>
+  </section>`;
+}
+function bindPrayerSettings(){
+  const methodSelect=document.getElementById('prayerMethodSelect');
+  const schoolSelect=document.getElementById('prayerSchoolSelect');
+  if(!methodSelect||!schoolSelect)return;
+  const apply=()=>{
+    const settings={method:methodSelect.value==='auto'?'auto':Number(methodSelect.value),school:Number(schoolSelect.value)===1?1:0};
+    savePrayerSettings(settings);
+    loadedPrayerTimingKey='';
+    const saved=getSavedPrayerLocation();
+    if(saved&&Number.isFinite(saved.lat)&&Number.isFinite(saved.lon)){
+      loadPrayerTimings(saved.lat,saved.lon).then(()=>{if(document.querySelector('.prayer-settings-card'))renderPrayer()});
+      toast('جارٍ تحديث المواقيت بالطريقة الجديدة');
+    }else toast('حُفظت الإعدادات، حدّد موقعك لتطبيقها');
+  };
+  methodSelect.onchange=apply;
+  schoolSelect.onchange=apply;
+}
 async function loadPrayerTimings(lat,lon){
-  const todayKey=new Date().toISOString().slice(0,10);
-  const requestKey=todayKey+'|'+Number(lat).toFixed(5)+'|'+Number(lon).toFixed(5);
+  const settings=getPrayerSettings(),method=resolvePrayerMethod();
+  const requestKey=prayerDateParam()+'|'+Number(lat).toFixed(5)+'|'+Number(lon).toFixed(5)+'|'+method+'|'+settings.school;
   if(loadedPrayerTimingKey===requestKey)return;
   try{
-    const now=new Date(),date=[String(now.getDate()).padStart(2,'0'),String(now.getMonth()+1).padStart(2,'0'),now.getFullYear()].join('-');
-    const response=await fetch('https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=13');
+    const date=prayerDateParam();
+    const response=await fetch('https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method='+method+'&school='+settings.school);
     const payload=await response.json();
     if(payload.code!==200||!payload.data?.timings)throw new Error('Prayer timings unavailable');
     const t=payload.data.timings;
@@ -1628,11 +1736,12 @@ async function loadPrayerTimings(lat,lon){
     prayerSunriseTime=String(t.Sunrise||'').slice(0,5);
     prayerMidnightTime=String(t.Midnight||'').slice(0,5);
     loadedPrayerTimingKey=requestKey;
+    prayerTimezone=payload.data?.meta?.timezone||prayerTimezone;
     try{
       const savedLocation=JSON.parse(localStorage.getItem('hilal-prayer-location')||'null')||{};
       const timingKey=[savedLocation.countryCode||'',savedLocation.province||'',savedLocation.city||'',Number(lat).toFixed(4),Number(lon).toFixed(4)].join('|');
       const timingCache=JSON.parse(localStorage.getItem('hilal-prayer-timings')||'{}');
-      timingCache[timingKey]={date,values,timezone:payload.data?.meta?.timezone||'',savedAt:Date.now()};
+      timingCache[timingKey]={date,values,timezone:payload.data?.meta?.timezone||'',method,school:settings.school,savedAt:Date.now()};
       localStorage.setItem('hilal-prayer-timings',JSON.stringify(timingCache));
     }catch(error){}
     document.querySelectorAll('.prayer-time-row[data-prayer-card]').forEach((row,i)=>{
@@ -1663,7 +1772,7 @@ async function locatePrayerByGPS(){
       const city=a.city||a.town||a.village||a.municipality||a.county||'موقعي الحالي';
       const province=a.state||a.region||a.province||'';
       const country=a.country||'';
-      await applyPrayerLocation({countryName:country,province,city,lat:latitude,lon:longitude});
+      await applyPrayerLocation({countryName:country,countryCode:String(a.country_code||'').toUpperCase(),province,city,lat:latitude,lon:longitude});
     }catch(error){
       await applyPrayerLocation({countryName:'موقعي الحالي',province:'',city:'موقعي الحالي',lat:latitude,lon:longitude});
     }
@@ -1681,8 +1790,7 @@ function restorePrayerLocation(){
 function updatePrayerCardStates(){
   const rows=document.querySelectorAll('.prayer-time-row[data-prayer-card]');
   if(!rows.length)return;
-  const now=new Date();
-  const currentMinute=now.getHours()*60+now.getMinutes();
+  const currentMinute=nowInPrayerTimezone().minutes;
   const schedule=prayers.map(p=>{
     const match=String(p.time||'').match(/^(\d{1,2}):(\d{2})$/);
     if(!match)return null;
@@ -1717,7 +1825,7 @@ function updateExtraTimeCardStates(){
   const sunrise=toMinutes(prayerSunriseTime);
   const sunset=toMinutes(prayers.find(p=>p.name==='المغرب')?.time);
   if(sunrise===null||sunset===null||sunrise===sunset)return;
-  const now=new Date(),current=now.getHours()*60+now.getMinutes();
+  const current=nowInPrayerTimezone().minutes;
   const isDaytime=sunrise<sunset
     ? current>=sunrise&&current<sunset
     : current>=sunrise||current<sunset;
@@ -2440,6 +2548,77 @@ function saveDuaProgress(section,index,completed){
 }
 function getDuaReaderFontSize(){try{const saved=Number(localStorage.getItem('hilal-dua-font-size'));return saved?Math.max(23,Math.min(42,saved)):null}catch(e){return null}}
 
+/* ----- مشاركة الذكر كصورة ----- */
+function wrapCanvasText(ctx,text,maxWidth){
+  const words=String(text).split(/\s+/).filter(Boolean);
+  const lines=[];let line='';
+  for(const word of words){
+    const test=line?line+' '+word:word;
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}
+    else line=test;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+async function shareDuaAsImage(section,item){
+  try{
+    if(document.fonts?.ready)await document.fonts.ready;
+    const size=1080,canvas=document.createElement('canvas');
+    canvas.width=size;canvas.height=size;
+    const ctx=canvas.getContext('2d');
+    const gradient=ctx.createLinearGradient(0,0,size,size);
+    gradient.addColorStop(0,'#1d5c40');gradient.addColorStop(.55,'#123527');gradient.addColorStop(1,'#0b2017');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,size,size);
+    // Decorative gold frame
+    ctx.strokeStyle='#b28a3d';ctx.lineWidth=5;ctx.strokeRect(42,42,size-84,size-84);
+    ctx.strokeStyle='rgba(229,201,142,.55)';ctx.lineWidth=2;ctx.strokeRect(62,62,size-124,size-124);
+    // Crescent mark
+    ctx.save();ctx.translate(size/2,168);
+    ctx.fillStyle='#e5c98e';ctx.beginPath();ctx.arc(0,0,44,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#16382a';ctx.beginPath();ctx.arc(20,-12,38,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.textAlign='center';ctx.direction='rtl';
+    ctx.fillStyle='#e5c98e';ctx.font='700 44px "IBM Plex Sans Arabic",sans-serif';
+    ctx.fillText(section.title,size/2,282);
+    // Dhikr text, shrinking to fit
+    const maxWidth=size-220,maxHeight=470;
+    let fontSize=66,lines=[],lineHeight=0;
+    while(fontSize>=30){
+      ctx.font=fontSize+'px Amiri,serif';
+      lines=wrapCanvasText(ctx,item,maxWidth);
+      lineHeight=fontSize*1.9;
+      if(lines.length*lineHeight<=maxHeight)break;
+      fontSize-=4;
+    }
+    ctx.fillStyle='#fbf7ea';
+    let y=size/2-(lines.length*lineHeight)/2+fontSize;
+    for(const line of lines){ctx.fillText(line,size/2,y);y+=lineHeight}
+    // Footer branding
+    ctx.strokeStyle='rgba(229,201,142,.6)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(size/2-130,size-196);ctx.lineTo(size/2+130,size-196);ctx.stroke();
+    ctx.fillStyle='#e5c98e';ctx.font='700 52px Amiri,serif';
+    ctx.fillText('هلال الدين',size/2,size-128);
+    ctx.fillStyle='rgba(247,242,227,.75)';ctx.font='500 30px "IBM Plex Sans Arabic",sans-serif';
+    ctx.fillText('نورٌ يرافق يومك',size/2,size-82);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw new Error('canvas blob failed');
+    const file=new File([blob],'hilal-aldeen-dhikr.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:section.title,text:section.title});
+    }else{
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=url;link.download='hilal-aldeen-dhikr.png';
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      toast('تم تنزيل صورة الذكر');
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    toast('تعذّرت مشاركة الصورة من المتصفح');
+  }
+}
+
 function renderDuaItemPage(section){
  document.body.classList.add('dua-reading-active');
  const index=Math.max(0,Math.min(section.items.length-1,Number(duaSelectedItemIndex)||0));
@@ -2462,7 +2641,7 @@ function renderDuaItemPage(section){
  '<div class="dua-clean-progress" aria-label="تقدم الأذكار">'+segments+'</div>'+
  '<article class="dua-clean-card"><p class="dua-clean-text"'+(readerFontSize?' style="font-size:'+readerFontSize+'px"':'')+'>'+escapeQuranText(item)+'</p></article>'+
  '<div class="dua-clean-count-wrap"><button class="dua-clean-count'+(done>=countTarget?' is-complete':'')+'" id="duaReaderCount" aria-label="اضغط للعد"><span>'+done+'</span><i>/</i><b>'+countTarget+'</b></button><small>اضغط للعد</small><button class="dua-clean-reset" id="duaReaderReset" '+(done?'':'hidden')+'>↺ إعادة العد</button></div>'+
- '<nav class="dua-clean-actions"><button class="dua-clean-next" id="duaReaderNext">'+(index>=section.items.length-1?'إنهاء ✓':'التالي')+'</button><button id="duaReaderShare" aria-label="مشاركة">↗</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button class="dua-clean-previous" id="duaReaderPrevious" '+(index<=0?'disabled':'')+'>السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
+ '<nav class="dua-clean-actions"><button class="dua-clean-next" id="duaReaderNext">'+(index>=section.items.length-1?'إنهاء ✓':'التالي')+'</button><button id="duaReaderShare" aria-label="مشاركة نص">↗</button><button id="duaReaderShareImage" aria-label="مشاركة كصورة">🖼</button><button id="duaReaderCopy" aria-label="نسخ">▢</button><button class="dua-clean-previous" id="duaReaderPrevious" '+(index<=0?'disabled':'')+'>السابق</button></nav></main><div class="toast" aria-live="polite"></div>';
  const goBack=()=>{duaSelectedItemIndex=null;duaSelectedSection=null;duaShowFavorites=false;duaCurrentCount=0;renderDua()};
  document.getElementById('duaReaderBack').onclick=goBack;
  document.getElementById('duaReaderInfo').onclick=()=>toast(section.title+' • الذكر '+(index+1)+' من '+section.items.length);
@@ -2472,6 +2651,7 @@ function renderDuaItemPage(section){
  document.getElementById('duaReaderReset').onclick=()=>{duaCurrentCount=0;renderDuaItemPage(section)};
  document.getElementById('duaReaderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(item);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}};
  document.getElementById('duaReaderShare').onclick=async()=>{try{const shareText=section.title+'\n\n'+item;if(navigator.share)await navigator.share({title:section.title,text:shareText});else{await navigator.clipboard.writeText(shareText);toast('تم نسخ النص للمشاركة')}}catch(e){}};
+ document.getElementById('duaReaderShareImage').onclick=()=>shareDuaAsImage(section,item);
  document.getElementById('duaReaderNext').onclick=()=>{if(index<section.items.length-1){duaSelectedItemIndex=index+1;duaCurrentCount=0;renderDuaItemPage(section)}else{saveDuaProgress(section,index,true);duaSelectedItemIndex=null;duaSelectedSection=null;duaShowFavorites=false;duaCurrentCount=0;renderDua();toast('أتممت '+section.title+' اليوم، تقبل الله')}};
  document.getElementById('duaReaderPrevious').onclick=()=>{if(index>0){duaSelectedItemIndex=index-1;duaCurrentCount=0;renderDuaItemPage(section)}};
  document.onkeydown=e=>{if(e.key==='ArrowLeft'){document.getElementById('duaReaderNext')?.click()}else if(e.key==='ArrowRight'&&index>0){duaSelectedItemIndex=index-1;duaCurrentCount=0;renderDuaItemPage(section)}else if(e.key==='Escape')goBack()};
@@ -3148,18 +3328,42 @@ function renderKhatmaPage(returnTab='more'){
 const LIBRARY_TOPICS=[
   {id:'prophets',title:'قصص الأنبياء',desc:'٢٥ نبياً ورد ذكرهم في القرآن',entries:[
     {title:'آدم عليه السلام',body:'أبو البشر، خلقه الله من طين وعلّمه الأسماء، وأمر الملائكة بالسجود له، ثم أهبط إلى الأرض بعد أكله من الشجرة، فتاب الله عليه.',ref:'البقرة ٣٠–٣٩ • الأعراف ١١–٢٥'},
+{title:'إدريس عليه السلام',body:'من أوائل الأنبياء بعد آدم، وصفه الله بالصديق النبي، ورفعه مكاناً علياً، وكان يأمر أهله بالصلاة والزكاة.',ref:'مريم ٥٦–٥٧ • الأنبياء ٨٥'},
     {title:'نوح عليه السلام',body:'لبث في قومه ألف سنة إلا خمسين عاماً يدعوهم إلى التوحيد، فكذبوه، فأمره الله بصنع الفلك، ونجّاه ومن آمن معه من الطوفان.',ref:'هود ٣٦–٤٩ • العنكبوت ١٤'},
+    {title:'هود عليه السلام',body:'أرسله الله إلى قوم عاد أصحاب القوة والبنيان، فدعاهم إلى التوحيد وحذّرهم، فكذبوه فأهلكهم الله بريح صرصر عاتية ونجّاه ومن آمن معه.',ref:'هود ٥٠–٦٠ • الأحقاف ٢١–٢٦'},
+    {title:'صالح عليه السلام',body:'أرسله الله إلى ثمود، وجعل لهم الناقة آية، فعقروها واستكبروا، فأخذتهم الصيحة ونجّى الله صالحاً والذين آمنوا معه.',ref:'هود ٦١–٦٨ • الشعراء ١٤١–١٥٩'},
     {title:'إبراهيم عليه السلام',body:'خليل الرحمن، حطّم أصنام قومه ودعاهم إلى عبادة الله وحده، وابتلاه الله بذبح ابنه فصدّق الرؤيا ففداه الله بذبح عظيم، ورفع قواعد البيت مع إسماعيل.',ref:'الأنبياء ٥١–٧٠ • الصافات ١٠٠–١٠٧ • البقرة ١٢٧'},
+    {title:'لوط عليه السلام',body:'ابن أخي إبراهيم، أرسله الله إلى قومه ينهاهم عن الفاحشة التي سبقوا بها العالمين، فكذبوه، فنجّاه الله وأهله إلا امرأته وأهلك قومه.',ref:'هود ٧٧–٨٣ • العنكبوت ٢٨–٣٥'},
+    {title:'إسماعيل عليه السلام',body:'ابن إبراهيم من هاجر، صبر على الذبح صغيراً ففداه الله، ورفع مع أبيه قواعد البيت، وكان صادق الوعد يأمر أهله بالصلاة والزكاة.',ref:'مريم ٥٤–٥٥ • البقرة ١٢٧ • الصافات ١٠٢–١٠٧'},
+    {title:'إسحاق عليه السلام',body:'ابن إبراهيم من سارة، بشّرت به الملائكة على كبر أبويه، وجعله الله نبياً من الصالحين وأبا يعقوب.',ref:'هود ٧١ • الصافات ١١٢–١١٣'},
+    {title:'يعقوب عليه السلام',body:'ابن إسحاق وجدّ بني إسرائيل، ابتلي بفقد يوسف سنين فصبر صبراً جميلاً حتى جمعه الله بابنه وردّ بصره.',ref:'يوسف ٨٤–٩٦ • البقرة ١٣٢–١٣٣'},
+    {title:'أيوب عليه السلام',body:'ضرب الله به المثل في الصبر، ابتلي في ماله وأهله وصحته سنين، فدعا ربه فكشف ضره وآتاه أهله ومثلهم معهم رحمة وذكرى للعابدين.',ref:'الأنبياء ٨٣–٨٤ • ص ٤١–٤٤'},
+    {title:'ذو الكفل عليه السلام',body:'ذكره الله مع إسماعيل وإدريس في الصابرين، وأدخله في رحمته وجعله من الأخيار، وقيل كان نبياً من أنبياء بني إسرائيل.',ref:'الأنبياء ٨٥–٨٦ • ص ٤٨'},
+    {title:'شعيب عليه السلام',body:'أرسله الله إلى أهل مدين يأمرهم بالتوحيد وإيفاء الكيل والميزان وترك بخس الناس أشياءهم، فكذبوه فأخذتهم الرجفة.',ref:'هود ٨٤–٩٥ • الأعراف ٨٥–٩٣'},
     {title:'يوسف عليه السلام',body:'أُلقي في الجب صغيراً، ثم بيع في مصر وابتلي بالسجن، فصبر وأحسن، حتى مكّنه الله في الأرض وجمعه بأبيه يعقوب وإخوته.',ref:'سورة يوسف كاملة'},
     {title:'موسى عليه السلام',body:'كليم الله، أرسله إلى فرعون بآيات بيّنات، فعبر ببني إسرائيل البحر، وأنزل الله عليه التوراة، وقاد قومه في التيه.',ref:'طه ٩–٩٨ • القصص ٣–٤٣'},
+    {title:'هارون عليه السلام',body:'أخو موسى ووزيره، آتاه الله النبوة إجابة لدعاء موسى، وشاركه دعوة فرعون وبني إسرائيل، وكان أفصح لساناً.',ref:'طه ٢٩–٣٦ • الفرقان ٣٥'},
+    {title:'داود عليه السلام',body:'آتاه الله الملك والحكمة وعلّمه صنعة لبوس، وسخّر معه الجبال والطير يسبّحن، وأنزل عليه الزبور، وقتل جالوت وهو فتى.',ref:'البقرة ٢٥١ • سبأ ١٠–١١ • ص ١٧–٢٦'},
+    {title:'سليمان عليه السلام',body:'ابن داود، آتاه الله ملكاً لا ينبغي لأحد من بعده، وعلّمه منطق الطير وسخّر له الجن والريح، وجاءته ملكة سبأ مسلمة.',ref:'النمل ١٥–٤٤ • ص ٣٠–٤٠'},
+    {title:'إلياس عليه السلام',body:'أرسله الله إلى قومه ينهاهم عن عبادة بعل ويدعوهم إلى الله أحسن الخالقين، فكذبوه إلا عباد الله المخلصين.',ref:'الصافات ١٢٣–١٣٢'},
+    {title:'اليسع عليه السلام',body:'من أنبياء بني إسرائيل، ذكره الله مع إسماعيل وإدريس وذي الكفل في الصابرين، وفضّله على العالمين.',ref:'الأنعام ٨٦ • ص ٤٨'},
+    {title:'يونس عليه السلام',body:'أرسله الله إلى أهل نينوى، فخرج مغاضباً فالتقمه الحوت، فنادى في الظلمات فنجّاه الله، وآمن قومه فمتّعهم إلى حين.',ref:'الأنبياء ٨٧–٨٨ • يونس ٩٨ • الصافات ١٣٩–١٤٨'},
+    {title:'زكريا عليه السلام',body:'كفل مريم في المحراب، ودعا ربه على كبره أن يهبه ذرية طيبة، فبشّرته الملائكة بيحيى مصدقاً بكلمة من الله.',ref:'آل عمران ٣٧–٤١ • مريم ٢–١١'},
+    {title:'يحيى عليه السلام',body:'ابن زكريا، آتاه الله الحكم صبياً، وكان سيداً وحصوراً ونبياً من الصالحين، باراً بوالديه ولم يكن جباراً عصياً.',ref:'مريم ١٢–١٥ • آل عمران ٣٩'},
     {title:'عيسى عليه السلام',body:'وُلد من مريم البتول بلا أب، وتكلم في المهد، وأيّده الله بمعجزات بإذنه، وهو عبد الله ورسوله وكلمته ألقاها إلى مريم.',ref:'مريم ١٦–٣٦ • آل عمران ٤٥–٥٩'},
     {title:'محمد ﷺ',body:'خاتم الأنبياء والمرسلين، أرسله الله رحمة للعالمين، وأنزل عليه القرآن، فبلّغ الرسالة وأدى الأمانة حتى أتم الله به الدين.',ref:'الأحزاب ٤٠ • الأنبياء ١٠٧ • المائدة ٣'}
   ]},
-  {id:'seerah',title:'السيرة النبوية',desc:'محطات من حياة النبي ﷺ',entries:[
+  {id:'seerah',title:'السيرة النبوية',desc:'١٢ محطة من حياة النبي ﷺ',entries:[
     {title:'المولد والنشأة',body:'وُلد النبي ﷺ في مكة عام الفيل، يتيم الأب ثم فقد أمه صغيراً، فكفله جده عبد المطلب ثم عمه أبو طالب، وعُرف قبل البعثة بالصادق الأمين.',ref:'سيرة ابن هشام • الرحيق المختوم'},
+    {title:'الزواج من خديجة',body:'عمل ﷺ في تجارة خديجة بنت خويلد رضي الله عنها، فتزوجها وهو في الخامسة والعشرين، وكانت أول من آمن به وواسته بمالها ونفسها حتى توفيت عام الحزن.',ref:'سيرة ابن هشام • صحيح البخاري'},
     {title:'البعثة',body:'نزل عليه الوحي في غار حراء وهو في الأربعين بأول سورة العلق، فبدأ الدعوة إلى التوحيد سراً ثم جهراً، ولقي وأصحابه الأذى في مكة.',ref:'العلق ١–٥ • المدثر ١–٧'},
+    {title:'الإسراء والمعراج',body:'أسرى الله بنبيه ﷺ ليلاً من المسجد الحرام إلى المسجد الأقصى، ثم عُرج به إلى السماوات، وفُرضت الصلوات الخمس في تلك الليلة.',ref:'الإسراء ١ • النجم ١٣–١٨ • صحيح مسلم'},
+    {title:'بيعتا العقبة',body:'بايع نفر من أهل يثرب النبي ﷺ عند العقبة في موسم الحج على الإسلام والنصرة، فكانت البيعة الثانية مقدمة للهجرة وقيام دولة الإسلام في المدينة.',ref:'سيرة ابن هشام • الرحيق المختوم'},
     {title:'الهجرة إلى المدينة',body:'هاجر ﷺ مع أبي بكر الصديق إلى المدينة المنورة، فأسس فيها مجتمعاً يقوم على الأخوة والعدل، وبنى المسجد النبوي.',ref:'التوبة ٤٠ • سيرة ابن هشام'},
     {title:'غزوة بدر الكبرى',body:'في السنة الثانية للهجرة انتصر المسلمون وهم قلة على قريش في بدر، وسماها الله يوم الفرقان.',ref:'الأنفال ٥–١٩ • آل عمران ١٢٣'},
+    {title:'غزوة أحد',body:'في السنة الثالثة للهجرة خرج المسلمون لملاقاة قريش عند جبل أحد، فكانت الغلبة أولاً ثم انقلبت لمخالفة الرماة أمر النبي ﷺ، واستشهد حمزة وسبعون من الصحابة.',ref:'آل عمران ١٢١–١٧٩'},
+    {title:'غزوة الخندق',body:'في السنة الخامسة تحزّبت قبائل العرب على المدينة، فحفر المسلمون الخندق بمشورة سلمان الفارسي، وردّ الله الأحزاب خائبين بغير قتال.',ref:'الأحزاب ٩–٢٧'},
+    {title:'صلح الحديبية',body:'في السنة السادسة خرج ﷺ معتمراً فصدّته قريش، فعقد معهم صلحاً عشر سنين بدا فيه التنازل، وسماه الله فتحاً مبيناً لما ترتب عليه من انتشار الدعوة.',ref:'الفتح ١–٢٧'},
     {title:'فتح مكة',body:'في السنة الثامنة للهجرة دخل ﷺ مكة فاتحاً متواضعاً، وعفا عن أهلها، وطهّر الكعبة من الأصنام.',ref:'الفتح ١ • النصر ١–٣'},
     {title:'حجة الوداع والوفاة',body:'حج ﷺ في السنة العاشرة وخطب الناس خطبته الجامعة، ثم توفي في المدينة في السنة الحادية عشرة بعد أن أتم الله به الدين.',ref:'المائدة ٣ • صحيح البخاري'}
   ]},
@@ -3222,7 +3426,7 @@ function drawLibraryPage(){
   }else{
     const row=(action,title,desc)=>`<button type="button" class="hl-list-row" data-library-action="${action}"><span><b>${title}</b><small>${desc}</small></span><span class="hl-list-arrow">‹</span></button>`;
     body=`<section class="hl-list">
-      ${row('allah-names','أسماء الله الحسنى','٩٩ اسماً بالدليل')}
+      ${row('allah-names','أسماء الله الحسنى','٩٩ اسماً ومعانيها')}
       ${LIBRARY_TOPICS.map(t=>row(t.id,t.title,t.desc)).join('')}
       ${row('calendar','التقويم الهجري','تحويل التاريخ والمناسبات')}
       ${row('quiz','اختبر معلوماتك','أسئلة عن سور القرآن')}
@@ -3245,7 +3449,7 @@ function drawLibraryPage(){
   };
   document.querySelectorAll('[data-library-action]').forEach(btn=>btn.onclick=()=>{
     const action=btn.dataset.libraryAction;
-    if(action==='allah-names')openDuaScreen('library',{section:'ext-allah-names'});
+    if(action==='allah-names')renderAllahNamesPage();
     else if(action==='calendar')openPrayerCalendar();
     else if(action==='deceased')openDuaScreen('library',{query:'الميت'});
     else{libraryView.topic=action;libraryView.quizIndex=0;libraryView.quizScore=0;libraryView.quizAnswered=null;drawLibraryPage()}
@@ -3261,6 +3465,165 @@ function drawLibraryPage(){
   const quizRestart=document.getElementById('quizRestart');
   if(quizRestart)quizRestart.onclick=()=>{libraryView.quizIndex=0;libraryView.quizScore=0;libraryView.quizAnswered=null;drawLibraryPage()};
   window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ----- أسماء الله الحسنى ----- */
+const ALLAH_NAMES=[
+['الرحمن','ذو الرحمة الواسعة التي وسعت كل شيء'],
+['الرحيم','المنعم على عباده المؤمنين برحمته الخاصة'],
+['الملك','المتصرف في ملكه كيف يشاء، له الملك كله'],
+['القدوس','المنزه عن كل نقص وعيب'],
+['السلام','السالم من كل عيب، ومسلّم عباده من الظلم'],
+['المؤمن','المصدّق رسله، المؤمِّن عباده من الخوف'],
+['المهيمن','الرقيب الحافظ على كل شيء'],
+['العزيز','الغالب الذي لا يُقهر، ذو العزة الكاملة'],
+['الجبار','العالي على خلقه، الجابر لكسير القلوب'],
+['المتكبر','المتعالي عن صفات الخلق ونقائصهم'],
+['الخالق','المبدع لكل شيء من العدم'],
+['البارئ','الخالق بريئاً من التفاوت والعيب'],
+['المصور','الذي صوّر المخلوقات كيف شاء'],
+['الغفار','كثير المغفرة لذنوب عباده'],
+['القهار','الغالب لكل شيء، الخاضع له كل موجود'],
+['الوهاب','كثير العطاء بلا عوض ولا مقابل'],
+['الرزاق','المتكفل بأرزاق جميع الخلائق'],
+['الفتاح','الذي يفتح أبواب الرحمة والرزق، ويحكم بين عباده بالحق'],
+['العليم','المحيط علمه بكل شيء ظاهراً وباطناً'],
+['القابض','الذي يقبض الرزق والأرواح بحكمته'],
+['الباسط','الذي يبسط الرزق لمن يشاء من عباده'],
+['الخافض','الذي يخفض الجبارين والمتكبرين'],
+['الرافع','الذي يرفع أولياءه بالطاعات والدرجات'],
+['المعز','الذي يهب العزة لمن يشاء'],
+['المذل','الذي يذل من يشاء بعدله'],
+['السميع','الذي يسمع كل شيء لا يخفى عليه صوت'],
+['البصير','الذي يرى كل شيء وإن دقّ وصغر'],
+['الحكم','العدل في قضائه، لا معقب لحكمه'],
+['العدل','المنزه عن الظلم في أحكامه وأفعاله'],
+['اللطيف','البر بعباده، العالم بدقائق الأمور'],
+['الخبير','المحيط ببواطن الأمور وخفاياها'],
+['الحليم','الذي لا يعاجل العصاة بالعقوبة'],
+['العظيم','ذو العظمة والجلال في ذاته وصفاته'],
+['الغفور','الساتر لذنوب عباده المتجاوز عنها'],
+['الشكور','الذي يجازي على العمل القليل بالثواب الكثير'],
+['العلي','المتعالي فوق خلقه بذاته وقدره وقهره'],
+['الكبير','الأكبر من كل شيء، ذو الكبرياء'],
+['الحفيظ','الحافظ لكل شيء من الزوال والاختلال'],
+['المقيت','الموصل لكل مخلوق قوته، المقتدر على كل شيء'],
+['الحسيب','الكافي عباده، المحاسب لهم على أعمالهم'],
+['الجليل','ذو الجلال والعظمة والكمال'],
+['الكريم','كثير الخير والعطاء بلا مقابل'],
+['الرقيب','المطلع على كل شيء لا يغيب عنه شيء'],
+['المجيب','الذي يجيب دعاء من دعاه'],
+['الواسع','الذي وسع كل شيء رحمة وعلماً وغنى'],
+['الحكيم','المحكم لخلقه وأمره، يضع الأشياء مواضعها'],
+['الودود','المحب لأوليائه، المحبوب في قلوبهم'],
+['المجيد','ذو المجد والشرف والسعة في الكرم'],
+['الباعث','الذي يبعث الخلق يوم القيامة للحساب'],
+['الشهيد','الحاضر الذي لا يغيب عنه شيء'],
+['الحق','الثابت الذي لا يزول، وكل ما سواه باطل'],
+['الوكيل','المتكفل بأمور عباده، الكافي من توكل عليه'],
+['القوي','تام القدرة لا يعجزه شيء'],
+['المتين','شديد القوة الذي لا يلحقه تعب ولا مشقة'],
+['الولي','الناصر لعباده المؤمنين المتولي أمورهم'],
+['الحميد','المستحق للحمد والثناء في كل حال'],
+['المحصي','الذي أحصى كل شيء عدداً وعلماً'],
+['المبدئ','الذي بدأ الخلق وأنشأه أول مرة'],
+['المعيد','الذي يعيد الخلق بعد الموت للبعث'],
+['المحيي','الذي يهب الحياة لمن يشاء'],
+['المميت','الذي قدّر الموت على خلقه'],
+['الحي','كامل الحياة الذي لا يموت أبداً'],
+['القيوم','القائم بنفسه، المقيم لشؤون خلقه'],
+['الواجد','الغني الذي لا يفتقر إلى شيء'],
+['الماجد','ذو المجد والكرم والشرف الواسع'],
+['الواحد','المنفرد بالألوهية والربوبية لا شريك له'],
+['الأحد','المتفرد بكل كمال، لا مثيل له ولا نظير'],
+['الصمد','السيد الذي يُقصد في الحوائج، الغني عن كل أحد'],
+['القادر','تام القدرة على كل شيء'],
+['المقتدر','كامل القدرة الذي لا يمتنع عليه شيء'],
+['المقدم','الذي يقدم من يشاء من عباده بفضله'],
+['المؤخر','الذي يؤخر من يشاء بعدله وحكمته'],
+['الأول','الذي ليس قبله شيء'],
+['الآخر','الذي ليس بعده شيء، الباقي بعد فناء خلقه'],
+['الظاهر','الذي ليس فوقه شيء، الظاهر بآياته'],
+['الباطن','الذي ليس دونه شيء، المحتجب عن الأبصار'],
+['الوالي','المالك للأشياء المتصرف فيها'],
+['المتعالي','المنزه عن كل ما لا يليق به'],
+['البر','كثير الإحسان واللطف بعباده'],
+['التواب','الذي يقبل توبة عباده مرة بعد مرة'],
+['المنتقم','الذي ينتقم من العصاة بعدله'],
+['العفو','الذي يمحو السيئات ويتجاوز عنها'],
+['الرؤوف','شديد الرحمة والرأفة بعباده'],
+['مالك الملك','المتصرف في الملك يؤتيه من يشاء وينزعه ممن يشاء'],
+['ذو الجلال والإكرام','المستحق للتعظيم والإجلال، المكرم لأوليائه'],
+['المقسط','العدل في حكمه الذي ينصف المظلوم'],
+['الجامع','الذي يجمع الخلائق ليوم الحساب'],
+['الغني','المستغني عن كل ما سواه'],
+['المغني','الذي يغني من يشاء من عباده'],
+['المانع','الذي يمنع العطاء عمن يشاء بحكمته'],
+['الضار','الذي يقدّر الضر على من يشاء بعدله'],
+['النافع','الذي يقدّر النفع لمن يشاء بفضله'],
+['النور','نور السماوات والأرض وهادي أهلهما'],
+['الهادي','الذي يهدي من يشاء إلى الحق'],
+['البديع','المبدع للخلق على غير مثال سابق'],
+['الباقي','الدائم الذي لا يفنى ولا يزول'],
+['الوارث','الباقي بعد فناء الخلق، إليه يرجع كل شيء'],
+['الرشيد','المرشد لخلقه إلى مصالحهم بحكمته'],
+['الصبور','الذي لا يعاجل العصاة بالعقوبة ويمهلهم']
+];
+let allahNamesQuery='';
+function renderAllahNamesPage(){
+  activeTab='more';
+  document.onkeydown=null;
+  allahNamesQuery='';
+  app.innerHTML=`
+  <main class="hl-screen names-screen" dir="rtl">
+    ${screenHeader('أسماء الله الحسنى','٩٩ اسماً ومعانيها','namesBack')}
+    <p class="names-intro">قال ﷺ: «إن لله تسعة وتسعين اسماً، مائة إلا واحداً، من أحصاها دخل الجنة» <small>متفق عليه</small></p>
+    <label class="hl-search"><span>⌕</span><input id="namesSearch" type="search" placeholder="ابحث عن اسم أو معنى..." autocomplete="off"></label>
+    <section class="names-grid" id="namesGrid"></section>
+    <button type="button" class="hl-primary-btn names-dua-btn" id="namesDuaBtn">ادعُ الله بأسمائه — قسم الأذكار</button>
+    <div class="hl-bottom-space"></div>
+  </main>
+  ${quranNav()}<div class="toast" aria-live="polite"></div>`;
+  bindBottomNav();
+  const drawGrid=()=>{
+    const query=normalizeDuaSearchText(allahNamesQuery.trim());
+    const list=ALLAH_NAMES.map((entry,i)=>({name:entry[0],meaning:entry[1],number:i+1}))
+      .filter(entry=>!query||normalizeDuaSearchText(entry.name+' '+entry.meaning).includes(query));
+    const grid=document.getElementById('namesGrid');
+    grid.innerHTML=list.length?list.map(entry=>`<button type="button" class="name-card" data-name-number="${entry.number}"><small>${arNum(entry.number)}</small><b>${escapeQuranText(entry.name)}</b></button>`).join('')
+      :'<p class="hl-empty">لا توجد نتائج مطابقة لبحثك</p>';
+    grid.querySelectorAll('[data-name-number]').forEach(btn=>btn.onclick=()=>openAllahNameSheet(Number(btn.dataset.nameNumber)));
+  };
+  drawGrid();
+  document.getElementById('namesSearch').addEventListener('input',e=>{allahNamesQuery=e.target.value;drawGrid()});
+  document.getElementById('namesBack').onclick=()=>{libraryView.topic=null;drawLibraryPage()};
+  document.getElementById('namesDuaBtn').onclick=()=>openDuaScreen('library',{section:'ext-allah-names'});
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function openAllahNameSheet(number){
+  const entry=ALLAH_NAMES[number-1];
+  if(!entry)return;
+  document.querySelector('.name-sheet-overlay')?.remove();
+  const overlay=document.createElement('div');
+  overlay.className='name-sheet-overlay';
+  overlay.innerHTML=`<div class="name-sheet" role="dialog" aria-modal="true" aria-label="${escapeQuranText(entry[0])}">
+    <button type="button" class="name-sheet-close" aria-label="إغلاق">×</button>
+    <small class="name-sheet-number">الاسم ${arNum(number)} من ٩٩</small>
+    <h2>${escapeQuranText(entry[0])}</h2>
+    <p class="name-sheet-meaning">${escapeQuranText(entry[1])}</p>
+    <p class="name-sheet-dua">يا ${escapeQuranText(entry[0]==='ذو الجلال والإكرام'?'ذا الجلال والإكرام':entry[0].replace(/^ال/,''))}، نسألك بكل اسم هو لك أن ترحمنا وتغفر لنا وتتقبل منا.</p>
+    <div class="name-sheet-actions">
+      <button type="button" id="nameSheetCopy">نسخ المعنى</button>
+      <button type="button" id="nameSheetShare">مشاركة</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  const close=()=>overlay.remove();
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  overlay.querySelector('.name-sheet-close').onclick=close;
+  const text=entry[0]+': '+entry[1];
+  overlay.querySelector('#nameSheetCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('تم نسخ الاسم ومعناه')}catch(e){toast('تعذر النسخ من المتصفح')}};
+  overlay.querySelector('#nameSheetShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'أسماء الله الحسنى',text});else{await navigator.clipboard.writeText(text);toast('تم نسخ النص للمشاركة')}}catch(e){}};
 }
 
 function renderPrayer(){
@@ -3314,12 +3677,14 @@ function renderPrayer(){
           <strong id="prayerMidnightTime">--:--</strong>
         </article>
       </section>
+      ${renderPrayerSettingsCard()}
       <section class="prayer-log-heading"><h2>سجل الصلاة</h2><span>✦</span></section>\n      ${renderPrayerLogCard()}
       <div class="prayer-screen-space"></div>
     </main>
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">${navItems.map(t=>`<button class="nav-item ${activeTab===t[0]?'active':''}" data-tab="${t[0]}"><span class="nav-icon">${t[1]}</span><b>${t[2]}</b></button>`).join('')}</nav>
     <div class="toast" aria-live="polite"></div>`;
   bind();
+  bindPrayerSettings();
   updatePrayerCardStates();
   updateExtraTimeCardStates();
   const sunrise=document.getElementById('prayerSunriseTime');
@@ -3335,10 +3700,13 @@ function schedulePrayerReminder(name){
   if(prayerReminderTimers[name])clearTimeout(prayerReminderTimers[name]);
   if(localStorage.getItem('hilal-prayer-reminder-'+name)!=='1'||!('Notification' in window)||Notification.permission!=='granted')return;
   const prayer=prayers.find(p=>p.name===name);if(!prayer)return;
-  const index=prayers.indexOf(prayer),parts=prayer.time.split(':').map(Number);
-  let hour=parts[0];
-  const now=new Date(),target=new Date();target.setHours(hour,parts[1],0,0);if(target<=now)target.setDate(target.getDate()+1);
-  prayerReminderTimers[name]=setTimeout(()=>{new Notification('حان وقت صلاة '+name,{body:'مواقيت الصلاة - هلال الدين'});schedulePrayerReminder(name)},target-now);
+  const [hour,minute]=prayer.time.split(':').map(Number);
+  if(!Number.isFinite(hour)||!Number.isFinite(minute))return;
+  // Prayer times are wall-clock in the location timezone; count down in that frame.
+  const targetSeconds=hour*3600+minute*60;
+  let delaySeconds=targetSeconds-nowInPrayerTimezone().seconds;
+  if(delaySeconds<=0)delaySeconds+=86400;
+  prayerReminderTimers[name]=setTimeout(()=>{new Notification('حان وقت صلاة '+name,{body:'مواقيت الصلاة - هلال الدين'});schedulePrayerReminder(name)},delaySeconds*1000);
 }
 function bind(){
   bindBottomNav();
@@ -3379,54 +3747,61 @@ function bind(){
     toast('الميزة قيد التجهيز');
   });
 }
-// Keep the complete app (including its bottom navigation) hidden until the intro finishes.
-document.documentElement.classList.add('intro-active');
-document.body.classList.add('intro-active');
-render();
-
-// Cinematic branded welcome screen shown once when the app opens.
-const welcome = document.createElement('section');
-welcome.className = 'welcome-screen welcome-pending';
-welcome.innerHTML = `
-  <div class="welcome-stars"></div>
-  <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
-  <div class="welcome-emblem"><span>H</span><i>✦</i></div>
-  <div class="welcome-brand"><strong>هلال الدين</strong><span>HILAL ALDEEN</span></div>
-  <div class="welcome-rule"><i></i></div>
-  <p class="welcome-tagline">نورٌ يرافق يومك</p>
-`;
-// First show the standalone H mark, then reveal the existing full welcome screen.
-const introMark = document.createElement('section');
-introMark.className = 'intro-h-screen';
-introMark.innerHTML = '<div class="intro-h-mark">H</div>';
-document.body.appendChild(introMark);
-document.body.appendChild(welcome);
-window.setTimeout(()=>{
-  introMark.classList.add('intro-h-exit');
-  welcome.classList.remove('welcome-pending');
-},1100);
-window.setTimeout(()=>introMark.remove(),1650);
-window.setTimeout(()=>welcome.classList.add('welcome-exit'),3650);
-window.setTimeout(()=>{
-  welcome.remove();
-  document.documentElement.classList.remove('intro-active');
-  document.body.classList.remove('intro-active');
-},4450);
+// Welcome intro: once per session, short, and skipped for reduced-motion users.
+const introSeen=(()=>{try{return sessionStorage.getItem('hilal-intro-seen')==='1'}catch(e){return false}})();
+const introReducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!introSeen&&!introReducedMotion){
+  document.documentElement.classList.add('intro-active');
+  document.body.classList.add('intro-active');
+  render();
+  const welcome = document.createElement('section');
+  welcome.className = 'welcome-screen welcome-pending';
+  welcome.innerHTML = `
+    <div class="welcome-stars"></div>
+    <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
+    <div class="welcome-emblem"><span>H</span><i>✦</i></div>
+    <div class="welcome-brand"><strong>هلال الدين</strong><span>HILAL ALDEEN</span></div>
+    <div class="welcome-rule"><i></i></div>
+    <p class="welcome-tagline">نورٌ يرافق يومك</p>
+  `;
+  const introMark = document.createElement('section');
+  introMark.className = 'intro-h-screen';
+  introMark.innerHTML = '<div class="intro-h-mark">H</div>';
+  document.body.appendChild(introMark);
+  document.body.appendChild(welcome);
+  try{sessionStorage.setItem('hilal-intro-seen','1')}catch(e){}
+  window.setTimeout(()=>{
+    introMark.classList.add('intro-h-exit');
+    welcome.classList.remove('welcome-pending');
+  },450);
+  window.setTimeout(()=>introMark.remove(),700);
+  window.setTimeout(()=>welcome.classList.add('welcome-exit'),1250);
+  window.setTimeout(()=>{
+    welcome.remove();
+    document.documentElement.classList.remove('intro-active');
+    document.body.classList.remove('intro-active');
+  },1600);
+}else{
+  render();
+}
 
 // Keep every prayer clock and countdown in sync with the selected GPS location.
 function updatePrayerClock(){
-  const now=new Date();
   const clock=document.getElementById('liveClock');
   const name=document.getElementById('nextPrayerName');
   const countdown=document.getElementById('prayerCountdown');
-  if(clock)clock.textContent=new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(now);
+  const nowParts=nowInPrayerTimezone();
+  if(clock){
+    const suffix=nowParts.h<12?'ص':'م',displayHour=nowParts.h%12||12;
+    clock.textContent=String(displayHour).padStart(2,'0')+':'+String(nowParts.m).padStart(2,'0')+' '+suffix;
+  }
   const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m,time:p.time}});
-  const current=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  const current=nowParts.seconds;
   let next=schedule.find(p=>p.h*3600+p.m*60>current);
-  const target=new Date(now);
-  if(!next){next=schedule[0];target.setDate(target.getDate()+1)}
-  target.setHours(next.h,next.m,0,0);
-  const remaining=Math.max(0,Math.floor((target-now)/1000));
+  let remaining;
+  if(next)remaining=next.h*3600+next.m*60-current;
+  else{next=schedule[0];remaining=86400-current+next.h*3600+next.m*60}
+  remaining=Math.max(0,remaining);
   const hh=String(Math.floor(remaining/3600)).padStart(2,'0');
   const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
   const ss=String(remaining%60).padStart(2,'0');
