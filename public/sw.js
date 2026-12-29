@@ -5,7 +5,7 @@
      because Vite asset filenames are hashed and unknown at authoring time).
    - APIs (prayer timings, hadith CDN, Quran API): network-first, cache fallback.
    - Audio streams and range requests are never cached. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = 'hilal-shell-' + VERSION;
 const ASSET_CACHE = 'hilal-assets-' + VERSION;
 const API_CACHE = 'hilal-api-' + VERSION;
@@ -18,7 +18,12 @@ const API_HOSTS = [
   'api.alquran.cloud',
   'api.quran.com',
   'api.mp3quran.net',
-  'restcountries.com'
+  'www.mp3quran.net',
+  'restcountries.com',
+  'nominatim.openstreetmap.org',
+  'photon.komoot.io',
+  'overpass-api.de',
+  'aa.usno.navy.mil'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const AUDIO_RE = /\.(mp3|wav|ogg|m4a|aac|flac)(\?|$)/i;
@@ -82,9 +87,13 @@ async function navigationHandler(request) {
       return response;
     })
     .catch(() => null);
-  const response = await network;
+  // Network-first, but never hang on a slow connection when a cached shell exists.
+  const timeout = new Promise(resolve => setTimeout(() => resolve(null), 3500));
+  const response = cached ? await Promise.race([network, timeout]) : await network;
   if (response) return response;
   if (cached) return cached;
+  const late = await network;
+  if (late) return late;
   return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>هلال الدين</title><body style="font-family:sans-serif;text-align:center;padding:3rem"><h1>هلال الدين</h1><p>أنت غير متصل بالإنترنت حالياً. افتح التطبيق مرة واحدة وأنت متصل ليُحفظ للعمل دون اتصال.</p></body></html>',
     { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
