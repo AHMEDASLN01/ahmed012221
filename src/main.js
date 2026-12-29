@@ -1343,7 +1343,7 @@ function render() {
         <div class="next-prayer">
           <div class="hero-ring" role="img" aria-label="الوقت المتبقي للصلاة القادمة">
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="hero-ring-track" cx="60" cy="60" r="52"/><circle class="hero-ring-progress" cx="60" cy="60" r="52"/></svg>
-            <div class="digital-clock"><span>الساعة الآن</span><strong id="liveClock">--:--</strong><small class="clock-next-label">متبقٍّ على الصلاة</small></div>
+            ${clockWidgetHtml('hero')}
           </div>
           <div class="countdown-card"><span>العدّ التنازلي</span><strong id="prayerCountdown">--:--:--</strong></div>
         </div>
@@ -3580,6 +3580,145 @@ function renderThemesPage(returnTo='more',keepScroll=false){
 
 /* ----- «المزيد» page ----- */
 
+/* ----- أشكال الساعة (١٠ شبابي + ١٠ بناتي) ----- */
+const CLOCK_STYLES=[
+  // شبابي
+  {id:'bronze-night',group:'masculine',name:'البرونزي الليلي',type:'digital',shape:'circle',bg1:'#16233a',bg2:'#070d16',rim:'#e0aa6e',accent:'#e0aa6e',text:'#fff8eb',muted:'rgba(255,248,235,.72)',hand:'#f3ead9'},
+  {id:'charcoal-platinum',group:'masculine',name:'الفحمي البلاتيني',type:'analog',shape:'circle',marker:'tick',handStyle:'sword',bg1:'#26262c',bg2:'#101012',rim:'#d6d6de',accent:'#d6d6de',text:'#f2f2f4',muted:'rgba(242,242,244,.6)',hand:'#f2f2f4'},
+  {id:'royal-silver',group:'masculine',name:'الملكي الفضي',type:'analog',shape:'circle',marker:'roman',handStyle:'classic',bg1:'#16295c',bg2:'#0a1633',rim:'#c9d4e8',accent:'#a9c2e8',text:'#eef3ff',muted:'rgba(238,243,255,.65)',hand:'#eef3ff'},
+  {id:'emerald-night',group:'masculine',name:'الزمردي الليلي',type:'analog',shape:'circle',marker:'dot',handStyle:'rounded',bg1:'#0a3a32',bg2:'#04211d',rim:'#3fae94',accent:'#5fd3b3',text:'#eafff6',muted:'rgba(234,255,246,.62)',hand:'#eafff6'},
+  {id:'burgundy-segment',group:'masculine',name:'العنابي الرقمي',type:'segment',shape:'squircle',bg1:'#3d1020',bg2:'#1c060e',rim:'#e0aa9e',accent:'#f0b8a6',text:'#ffe9e2',muted:'rgba(255,233,226,.62)',hand:'#ffe9e2'},
+  {id:'carbon',group:'masculine',name:'الكربوني',type:'segment',shape:'squircle',carbon:true,bg1:'#23272e',bg2:'#0c0e11',rim:'#4b5563',accent:'#7dd3fc',text:'#e8f6ff',muted:'rgba(232,246,255,.58)',hand:'#e8f6ff'},
+  {id:'steel',group:'masculine',name:'الفولاذي',type:'analog',shape:'circle',marker:'baton',handStyle:'sword',bg1:'#e8edf2',bg2:'#b9c4d0',rim:'#7c8a99',accent:'#33506e',text:'#1d2c3d',muted:'rgba(29,44,61,.6)',hand:'#1d2c3d'},
+  {id:'amber-arabic',group:'masculine',name:'العنبري العربي',type:'analog',shape:'circle',marker:'arabic',handStyle:'classic',bg1:'#4a2c10',bg2:'#241203',rim:'#e8b45a',accent:'#f2c66d',text:'#fff3d6',muted:'rgba(255,243,214,.62)',hand:'#fff3d6'},
+  {id:'deep-sea-ring',group:'masculine',name:'البحري العميق',type:'ring',shape:'circle',bg1:'#0c4054',bg2:'#03222e',rim:'#38b6c9',accent:'#38b6c9',text:'#e6f6fa',muted:'rgba(230,246,250,.62)',hand:'#e6f6fa'},
+  {id:'black-gold',group:'masculine',name:'الأسود الذهبي',type:'analog',shape:'circle',marker:'minimal',handStyle:'thin',bg1:'#1a1a1a',bg2:'#050505',rim:'#d4af37',accent:'#d4af37',text:'#f7ead0',muted:'rgba(247,234,208,.55)',hand:'#e9c766'},
+  // بناتي
+  {id:'lavender',group:'feminine',name:'اللافندر',type:'analog',shape:'circle',marker:'dot',handStyle:'rounded',bg1:'#6a5b96',bg2:'#3d3358',rim:'#f2a9a2',accent:'#f2a9a2',text:'#fdf3ec',muted:'rgba(253,243,236,.65)',hand:'#fdf3ec'},
+  {id:'blush-rosegold',group:'feminine',name:'الوردي الذهبي',type:'gradient',shape:'circle',bg1:'#fff0f2',bg2:'#fbd9de',rim:'#d99a8c',accent:'#c2516b',text:'#8c3550',muted:'rgba(140,53,80,.62)',hand:'#8c3550'},
+  {id:'lilac-petal',group:'feminine',name:'الليلكي',type:'analog',shape:'circle',marker:'petal',handStyle:'thin',bg1:'#fbf8ff',bg2:'#e7dcfa',rim:'#b39ddb',accent:'#7350b8',text:'#382b52',muted:'rgba(56,43,82,.58)',hand:'#5b4396'},
+  {id:'coral-peach',group:'feminine',name:'المرجاني',type:'digital',shape:'squircle',bg1:'#fff6ee',bg2:'#ffd9c4',rim:'#f0976f',accent:'#c94f33',text:'#7a2d1a',muted:'rgba(122,45,26,.6)',hand:'#7a2d1a'},
+  {id:'mint',group:'feminine',name:'النعناعي',type:'analog',shape:'circle',marker:'tick',handStyle:'rounded',bg1:'#f7fdf9',bg2:'#cdeeda',rim:'#6fc79a',accent:'#177a4e',text:'#173d2a',muted:'rgba(23,61,42,.55)',hand:'#14532d'},
+  {id:'snow-pearl',group:'feminine',name:'الثلجي اللؤلؤي',type:'analog',shape:'circle',marker:'dot',handStyle:'thin',bg1:'#ffffff',bg2:'#dbe7f2',rim:'#a9c2da',accent:'#3d6ea5',text:'#1d2c3d',muted:'rgba(29,44,61,.55)',hand:'#2c4a68'},
+  {id:'rose-night',group:'feminine',name:'الوردي الليلي',type:'segment',shape:'circle',glow:true,bg1:'#4c2345',bg2:'#2a1226',rim:'#f08ac0',accent:'#f08ac0',text:'#ffe6f4',muted:'rgba(255,230,244,.62)',hand:'#ffe6f4'},
+  {id:'honey-cream',group:'feminine',name:'العسلي الكريمي',type:'analog',shape:'circle',marker:'arabic',handStyle:'classic',bg1:'#fffaf0',bg2:'#f7e3b0',rim:'#e0b84f',accent:'#9a6f0a',text:'#5c430c',muted:'rgba(92,67,12,.58)',hand:'#7a5808'},
+  {id:'turquoise-ring',group:'feminine',name:'الفيروزي',type:'ring',shape:'circle',bg1:'#f4fbfa',bg2:'#bfe8e2',rim:'#2aa79b',accent:'#0f766e',text:'#123c3a',muted:'rgba(18,60,58,.58)',hand:'#123c3a'},
+  {id:'violet-stars',group:'feminine',name:'البنفسجي النجمي',type:'analog',shape:'circle',marker:'star',handStyle:'classic',bg1:'#382266',bg2:'#1c0f33',rim:'#b79ced',accent:'#d9c8ff',text:'#f1eafd',muted:'rgba(241,234,253,.62)',hand:'#f1eafd'}
+];
+function getClockStyle(){
+  try{const saved=localStorage.getItem('hilal-clock-style');return CLOCK_STYLES.find(s=>s.id===saved)||CLOCK_STYLES[0]}catch(e){return CLOCK_STYLES[0]}
+}
+function clockAngles(parts){
+  const s=parts.s,m=parts.m+s/60,h=(parts.h%12)+m/60;
+  return {hour:h*30,minute:m*6,second:s*6};
+}
+function clockMarkersHtml(style){
+  const marker=style.marker||'tick';
+  let out='';
+  for(let i=0;i<12;i++){
+    const a=i*30*Math.PI/180,sin=Math.sin(a),cos=Math.cos(a),quarter=i%3===0;
+    if(marker==='dot'||marker==='petal'||marker==='star'){
+      const r=40,x=(50+sin*r).toFixed(1),y=(50-cos*r).toFixed(1);
+      if(marker==='dot')out+=`<circle class="ck-marker" cx="${x}" cy="${y}" r="${quarter?2.6:1.5}"/>`;
+      else if(marker==='petal')out+=`<ellipse class="ck-marker" cx="${x}" cy="${y}" rx="2" ry="${quarter?4.4:3.2}" transform="rotate(${i*30} ${x} ${y})"/>`;
+      else out+=`<path class="ck-marker" transform="translate(${x} ${y}) rotate(${i*30})" d="M0 ${quarter?-4.4:-3.2} L1.4 0 L0 ${quarter?4.4:3.2} L-1.4 0 Z"/>`;
+    }else if(marker==='arabic'||marker==='roman'){
+      if(marker==='roman'&&!quarter)continue;
+      const r=37,x=(50+sin*r).toFixed(1),y=(50-cos*r).toFixed(1);
+      const label=marker==='arabic'?arNum(i===0?12:i):['XII','III','VI','IX'][i/3];
+      out+=`<text class="ck-numeral" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+    }else if(marker==='minimal'){
+      if(i!==0)continue;
+      out+=`<circle class="ck-marker" cx="50" cy="10" r="2.8"/>`;
+    }else if(marker==='baton'){
+      const r1=quarter?34:37,r2=43;
+      out+=`<line class="ck-marker-line" x1="${(50+sin*r1).toFixed(1)}" y1="${(50-cos*r1).toFixed(1)}" x2="${(50+sin*r2).toFixed(1)}" y2="${(50-cos*r2).toFixed(1)}" stroke-width="${quarter?3.4:2}"/>`;
+    }else{
+      const r1=quarter?36:39.5,r2=43.5;
+      out+=`<line class="ck-marker-line" x1="${(50+sin*r1).toFixed(1)}" y1="${(50-cos*r1).toFixed(1)}" x2="${(50+sin*r2).toFixed(1)}" y2="${(50-cos*r2).toFixed(1)}" stroke-width="${quarter?2.6:1.4}"/>`;
+    }
+  }
+  return out;
+}
+function clockWidgetHtml(variant='hero',styleOverride=null){
+  const style=styleOverride||getClockStyle();
+  const parts=nowInPrayerTimezone();
+  const angles=clockAngles(parts);
+  const displayHour=parts.h%12||12,suffix=parts.h<12?'ص':'م';
+  const timeText=String(displayHour).padStart(2,'0')+':'+String(parts.m).padStart(2,'0');
+  const vars=`--ck-bg1:${style.bg1};--ck-bg2:${style.bg2};--ck-rim:${style.rim};--ck-accent:${style.accent};--ck-text:${style.text};--ck-muted:${style.muted};--ck-hand:${style.hand};--ck-sec:${(parts.s/60).toFixed(3)}`;
+  const label=variant==='hero'?'<span class="hl-clock-label">الساعة الآن</span>':'';
+  const nextLabel=variant==='hero'?'<small class="hl-clock-next">متبقٍّ على الصلاة</small>':'';
+  let inner='';
+  if(style.type==='analog'){
+    const widths={classic:[4.6,3.2],sword:[5.4,3.6],thin:[2.6,2],rounded:[5,3.6]}[style.handStyle||'classic'];
+    inner=`<svg class="hl-clock-face" viewBox="0 0 100 100" aria-hidden="true">${clockMarkersHtml(style)}
+      <line class="ck-hand ck-hand-hour" data-ck-hour x1="50" y1="56" x2="50" y2="27" stroke-width="${widths[0]}" transform="rotate(${angles.hour.toFixed(1)} 50 50)"/>
+      <line class="ck-hand ck-hand-minute" data-ck-minute x1="50" y1="58" x2="50" y2="16" stroke-width="${widths[1]}" transform="rotate(${angles.minute.toFixed(1)} 50 50)"/>
+      <line class="ck-hand ck-hand-second" data-ck-second x1="50" y1="60" x2="50" y2="12" stroke-width="1.3" transform="rotate(${angles.second.toFixed(1)} 50 50)"/>
+      <circle class="ck-center" cx="50" cy="50" r="3.4"/></svg>
+      <span class="hl-clock-mini-time" data-ck-digital>${timeText} ${suffix}</span>`;
+  }else{
+    const seconds=style.type==='segment'||style.type==='ring'?`<small class="hl-clock-seconds" data-ck-seconds>:${String(parts.s).padStart(2,'0')}</small>`:'';
+    inner=`${label}<strong class="hl-clock-time" ${variant==='hero'?'id="liveClock"':''} data-ck-digital>${timeText}${seconds}<small class="hl-clock-suffix"> ${suffix}</small></strong>${nextLabel}`;
+  }
+  return `<div class="hl-clock hl-clock-${variant} ck-type-${style.type} ck-shape-${style.shape}${style.carbon?' ck-carbon':''}${style.glow?' ck-glow':''}" data-hl-clock data-clock-style="${style.id}" style="${vars}" role="img" aria-label="الساعة الآن ${timeText} ${suffix}">${inner}</div>`;
+}
+function updateClockWidgets(parts){
+  const angles=clockAngles(parts);
+  const displayHour=parts.h%12||12,suffix=parts.h<12?'ص':'م';
+  const timeText=String(displayHour).padStart(2,'0')+':'+String(parts.m).padStart(2,'0');
+  document.querySelectorAll('[data-hl-clock]').forEach(el=>{
+    el.style.setProperty('--ck-sec',(parts.s/60).toFixed(3));
+    el.setAttribute('aria-label','الساعة الآن '+timeText+' '+suffix);
+    const hour=el.querySelector('[data-ck-hour]'),minute=el.querySelector('[data-ck-minute]'),second=el.querySelector('[data-ck-second]');
+    if(hour)hour.setAttribute('transform',`rotate(${angles.hour.toFixed(1)} 50 50)`);
+    if(minute)minute.setAttribute('transform',`rotate(${angles.minute.toFixed(1)} 50 50)`);
+    if(second)second.setAttribute('transform',`rotate(${angles.second.toFixed(1)} 50 50)`);
+    const digital=el.querySelector('[data-ck-digital]');
+    if(digital){
+      if(el.classList.contains('ck-type-analog'))digital.textContent=timeText+' '+suffix;
+      else{
+        const sec=el.querySelector('[data-ck-seconds]');
+        digital.childNodes[0].textContent=timeText;
+        const suf=el.querySelector('.hl-clock-suffix');if(suf)suf.textContent=' '+suffix;
+        if(sec)sec.textContent=':'+String(parts.s).padStart(2,'0');
+      }
+    }
+  });
+}
+function renderClockStylePicker(){
+  const current=getClockStyle().id;
+  const group=(id,title)=>`
+    <h3 class="clock-group-title">${title}<span>${arNum(10)} أشكال</span></h3>
+    <div class="clock-style-grid">
+      ${CLOCK_STYLES.filter(s=>s.group===id).map(s=>`
+      <button type="button" class="clock-pick-card ${s.id===current?'is-active':''}" data-clock-pick="${s.id}" aria-pressed="${s.id===current}" aria-label="شكل الساعة ${s.name}">
+        ${clockWidgetHtml('mini',s)}
+        <span class="clock-pick-name">${s.name}</span>
+        <span class="clock-pick-check" aria-hidden="true">✓</span>
+      </button>`).join('')}
+    </div>`;
+  return `<section class="settings-card clock-settings-card" aria-label="أشكال الساعة">
+    <p class="clock-settings-note">اختر شكل الساعة في الرئيسية وصفحة الصلاة — يطبَّق فوراً ويُحفظ على جهازك.</p>
+    ${group('masculine','شبابي')}
+    ${group('feminine','بناتي')}
+  </section>`;
+}
+function bindClockStylePicker(){
+  document.querySelectorAll('[data-clock-pick]').forEach(btn=>btn.onclick=()=>{
+    const style=CLOCK_STYLES.find(s=>s.id===btn.dataset.clockPick);
+    if(!style)return;
+    try{localStorage.setItem('hilal-clock-style',style.id)}catch(e){}
+    document.querySelectorAll('[data-clock-pick]').forEach(card=>{
+      const active=card.dataset.clockPick===style.id;
+      card.classList.toggle('is-active',active);
+      card.setAttribute('aria-pressed',String(active));
+    });
+    toast('تم تطبيق شكل الساعة «'+style.name+'»');
+  });
+}
+
 /* ----- الإعدادات ----- */
 let settingsReturnTab='more';
 function getAdhkarReminders(){
@@ -3637,6 +3776,9 @@ function renderSettingsPage(returnTab='more'){
       ${row('المظهر الحالي',escapeQuranText(theme.name)+' — ٢٣ مظهرًا متاحاً','<button type="button" class="settings-link-btn" id="settingsThemes">تغيير ‹</button>')}
     </section>
 
+    <h2 class="more-section-title">أشكال الساعة</h2>
+    ${renderClockStylePicker()}
+
     <h2 class="more-section-title">الصلاة والموقع</h2>
     ${renderPrayerSettingsCard()}
     <section class="settings-card">
@@ -3686,6 +3828,7 @@ function renderSettingsPage(returnTab='more'){
   bindPrayerSettings();
   document.getElementById('settingsBack').onclick=()=>goTab(settingsReturnTab);
   document.getElementById('settingsThemes').onclick=()=>renderThemesPage('settings');
+  bindClockStylePicker();
   document.getElementById('settingsCity').onclick=()=>openPrayerLocationPicker();
   document.getElementById('settingsGps').onclick=()=>locatePrayerByGPS();
   document.getElementById('settingsPrayerPage').onclick=()=>goTab('prayer');
@@ -4525,6 +4668,7 @@ function renderPrayer(){
           <strong id="prayerFeatureTime">--:--</strong>
           <div class="prayer-next-remaining" id="prayerFeatureRemaining">يتم تحديث الوقت حسب موقعك</div>
         </div>
+        ${clockWidgetHtml('prayer')}
       </section>
 
               <div class="prayer-shortcuts" aria-label="اختصارات هلال الدين">
@@ -4666,10 +4810,7 @@ function updatePrayerClock(){
   const name=document.getElementById('nextPrayerName');
   const countdown=document.getElementById('prayerCountdown');
   const nowParts=nowInPrayerTimezone();
-  if(clock){
-    const suffix=nowParts.h<12?'ص':'م',displayHour=nowParts.h%12||12;
-    clock.textContent=String(displayHour).padStart(2,'0')+':'+String(nowParts.m).padStart(2,'0')+' '+suffix;
-  }
+  updateClockWidgets(nowParts);
   const schedule=prayers.map(p=>{const [h,m]=p.time.split(':').map(Number);return {name:p.name,h,m,time:p.time}}).filter(p=>Number.isFinite(p.h)&&Number.isFinite(p.m));
   if(!schedule.length){
     if(name)name.textContent='حدّد موقعك';

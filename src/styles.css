@@ -9112,3 +9112,128 @@ html[data-theme] .home-shell .bottom-space{height:8px!important}
   html[data-theme] .hero-ring-progress,html[data-theme] .home-track-circles:after{transition:none!important}
   html[data-theme] .home-track-item.is-done .home-track-circle{animation:none}
 }
+
+/* ===== أشكال الساعة: ١٠ شبابي + ١٠ بناتي ===== */
+.hl-clock{
+  position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:var(--ck-text);text-align:center;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(120% 120% at 30% 18%,color-mix(in srgb,var(--ck-accent) 16%,transparent),transparent 55%),
+    linear-gradient(155deg,var(--ck-bg1),var(--ck-bg2));
+  border:2px solid color-mix(in srgb,var(--ck-rim) 78%,transparent);
+  box-shadow:0 14px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -10px 22px rgba(0,0,0,.16);
+}
+.ck-shape-circle{border-radius:50%}
+.ck-shape-squircle{border-radius:30%}
+.hl-clock-hero{width:118px;height:118px}
+.hl-clock-mini{width:88px;height:88px;pointer-events:none}
+.hl-clock-prayer{position:absolute;z-index:2;left:18px;bottom:18px;width:92px;height:92px}
+.hl-clock-label{font-size:11px;font-weight:800;color:var(--ck-muted);letter-spacing:.3px}
+.hl-clock-next{font-size:10.5px;font-weight:800;color:var(--ck-accent)}
+.hl-clock-time{
+  direction:ltr;font-size:29px;line-height:1.15;font-weight:900;letter-spacing:.5px;
+  color:var(--ck-text);font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.22);white-space:nowrap;
+}
+.hl-clock-suffix{font-size:13px;font-weight:800;color:var(--ck-accent)}
+.hl-clock-seconds{font-size:15px;font-weight:800;color:var(--ck-accent)}
+.hl-clock-mini .hl-clock-time{font-size:21px}
+.hl-clock-mini .hl-clock-suffix{font-size:10px}
+.hl-clock-mini .hl-clock-seconds{font-size:11px}
+.hl-clock-prayer .hl-clock-time{font-size:22px}
+.hl-clock-prayer .hl-clock-suffix{font-size:11px}
+.hl-clock-prayer .hl-clock-seconds{font-size:12px}
+/* رقمي مقسّم */
+.ck-type-segment .hl-clock-time{
+  font-family:'Courier New',ui-monospace,monospace;letter-spacing:1.5px;
+  text-shadow:0 0 12px color-mix(in srgb,var(--ck-accent) 55%,transparent);
+}
+.ck-carbon{
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 5px,transparent 5px 10px),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 5px,transparent 5px 10px),
+    linear-gradient(155deg,var(--ck-bg1),var(--ck-bg2));
+}
+.ck-glow{box-shadow:0 14px 30px rgba(0,0,0,.32),0 0 24px color-mix(in srgb,var(--ck-accent) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+/* نص متدرج */
+.ck-type-gradient .hl-clock-time{
+  background:linear-gradient(120deg,var(--ck-accent),color-mix(in srgb,var(--ck-accent) 45%,#e8b45a));
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+}
+.ck-type-gradient .hl-clock-suffix,.ck-type-gradient .hl-clock-next{color:var(--ck-accent)}
+/* حلقة ثوانٍ */
+.ck-type-ring:before{
+  content:"";position:absolute;inset:5px;border-radius:50%;z-index:-1;
+  background:conic-gradient(var(--ck-accent) calc(var(--ck-sec,0)*1turn),color-mix(in srgb,var(--ck-accent) 16%,transparent) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+}
+/* عقارب */
+.hl-clock-face{position:absolute;inset:0;width:100%;height:100%}
+.ck-marker{fill:var(--ck-accent)}
+.ck-marker-line{stroke:var(--ck-muted);stroke-linecap:round}
+.ck-numeral{fill:var(--ck-text);font-size:10.5px;font-weight:800;font-family:inherit}
+.ck-hand{stroke:var(--ck-hand);stroke-linecap:round}
+.ck-hand-second{stroke:var(--ck-accent)}
+.ck-center{fill:var(--ck-accent);stroke:var(--ck-bg2);stroke-width:1.2}
+.hl-clock-mini-time{
+  position:absolute;bottom:13%;left:50%;transform:translateX(-50%);direction:ltr;white-space:nowrap;
+  font-size:11px;font-weight:900;color:var(--ck-muted);font-variant-numeric:tabular-nums;
+}
+.hl-clock-mini .hl-clock-mini-time{font-size:9.5px;bottom:11%}
+.hl-clock-prayer .hl-clock-mini-time{font-size:10px}
+/* منتقي الإعدادات */
+.clock-settings-card{padding-top:14px;padding-bottom:18px}
+.clock-settings-note{margin:0 0 6px;font-size:13.5px;font-weight:700;line-height:1.8;color:var(--t-muted)}
+.clock-group-title{
+  display:flex;align-items:center;gap:10px;margin:16px 0 12px;
+  font-size:17px;font-weight:900;color:var(--t-text);
+}
+.clock-group-title span{
+  font-size:11.5px;font-weight:800;color:color-mix(in srgb,var(--t-accent) 65%,var(--t-text));
+  background:var(--t-accent-soft);border:1px solid var(--t-border);border-radius:999px;padding:2px 10px;
+}
+.clock-group-title:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--t-border))}
+.clock-style-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.clock-pick-card{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:16px 8px 13px;border-radius:24px;cursor:pointer;font:inherit;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-surface) 72%,transparent),var(--t-surface));
+  border:1.5px solid var(--t-border);color:var(--t-text);
+  box-shadow:0 8px 20px var(--t-shadow),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.clock-pick-card:active{transform:scale(.965)}
+.clock-pick-card.is-active{
+  border-color:var(--t-accent);
+  box-shadow:0 12px 26px color-mix(in srgb,var(--t-accent) 28%,transparent),inset 0 0 0 1px var(--t-accent);
+}
+.clock-pick-name{font-size:14.5px;font-weight:900;line-height:1.4}
+.clock-pick-check{
+  position:absolute;top:10px;inset-inline-end:10px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font-size:13px;font-weight:900;
+  background:var(--t-accent);color:var(--t-on-accent);
+  opacity:0;transform:scale(.6);transition:opacity .16s ease,transform .16s ease;
+}
+.clock-pick-card.is-active .clock-pick-check{opacity:1;transform:scale(1)}
+@media (min-width:651px){
+  .hl-clock-hero{width:134px;height:134px}
+  .hl-clock-hero .hl-clock-time{font-size:32px}
+  .clock-style-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:374px){
+  .hl-clock-hero{width:104px;height:104px}
+  .hl-clock-hero .hl-clock-time{font-size:25px}
+  .hl-clock-mini{width:80px;height:80px}
+  .hl-clock-prayer{width:80px;height:80px;left:13px;bottom:13px}
+  .hl-clock-prayer .hl-clock-time{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .clock-pick-card,.clock-pick-check{transition:none}
+}
+/* أشكال الساعة: منع قصّ الثواني في الرقمي المقسّم والحلقة */
+.ck-type-segment .hl-clock-time,.ck-type-ring .hl-clock-time{font-size:24px;letter-spacing:.5px}
+.hl-clock-mini.ck-type-segment .hl-clock-time,.hl-clock-mini.ck-type-ring .hl-clock-time{font-size:17px}
+.hl-clock-prayer.ck-type-segment .hl-clock-time,.hl-clock-prayer.ck-type-ring .hl-clock-time{font-size:18px}
+@media (min-width:651px){.hl-clock-hero.ck-type-segment .hl-clock-time,.hl-clock-hero.ck-type-ring .hl-clock-time{font-size:27px}}
+@media (max-width:374px){.hl-clock-hero.ck-type-segment .hl-clock-time,.hl-clock-hero.ck-type-ring .hl-clock-time{font-size:21px}}
+.hl-clock-mini.ck-type-segment .hl-clock-time,.hl-clock-mini.ck-type-ring .hl-clock-time{font-size:16px}
