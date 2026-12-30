@@ -3519,7 +3519,7 @@ function renderDuaItemPage(section){
  document.getElementById('duaReaderInfo').onclick=()=>toast(section.title+' • الذكر '+arNum(index+1)+' من '+arNum(section.items.length));
  document.getElementById('duaReaderFavorite').onclick=e=>{const nowFav=toggleDuaFavorite(id);e.currentTarget.querySelector('svg')?.setAttribute('fill',nowFav?'currentColor':'none');e.currentTarget.setAttribute('aria-pressed',nowFav);toast(nowFav?'أضيف إلى المفضلة':'أزيل من المفضلة')};
  document.getElementById('duaReaderFont').onclick=()=>{const sizes=[23,26,30,34,38,42];const el0=document.querySelector('.dua-clean-text');const current=getDuaReaderFontSize()||Math.round(parseFloat(getComputedStyle(el0).fontSize))||26;const next=sizes.find(size=>size>current)||sizes[0];try{localStorage.setItem('hilal-dua-font-size',String(next))}catch(e){}const el=document.querySelector('.dua-clean-text');if(el)el.style.fontSize=next+'px';toast('حجم الخط '+arNum(next))};
- document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=arNum(duaCurrentCount);btn.closest('.dua-count-ring')?.style.setProperty('--dua-count-pct',Math.round(duaCurrentCount/countTarget*100));document.getElementById('duaReaderReset').hidden=false;if(duaCurrentCount===countTarget){btn.classList.add('is-complete');document.getElementById('duaReaderNext').classList.add('is-ready');try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}}};
+ document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const soundOn=getTasbihState().sound;tasbihClickSound(soundOn);const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=arNum(duaCurrentCount);btn.closest('.dua-count-ring')?.style.setProperty('--dua-count-pct',Math.round(duaCurrentCount/countTarget*100));document.getElementById('duaReaderReset').hidden=false;if(duaCurrentCount===countTarget){btn.classList.add('is-complete');document.getElementById('duaReaderNext').classList.add('is-ready');duaCompleteChime(soundOn);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}}};
  document.getElementById('duaReaderReset').onclick=()=>{duaCurrentCount=0;renderDuaItemPage(section)};
  document.getElementById('duaReaderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(item);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}};
  document.getElementById('duaReaderShare').onclick=async()=>{try{const shareText=section.title+'\n\n'+item;if(navigator.share)await navigator.share({title:section.title,text:shareText});else{await navigator.clipboard.writeText(shareText);toast('تم نسخ النص للمشاركة')}}catch(e){}};
@@ -4577,7 +4577,7 @@ function renderSettingsPage(returnTab='more'){
 
     <h2 class="more-section-title">التسبيح</h2>
     <section class="settings-card">
-      ${row('صوت العدّ','نقرة خفيفة مع كل تسبيحة',toggle('settingsTasbihSound',tasbih.sound,'صوت العد'))}
+      ${row('صوت العدّ','نقرة خفيفة مع كل تسبيحة وذكر',toggle('settingsTasbihSound',tasbih.sound,'صوت العد'))}
       ${row('الاهتزاز','اهتزاز خفيف مع كل تسبيحة',toggle('settingsTasbihVibrate',tasbih.vibrate,'الاهتزاز'))}
       ${row('تصميم المسبحة',tasbih.design==='beads'?'حبّات الزمرد':'الدائرة','<button type="button" class="settings-link-btn" id="settingsTasbihDesign">تغيير ‹</button>')}
     </section>
@@ -4748,6 +4748,24 @@ function tasbihClickSound(enabled){
     gain.gain.setValueAtTime(0.12,ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.09);
     osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.1);
+  }catch(e){}
+}
+/* نغمة إتمام لطيفة عند إكمال عدد الذكر في قارئ الأذكار،
+   تشارك سياق صوت المسبحة وإعداد «صوت العدّ» نفسه. */
+function duaCompleteChime(enabled){
+  if(!enabled)return;
+  try{
+    tasbihAudioContext=tasbihAudioContext||new (window.AudioContext||window.webkitAudioContext)();
+    if(tasbihAudioContext.state==='suspended')tasbihAudioContext.resume();
+    const ctx=tasbihAudioContext,now=ctx.currentTime;
+    [[880,0.09],[1318.5,0.22]].forEach(([freq,delay])=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+delay;
+      osc.type='sine';osc.frequency.setValueAtTime(freq,start);
+      gain.gain.setValueAtTime(0.0001,start);
+      gain.gain.exponentialRampToValueAtTime(0.09,start+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001,start+0.45);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+0.5);
+    });
   }catch(e){}
 }
 function renderTasbih(returnTab='more'){
