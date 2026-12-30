@@ -11321,6 +11321,9 @@ html[data-theme] .mushaf-reader{padding-bottom:190px!important}
 html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current{
   background:color-mix(in srgb,var(--mp-gold-soft) 55%,#fdf3d8)!important;
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mp-gold-deep) 72%,transparent)!important;
+  /* يظهر على السريع: القاعدة القديمة كانت تنقّل الخلفية/الظل خلال
+     ‎.25s‎ فبدا التظليل متأخرًا حتى بعد تبديله — رسم فوري الآن */
+  transition:none!important;
 }
 html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current .mushaf-verse-medallion{
   filter:none!important;
@@ -11338,6 +11341,6 @@ html[data-theme] .mushaf-reader .mushaf-verse-medallion{
 }
 /* رجوع/لحاق الصفحة: تلاشي فقط بلا إزاحة لعنصر ضخم أثناء التمرير */
 @keyframes mushafAutoReturnFade{from{opacity:.35}to{opacity:1}}
-.mushaf-reader.mushaf-auto-returned{animation:mushafAutoReturnFade .3s ease-out}
+.mushaf-reader.mushaf-auto-returned{animation:mushafAutoReturnFade .15s ease-out}
 .mushaf-reader.reader-scrolled .falling-leaf{animation-play-state:paused!important}
 html[data-theme] .quran-floating-player{transform:translateZ(0)}

@@ -658,9 +658,11 @@ let quranReaderEls=null;
 // timestamp_from sits a median ~45-75ms after its own first-word segment).
 // Fix: a rAF loop while playing in the reader (frame-accurate, and the
 // sync fast-path touches no DOM unless the ayah/page/state changed), plus
-// a small lead so the highlight lands as the voice starts, inside the
-// breath gap rather than after it.
-const QURAN_HIGHLIGHT_LEAD_MS=120;
+// a lead matching the sources' breath gap so the highlight is already
+// there as the voice starts («بدي يظهر على السريع»). The same lead drives
+// follow-along page flips, so the next page turns just before its first
+// ayah is recited instead of after it.
+const QURAN_HIGHLIGHT_LEAD_MS=300;
 let quranHighlightRaf=null;
 const mushafVersesCache=new Map();
 function clearQuranHighlight(){
@@ -694,7 +696,7 @@ function setQuranMediaSession(){
     navigator.mediaSession.setActionHandler('pause',()=>{quranFloatingAudio?.pause()});
     navigator.mediaSession.setActionHandler('previoustrack',()=>{if(isQuranReaderOpen())seekQuranVerse(-1)});
     navigator.mediaSession.setActionHandler('nexttrack',()=>{if(isQuranReaderOpen())seekQuranVerse(1)});
-    navigator.mediaSession.setActionHandler('seekto',details=>{if(isQuranReaderOpen()&&quranFloatingAudio&&Number.isFinite(details.seekTime))quranFloatingAudio.currentTime=details.seekTime});
+    navigator.mediaSession.setActionHandler('seekto',details=>{if(isQuranReaderOpen()&&quranFloatingAudio&&Number.isFinite(details.seekTime)){quranFloatingAudio.currentTime=details.seekTime;startQuranHighlightLoop()}});
   }catch(error){}
 }
 function quranSortedTimings(){
@@ -737,6 +739,7 @@ function seekQuranVerse(delta){
   quranFloatingAudio.currentTime=Math.max(0,Number(target.timestamp_from)/1000+0.05);
   quranLastTrackedVerse='';
   quranFloatingAudio.play().catch(()=>{});
+  startQuranHighlightLoop();
 }
 // Ahmed's rules for ayah tracking («بدي يلحق تتبع كمان»): within a page
 // the mushaf text must NOT move — the highlight is visual only, never
@@ -890,7 +893,12 @@ function quranHighlightLoop(){
   quranHighlightRaf=requestAnimationFrame(quranHighlightLoop);
 }
 function startQuranHighlightLoop(){
-  if(quranHighlightRaf===null)quranHighlightRaf=requestAnimationFrame(quranHighlightLoop);
+  if(!quranFloatingAudio||!isQuranReaderOpen())return;
+  // Paint the current ayah now, not on the next frame/event: play, seek
+  // and ayah-tap all route through here, so the highlight never waits
+  // for `timeupdate` (or even one rAF) after Ahmed acts.
+  syncQuranAyahToAudio();
+  if(!quranFloatingAudio.paused&&!quranFloatingAudio.ended&&quranHighlightRaf===null)quranHighlightRaf=requestAnimationFrame(quranHighlightLoop);
 }
 function stopQuranHighlightLoop(){
   if(quranHighlightRaf!==null){cancelAnimationFrame(quranHighlightRaf);quranHighlightRaf=null}
@@ -1052,7 +1060,7 @@ function ensureQuranFloatingPlayer(){
       quranFloatingPlayer.querySelector('#quranFloatingReciter').textContent='اكتمل ختم السور';
     }
   });
-  seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
+  seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration)){quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration;startQuranHighlightLoop()}});
   quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>stopAndCloseQuranPlayer();
   quranFloatingPlayer.querySelector('#quranJumpChip').onclick=event=>{
     cancelQuranAutoReturn();
@@ -1554,7 +1562,7 @@ function renderMushafPage(page){
         cancelQuranAutoReturn();
         if(quranFloatingAudio&&Number(quranAudioChapter)===tapChapter&&quranAudioTimestamps.length){
           const t=quranAudioTimestamps.find(item=>String(item.verse_key)===tapChapter+':'+tapVerse);
-          if(t){quranFloatingAudio.currentTime=Math.max(0,Number(t.timestamp_from)/1000+0.05);quranLastTrackedVerse='';quranFloatingAudio.play().catch(()=>toast('تعذّر التشغيل'));return;}
+          if(t){quranFloatingAudio.currentTime=Math.max(0,Number(t.timestamp_from)/1000+0.05);quranLastTrackedVerse='';quranFloatingAudio.play().catch(()=>toast('تعذّر التشغيل'));startQuranHighlightLoop();return;}
         }
         playSurahFromIndex(tapChapter,{startVerse:tapVerse}).catch(()=>{});
       }
