@@ -11304,22 +11304,80 @@ html[data-theme] .mushaf-reader{padding-bottom:190px!important}
 }
 .quran-jump-chip[hidden]{display:none!important}
 .quran-jump-chip:active{transform:scale(.96)}
-/* رجوع تلقائي بعد قلب الصفحة بالغلط أثناء التتبع + زر البقاء */
+/* رجوع مرئي للتتبع: الصفحة المقلوبة تظهر لحظة ثم يعود القارئ لصفحة الآية */
 .quran-jump-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .quran-jump-row[hidden]{display:none!important}
-.quran-stay-button{
-  border:1px solid color-mix(in srgb,var(--t-accent) 40%,transparent);
-  background:transparent;
-  color:var(--t-text);
-  border-radius:999px;
-  padding:5px 14px;
-  font:inherit;font-size:13px;font-weight:800;
-  cursor:pointer;
-}
-.quran-stay-button[hidden]{display:none!important}
-.quran-stay-button:active{transform:scale(.96)}
-@keyframes mushafAutoReturnFade{from{opacity:.25}to{opacity:1}}
+@keyframes mushafAutoReturnFade{from{opacity:.25;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
 .mushaf-reader.mushaf-auto-returned{animation:mushafAutoReturnFade .45s ease-out}
 @media (prefers-reduced-motion:reduce){
   .mushaf-reader.mushaf-auto-returned{animation:none}
+}
+
+/* ===== لاق التتبع: التظليل رسم رخيص أثناء التمرير =====
+   التدرج + الظل الخارجي المموّه + drop-shadow على الميدالية كانت
+   تُرسم من جديد مع كل انتقال آية أثناء التمرير فتقطّع الإطارات.
+   الآن: غسلة ذهبية مسطحة + حلقة داخلية فقط، والميدالية بلا فلتر
+   (التكبير transform يبقى) — نفس المظهر تقريباً، رسم أرخص بكثير. */
+html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current{
+  background:color-mix(in srgb,var(--mp-gold-soft) 55%,#fdf3d8)!important;
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mp-gold-deep) 72%,transparent)!important;
+  /* يظهر على السريع: القاعدة القديمة كانت تنقّل الخلفية/الظل خلال
+     ‎.25s‎ فبدا التظليل متأخرًا حتى بعد تبديله — رسم فوري الآن */
+  transition:none!important;
+}
+html[data-theme] .mushaf-reader .mushaf-page-ayah.is-audio-current .mushaf-verse-medallion{
+  filter:none!important;
+}
+/* مقبض التقدم كان يتنفس بظل متحرك فوق زجاج المشغل أثناء التشغيل */
+#quranFloatingPlayer.is-playing #quranMiniSeek.quran-mini-seek::-webkit-slider-thumb,
+#quranFloatingPlayer.is-playing #quranMiniSeek.quran-mini-seek::-moz-range-thumb{
+  animation:none!important;
+}
+/* الميدالية: فلتر ظل + انتقال filter كانا يعيدان الرسم ربع ثانية مع
+   كل انتقال آية أثناء التمرير (إطارات ١٠٠ms مقاسة) — ثابتة الآن */
+html[data-theme] .mushaf-reader .mushaf-verse-medallion{
+  filter:none!important;
+  transition:none!important;
+}
+/* رجوع/لحاق الصفحة: تلاشي فقط بلا إزاحة لعنصر ضخم أثناء التمرير */
+@keyframes mushafAutoReturnFade{from{opacity:.35}to{opacity:1}}
+.mushaf-reader.mushaf-auto-returned{animation:mushafAutoReturnFade .15s ease-out}
+.mushaf-reader.reader-scrolled .falling-leaf{animation-play-state:paused!important}
+html[data-theme] .quran-floating-player{transform:translateZ(0)}
+
+/* ===== Auto-scroll follow + player auto-hide («التمرير ينزل مع التتبع» /
+   «يختفي شريط الصوتي») =====
+   The player is a fixed overlay: sliding it away never shifts the text,
+   and the reader keeps its reserved bottom padding. The tiny pill is
+   the way back, alongside tapping empty margin/toolbar or pausing. */
+html[data-theme] .quran-floating-player{
+  transition:transform .35s ease,opacity .35s ease!important;
+}
+html[data-theme] .quran-floating-player.is-auto-hidden{
+  transform:translateY(calc(100% + 26px))!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+/* While the bar is auto-hidden the bottom nav drops back to its normal
+   spot instead of floating above an invisible player. */
+body:has(.quran-floating-player.is-auto-hidden:not([hidden])) .bottom-nav:not(.nav-hidden){
+  bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+}
+.quran-player-pill{
+  position:fixed;z-index:2147482500;
+  inset-inline-start:14px;
+  bottom:calc(98px + env(safe-area-inset-bottom,0px));
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 16px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--t-accent,#c9a24d) 55%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--t-surface-2,#1c2a3b) 88%,transparent),color-mix(in srgb,var(--t-surface,#16202c) 96%,transparent));
+  color:var(--t-text,#f8f0df);
+  font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  box-shadow:0 12px 28px var(--t-shadow,rgba(0,0,0,.45)),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .2s ease,opacity .2s ease;
+}
+.quran-player-pill:active{transform:scale(.94)}
+.quran-player-pill[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .quran-floating-player,.quran-player-pill{transition:none!important}
 }
