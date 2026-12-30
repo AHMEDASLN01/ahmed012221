@@ -635,10 +635,12 @@ let quranAudioTimestamps=[];
 let quranLastTrackedVerse='';
 let quranRepeatAyah=false;
 let quranCurrentVerse=0;
-// Auto-return is immediate (Ahmed: «يرجع فورًا بدون انتظار»): while the
-// recitation plays, a manual page flip never leaves the ayah's page —
-// see turnPage inside renderMushafPage. No countdown, no cancel button;
-// pausing is how he browses other pages while listening.
+// Auto-return is a visible return (Ahmed: «لما أقلب الصفحة يرجع للتتبع»):
+// while the recitation plays, a manual flip shows the flipped-to page for
+// a brief moment, then the reader comes back to the tracked ayah's page —
+// see turnPage inside renderMushafPage. No countdown text, no cancel
+// button; pausing is how he browses other pages while listening.
+let quranAutoReturnTimer=null;
 function quranSurahTitle(chapter){return quranData?.surahs?.[Number(chapter)-1]?.name||'السورة'}
 function updateQuranPlayerMeta(){
   if(!quranFloatingPlayer)return;
@@ -687,10 +689,11 @@ function seekQuranVerse(delta){
 // highlight is visual only — never scroll, and never auto-flip the page
 // just because the recitation advanced. If the playing ayah is on another
 // page, offer a jump chip in the player bar and let Ahmed tap it
-// voluntarily. The one exception he asked for: if HE flips the page by
-// mistake while following, return him to the ayah's page IMMEDIATELY,
-// with no waiting and no cancel — the page is locked to the ayah while
-// playing, and pausing unlocks browsing.
+// voluntarily. The one exception he asked for: if HE flips the page
+// while following, it visibly returns to the tracking — the flipped-to
+// page shows for a brief moment (~700ms), then the reader comes back to
+// the ayah's page with a gentle fade/slide. No countdown text and no
+// cancel button; pausing unlocks browsing.
 function quranFollowTarget(ignorePaused=false){
   if(!quranFloatingAudio||!quranAudioChapter||!quranAudioTimestamps.length)return null;
   if(!ignorePaused&&(quranFloatingAudio.paused||quranFloatingAudio.ended))return null;
@@ -707,19 +710,46 @@ function quranFollowTarget(ignorePaused=false){
   if(!page)return null;
   return {key,chapter,verse,page};
 }
-// Immediate auto-return, called from turnPage BEFORE rendering the
-// flipped-to page, so the wrong page is never painted: while follow is
-// active the reader stays on (or snaps straight back to) the playing
-// ayah's page. Returns true when follow locked the page, so the caller
-// must not switch the recitation to the flipped-to page. Tapping any
-// ayah still starts playback there, and pausing unlocks browsing.
-function handleManualMushafPageTurn(){
-  const target=quranFollowTarget();
-  if(!target)return false;
-  if(target.page!==selectedPage){
-    renderMushafPage(target.page);
-    document.querySelector('.mushaf-reader')?.classList.add('mushaf-auto-returned');
+function cancelQuranAutoReturn(){
+  if(quranAutoReturnTimer){clearTimeout(quranAutoReturnTimer);quranAutoReturnTimer=null}
+}
+// Bring the reader back to the tracked ayah after a manual flip. The
+// target is recomputed when the timer fires, so if the recitation moved
+// on meanwhile (or reached the flipped-to page) it returns to the
+// LATEST ayah page — or simply re-highlights if already there. Pausing,
+// stopping or leaving the reader cancels the pending return.
+function scheduleQuranAutoReturn(){
+  cancelQuranAutoReturn();
+  quranAutoReturnTimer=setTimeout(()=>{
+    quranAutoReturnTimer=null;
+    if(!isQuranReaderOpen())return;
+    const target=quranFollowTarget();
+    if(!target)return;
+    if(target.page!==selectedPage){
+      renderMushafPage(target.page);
+      document.querySelector('.mushaf-reader')?.classList.add('mushaf-auto-returned');
+    }
     syncQuranAyahToAudio();
+  },700);
+}
+// Visible auto-return, called from turnPage with the page Ahmed flipped
+// to: while follow is active the flipped-to page IS rendered (he sees
+// the flip), then after ~700ms the reader returns to the tracked ayah's
+// page. Flipping again quickly just re-renders and resets the timer.
+// Flipping back onto the ayah's page himself cancels the return.
+// Returns true when follow handled the turn, so the caller must not
+// switch the recitation to the flipped-to page. Tapping any ayah still
+// starts playback there, and pausing unlocks browsing.
+function handleManualMushafPageTurn(nextPage){
+  const target=quranFollowTarget();
+  if(!target){cancelQuranAutoReturn();return false}
+  playMushafPageTurnSound();
+  renderMushafPage(nextPage);
+  if(nextPage===target.page){
+    cancelQuranAutoReturn();
+    syncQuranAyahToAudio();
+  }else{
+    scheduleQuranAutoReturn();
   }
   return true;
 }
@@ -778,6 +808,7 @@ function clearQuranMediaSession(){
 // page pauses playback and hides the bar, but keeps surah/position so the
 // bar reappears (paused, no surprise audio) when he returns to the page.
 function suspendQuranPlayerOutsideReader(){
+  cancelQuranAutoReturn();
   quranPlayToken++;
   saveQuranPlaybackPosition();
   if(quranFloatingAudio&&!quranFloatingAudio.paused)quranFloatingAudio.pause();
@@ -874,7 +905,7 @@ function ensureQuranFloatingPlayer(){
     if(quranFloatingAudio.paused){try{quranFloatingAudio.playbackRate=quranPlaybackRate;await quranFloatingAudio.play()}catch(error){toast('تعذّر التشغيل، تحقق من الإنترنت وحاول مرة أخرى')}}else quranFloatingAudio.pause();
   };
   quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession()});
-  quranFloatingAudio.addEventListener('pause',()=>{saveQuranPlaybackPosition();quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession()});
+  quranFloatingAudio.addEventListener('pause',()=>{cancelQuranAutoReturn();saveQuranPlaybackPosition();quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession()});
   quranFloatingAudio.addEventListener('waiting',()=>{quranFloatingPlayer.classList.add('is-loading');playButton.textContent='…'});
   quranFloatingAudio.addEventListener('playing',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
   quranFloatingAudio.addEventListener('canplay',()=>{quranFloatingPlayer.classList.remove('is-loading');if(quranFloatingAudio.paused)playButton.textContent='▶'});
@@ -895,6 +926,7 @@ function ensureQuranFloatingPlayer(){
     quranFloatingPlayer.querySelector('#quranMiniDuration').textContent=clock(quranFloatingAudio.duration);
   });
   quranFloatingAudio.addEventListener('ended',()=>{
+    cancelQuranAutoReturn();
     if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
     const finishedChapter=Number(quranFloatingPlayer?.dataset.chapter||quranAudioChapter||1);
     try{localStorage.removeItem(`hilal-quran-resume-${quranCurrentReciterId||'default'}-${finishedChapter}`)}catch(error){}
@@ -913,6 +945,7 @@ function ensureQuranFloatingPlayer(){
   seek.addEventListener('input',()=>{if(Number.isFinite(quranFloatingAudio.duration))quranFloatingAudio.currentTime=Number(seek.value)/1000*quranFloatingAudio.duration});
   quranFloatingPlayer.querySelector('#quranFloatingClose').onclick=()=>stopAndCloseQuranPlayer();
   quranFloatingPlayer.querySelector('#quranJumpChip').onclick=event=>{
+    cancelQuranAutoReturn();
     const page=Number(event.currentTarget.dataset.page);
     if(page&&page!==selectedPage){renderMushafPage(page);syncQuranAyahToAudio();}
   };
@@ -1236,13 +1269,13 @@ function renderMushafPage(page){
   const turnPage=direction=>{
     const nextPage=Math.max(1,Math.min(604,selectedPage+direction));
     if(nextPage===selectedPage)return;
-    // While following a recitation the page is locked to the ayah's page:
-    // an accidental flip (arrows or swipe, handled on touchend after the
-    // gesture completes) returns immediately — the flipped-to page is
-    // never rendered, so there is no flash and no flip-flop loop, and
-    // the recitation is never switched to another surah. Pausing first
-    // is how Ahmed browses other pages while listening.
-    if(handleManualMushafPageTurn())return;
+    // While following a recitation a manual flip (arrows or swipe,
+    // handled on touchend after the gesture completes) shows the
+    // flipped-to page briefly, then visibly returns to the tracked
+    // ayah's page — and the recitation is never switched to another
+    // surah. Pausing first is how Ahmed browses other pages while
+    // listening.
+    if(handleManualMushafPageTurn(nextPage))return;
     playMushafPageTurnSound();
     const nextAyahs=quranPageIndex?.get(nextPage)||[];
     const firstAyah=nextAyahs[0];
@@ -1354,6 +1387,8 @@ function renderMushafPage(page){
     if(!readerOptions.tafsir){
       const [tapChapter,tapVerse]=String(ayah.dataset.verseKey||'').split(':').map(Number);
       if(tapChapter&&tapVerse){
+        // Playing from a tapped ayah is intentional — no pending return.
+        cancelQuranAutoReturn();
         if(quranFloatingAudio&&Number(quranAudioChapter)===tapChapter&&quranAudioTimestamps.length){
           const t=quranAudioTimestamps.find(item=>String(item.verse_key)===tapChapter+':'+tapVerse);
           if(t){quranFloatingAudio.currentTime=Math.max(0,Number(t.timestamp_from)/1000+0.05);quranLastTrackedVerse='';quranFloatingAudio.play().catch(()=>toast('تعذّر التشغيل'));return;}
