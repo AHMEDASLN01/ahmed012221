@@ -649,6 +649,19 @@ let quranHighlightedEl=null;
 let quranLastSyncState='';
 let quranReaderEl=null;
 let quranReaderEls=null;
+// Highlight timing (Ahmed: «تظليل الآية يتأخر عن صوت القارئ»): the only
+// clock driving the highlight used to be `timeupdate`, which fires ~4x/sec,
+// so the highlight could switch up to ~250ms after the ayah actually
+// started. On top of that, the timing sources mark ayah starts slightly
+// after the voice onset (mp3quran leaves a median ~300ms breath gap
+// between one ayah's end_time and the next start_time; quran.com's
+// timestamp_from sits a median ~45-75ms after its own first-word segment).
+// Fix: a rAF loop while playing in the reader (frame-accurate, and the
+// sync fast-path touches no DOM unless the ayah/page/state changed), plus
+// a small lead so the highlight lands as the voice starts, inside the
+// breath gap rather than after it.
+const QURAN_HIGHLIGHT_LEAD_MS=120;
+let quranHighlightRaf=null;
 const mushafVersesCache=new Map();
 function clearQuranHighlight(){
   if(quranHighlightedEl)quranHighlightedEl.classList.remove('is-audio-current');
@@ -694,9 +707,9 @@ function quranSortedTimings(){
   }
   return quranTimingCache.items;
 }
-function currentQuranTiming(){
+function currentQuranTiming(leadMs=0){
   if(!quranFloatingAudio||!quranAudioTimestamps.length)return null;
-  const now=quranFloatingAudio.currentTime*1000;
+  const now=quranFloatingAudio.currentTime*1000+leadMs;
   const items=quranSortedTimings();
   let lo=0,hi=items.length-1,found=null;
   while(lo<=hi){
@@ -738,7 +751,7 @@ function seekQuranVerse(delta){
 function quranFollowTarget(ignorePaused=false){
   if(!quranFloatingAudio||!quranAudioChapter||!quranAudioTimestamps.length)return null;
   if(!ignorePaused&&(quranFloatingAudio.paused||quranFloatingAudio.ended))return null;
-  const timing=currentQuranTiming();
+  const timing=currentQuranTiming(QURAN_HIGHLIGHT_LEAD_MS);
   let key=timing?.verse_key?String(timing.verse_key):'';
   // Between ayahs the timing lookup can briefly miss; the last tracked
   // verse is still where Ahmed was following.
@@ -820,7 +833,7 @@ function updateQuranJumpChip(targetPage){
 function syncQuranAyahToAudio(){
   if(!quranFloatingAudio||!quranAudioChapter||!quranAudioTimestamps.length){updateQuranJumpChip(null);return}
   if(!isQuranReaderOpen())return;
-  const timing=currentQuranTiming();
+  const timing=currentQuranTiming(QURAN_HIGHLIGHT_LEAD_MS);
   if(!timing?.verse_key)return;
   const key=String(timing.verse_key);
   const playing=!quranFloatingAudio.paused&&!quranFloatingAudio.ended;
@@ -863,6 +876,25 @@ function syncQuranAyahToAudio(){
   }
   updateQuranJumpChip(chipWanted?targetPage:null);
 }
+// Frame-accurate highlight clock: while the recitation plays inside the
+// reader, re-sync every animation frame instead of waiting for the next
+// `timeupdate` (~250ms apart). The sync itself is a binary search plus a
+// state-string compare, and its fast-path touches no DOM unless the ayah,
+// page or play state changed — so this must not bring back scroll lag.
+// The loop stops itself on pause/end/leaving the reader; `timeupdate`
+// still runs for the progress bar, repeat-ayah and position saving.
+function quranHighlightLoop(){
+  quranHighlightRaf=null;
+  if(!quranFloatingAudio||quranFloatingAudio.paused||quranFloatingAudio.ended||!isQuranReaderOpen())return;
+  syncQuranAyahToAudio();
+  quranHighlightRaf=requestAnimationFrame(quranHighlightLoop);
+}
+function startQuranHighlightLoop(){
+  if(quranHighlightRaf===null)quranHighlightRaf=requestAnimationFrame(quranHighlightLoop);
+}
+function stopQuranHighlightLoop(){
+  if(quranHighlightRaf!==null){cancelAnimationFrame(quranHighlightRaf);quranHighlightRaf=null}
+}
 function saveQuranPlaybackPosition(){
   if(!quranFloatingAudio||!quranAudioChapter||!Number.isFinite(quranFloatingAudio.currentTime))return;
   const key=`hilal-quran-resume-${quranCurrentReciterId||'default'}-${quranAudioChapter}`;
@@ -881,6 +913,7 @@ function clearQuranMediaSession(){
 // page pauses playback and hides the bar, but keeps surah/position so the
 // bar reappears (paused, no surprise audio) when he returns to the page.
 function suspendQuranPlayerOutsideReader(){
+  stopQuranHighlightLoop();
   cancelQuranAutoReturn();
   quranPlayToken++;
   saveQuranPlaybackPosition();
@@ -977,10 +1010,10 @@ function ensureQuranFloatingPlayer(){
     if(!quranFloatingAudio.src){const ch=Number(quranFloatingPlayer.dataset.chapter||selectedSurah||1);playSurahFromIndex(ch,{startVerse:Number(quranFloatingPlayer.dataset.startVerse)||1}).catch(()=>{});return}
     if(quranFloatingAudio.paused){try{quranFloatingAudio.playbackRate=quranPlaybackRate;await quranFloatingAudio.play()}catch(error){toast('تعذّر التشغيل، تحقق من الإنترنت وحاول مرة أخرى')}}else quranFloatingAudio.pause();
   };
-  quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession();syncQuranAyahToAudio()});
-  quranFloatingAudio.addEventListener('pause',()=>{cancelQuranAutoReturn();saveQuranPlaybackPosition();quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession();syncQuranAyahToAudio()});
+  quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession();syncQuranAyahToAudio();startQuranHighlightLoop()});
+  quranFloatingAudio.addEventListener('pause',()=>{stopQuranHighlightLoop();cancelQuranAutoReturn();saveQuranPlaybackPosition();quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession();syncQuranAyahToAudio()});
   quranFloatingAudio.addEventListener('waiting',()=>{quranFloatingPlayer.classList.add('is-loading');playButton.textContent='…'});
-  quranFloatingAudio.addEventListener('playing',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
+  quranFloatingAudio.addEventListener('playing',()=>{startQuranHighlightLoop();quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
   quranFloatingAudio.addEventListener('canplay',()=>{quranFloatingPlayer.classList.remove('is-loading');if(quranFloatingAudio.paused)playButton.textContent='▶'});
   quranFloatingAudio.addEventListener('error',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='▶';if(quranFloatingAudio.src)toast('تعذّر تحميل التلاوة، تحقق من الإنترنت ثم اضغط تشغيل')});
   let _lastSaveAt=0,_lastSeekVal='',_seekActive=false;
@@ -1002,6 +1035,7 @@ function ensureQuranFloatingPlayer(){
     setTextIfChanged(quranPlayerEls()?.duration,clock(quranFloatingAudio.duration));
   });
   quranFloatingAudio.addEventListener('ended',()=>{
+    stopQuranHighlightLoop();
     cancelQuranAutoReturn();
     if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
     const finishedChapter=Number(quranFloatingPlayer?.dataset.chapter||quranAudioChapter||1);
