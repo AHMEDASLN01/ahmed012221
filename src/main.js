@@ -3519,7 +3519,7 @@ function renderDuaItemPage(section){
  document.getElementById('duaReaderInfo').onclick=()=>toast(section.title+' • الذكر '+arNum(index+1)+' من '+arNum(section.items.length));
  document.getElementById('duaReaderFavorite').onclick=e=>{const nowFav=toggleDuaFavorite(id);e.currentTarget.querySelector('svg')?.setAttribute('fill',nowFav?'currentColor':'none');e.currentTarget.setAttribute('aria-pressed',nowFav);toast(nowFav?'أضيف إلى المفضلة':'أزيل من المفضلة')};
  document.getElementById('duaReaderFont').onclick=()=>{const sizes=[23,26,30,34,38,42];const el0=document.querySelector('.dua-clean-text');const current=getDuaReaderFontSize()||Math.round(parseFloat(getComputedStyle(el0).fontSize))||26;const next=sizes.find(size=>size>current)||sizes[0];try{localStorage.setItem('hilal-dua-font-size',String(next))}catch(e){}const el=document.querySelector('.dua-clean-text');if(el)el.style.fontSize=next+'px';toast('حجم الخط '+arNum(next))};
- document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const soundOn=getTasbihState().sound;tasbihClickSound(soundOn);const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=arNum(duaCurrentCount);btn.closest('.dua-count-ring')?.style.setProperty('--dua-count-pct',Math.round(duaCurrentCount/countTarget*100));document.getElementById('duaReaderReset').hidden=false;if(duaCurrentCount===countTarget){btn.classList.add('is-complete');document.getElementById('duaReaderNext').classList.add('is-ready');duaCompleteChime(soundOn);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}}};
+ document.getElementById('duaReaderCount').onclick=()=>{if(duaCurrentCount<countTarget){duaCurrentCount++;const soundOn=getTasbihState().sound;const btn=document.getElementById('duaReaderCount');btn.querySelector('span').textContent=arNum(duaCurrentCount);btn.closest('.dua-count-ring')?.style.setProperty('--dua-count-pct',Math.round(duaCurrentCount/countTarget*100));document.getElementById('duaReaderReset').hidden=false;if(duaCurrentCount===countTarget){btn.classList.add('is-complete');document.getElementById('duaReaderNext').classList.add('is-ready');duaCompleteChime(soundOn);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}else duaCountSound(soundOn,duaCurrentCount,countTarget)}};
  document.getElementById('duaReaderReset').onclick=()=>{duaCurrentCount=0;renderDuaItemPage(section)};
  document.getElementById('duaReaderCopy').onclick=async()=>{try{await navigator.clipboard.writeText(item);toast('تم نسخ الذكر')}catch(e){toast('تعذر النسخ من المتصفح')}};
  document.getElementById('duaReaderShare').onclick=async()=>{try{const shareText=section.title+'\n\n'+item;if(navigator.share)await navigator.share({title:section.title,text:shareText});else{await navigator.clipboard.writeText(shareText);toast('تم نسخ النص للمشاركة')}}catch(e){}};
@@ -4577,7 +4577,7 @@ function renderSettingsPage(returnTab='more'){
 
     <h2 class="more-section-title">التسبيح</h2>
     <section class="settings-card">
-      ${row('صوت العدّ','نقرة خفيفة مع كل تسبيحة وذكر',toggle('settingsTasbihSound',tasbih.sound,'صوت العد'))}
+      ${row('صوت العدّ','نغمة هادئة مع كل تسبيحة وذكر',toggle('settingsTasbihSound',tasbih.sound,'صوت العد'))}
       ${row('الاهتزاز','اهتزاز خفيف مع كل تسبيحة',toggle('settingsTasbihVibrate',tasbih.vibrate,'الاهتزاز'))}
       ${row('تصميم المسبحة',tasbih.design==='beads'?'حبّات الزمرد':'الدائرة','<button type="button" class="settings-link-btn" id="settingsTasbihDesign">تغيير ‹</button>')}
     </section>
@@ -4750,21 +4750,45 @@ function tasbihClickSound(enabled){
     osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.1);
   }catch(e){}
 }
-/* نغمة إتمام لطيفة عند إكمال عدد الذكر في قارئ الأذكار،
-   تشارك سياق صوت المسبحة وإعداد «صوت العدّ» نفسه. */
-function duaCompleteChime(enabled){
-  if(!enabled)return;
+/* صوت عدّ الأذكار: جرس ناعم مُصنّع بـ WebAudio (بلا ملفات صوت)،
+   أجمل من نقرة المسبحة التي تبقى كما هي. يشارك سياق الصوت
+   وإعداد «صوت العدّ» نفسه، ويرتفع لحنه قليلًا مع تقدّم العدّ. */
+function duaBellTone(ctx,freq,start,peak,decay){
+  const filter=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.setValueAtTime(2600,start);filter.Q.setValueAtTime(0.4,start);
+  filter.connect(ctx.destination);
+  // الأساسي + توافقية خافتة تذوب أسرع، كهالة جرس صغير.
+  [[1,peak,decay],[2,peak*0.28,decay*0.62],[3,peak*0.07,decay*0.38]].forEach(([ratio,level,length])=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(freq*ratio,start);
+    gain.gain.setValueAtTime(0.0001,start);
+    gain.gain.exponentialRampToValueAtTime(level,start+0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+length);
+    osc.connect(gain);gain.connect(filter);osc.start(start);osc.stop(start+length+0.03);
+  });
+}
+function duaAudioContext(enabled){
+  if(!enabled)return null;
+  tasbihAudioContext=tasbihAudioContext||new (window.AudioContext||window.webkitAudioContext)();
+  if(tasbihAudioContext.state==='suspended')tasbihAudioContext.resume();
+  return tasbihAudioContext;
+}
+function duaCountSound(enabled,count,target){
   try{
-    tasbihAudioContext=tasbihAudioContext||new (window.AudioContext||window.webkitAudioContext)();
-    if(tasbihAudioContext.state==='suspended')tasbihAudioContext.resume();
-    const ctx=tasbihAudioContext,now=ctx.currentTime;
-    [[880,0.09],[1318.5,0.22]].forEach(([freq,delay])=>{
-      const osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+delay;
-      osc.type='sine';osc.frequency.setValueAtTime(freq,start);
-      gain.gain.setValueAtTime(0.0001,start);
-      gain.gain.exponentialRampToValueAtTime(0.09,start+0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001,start+0.45);
-      osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+0.5);
+    const ctx=duaAudioContext(enabled);if(!ctx)return;
+    const progress=target>1?Math.min(1,Math.max(0,(count-1)/(target-1))):0;
+    // من مي (E5) صعودًا هادئًا نحو صول (G5) مع اقتراب الإتمام.
+    const freq=659.25*Math.pow(783.99/659.25,progress);
+    duaBellTone(ctx,freq,ctx.currentTime,0.07,0.3);
+  }catch(e){}
+}
+/* نغمة إتمام دافئة من ثلاث نغمات متتابعة عند إكمال عدد الذكر. */
+function duaCompleteChime(enabled){
+  try{
+    const ctx=duaAudioContext(enabled);if(!ctx)return;
+    const now=ctx.currentTime;
+    [[659.25,0],[783.99,0.1],[987.77,0.2]].forEach(([freq,delay])=>{
+      duaBellTone(ctx,freq,now+delay,0.075,0.65);
     });
   }catch(e){}
 }
