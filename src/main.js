@@ -664,6 +664,167 @@ let quranReaderEls=null;
 // ayah is recited instead of after it.
 const QURAN_HIGHLIGHT_LEAD_MS=300;
 let quranHighlightRaf=null;
+// Auto-scroll follow («بدي التمرير لتحت ينزل مع التتبع»): as the
+// recitation descends the page the view scrolls down with it, keeping
+// the current ayah in a comfortable upper-middle zone. It only moves
+// when the ayah leaves the zone (gentle steps, not constant motion),
+// pauses while Ahmed scrolls himself, and resumes after ~2.5s idle.
+// Ayah offsets are cached per page render (recomputed on resize/font
+// change) so the follow path never forces layout while scrolling.
+let quranAyahOffsets=null;
+let quranFollowScrollRaf=null;
+let quranFollowSuspendUntil=0;
+let quranFollowResumeTimer=null;
+let quranProgrammaticScrollUntil=0;
+// Player auto-hide («ويختفي شريط الصوتي»): while playing in the mushaf
+// the bar slides away after ~3s without interaction so the text has
+// room; a tiny «المشغل» pill (or a tap on empty margin/toolbar, or
+// pausing) brings it back. It is a fixed overlay, so hiding it never
+// shifts the text; the reader's bottom padding stays reserved.
+let quranPlayerHideTimer=null;
+let quranPlayerPill=null;
+function quranReducedMotion(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(error){return false}}
+function quranIsPlaying(){return !!(quranFloatingAudio&&!quranFloatingAudio.paused&&!quranFloatingAudio.ended)}
+function invalidateQuranAyahOffsets(){quranAyahOffsets=null}
+function quranAyahOffset(key){
+  const width=window.innerWidth;
+  if(!quranAyahOffsets||quranAyahOffsets.page!==selectedPage||quranAyahOffsets.fontSize!==readerFontSize||quranAyahOffsets.width!==width){
+    const map=new Map();
+    const scrollY=window.scrollY||0;
+    quranAyahEls.forEach((el,verseKey)=>{
+      const rect=el.getBoundingClientRect();
+      map.set(verseKey,{top:rect.top+scrollY,bottom:rect.bottom+scrollY});
+    });
+    quranAyahOffsets={page:selectedPage,fontSize:readerFontSize,width,map};
+  }
+  return quranAyahOffsets.map.get(key)||null;
+}
+function cancelQuranFollowScroll(){
+  if(quranFollowScrollRaf!==null){cancelAnimationFrame(quranFollowScrollRaf);quranFollowScrollRaf=null}
+}
+function animateQuranScrollTo(targetY){
+  const scroller=document.scrollingElement||document.documentElement;
+  const maxY=Math.max(0,scroller.scrollHeight-window.innerHeight);
+  const target=Math.max(0,Math.min(maxY,targetY));
+  const startY=window.scrollY||0;
+  const delta=target-startY;
+  cancelQuranFollowScroll();
+  if(Math.abs(delta)<8)return;
+  if(quranReducedMotion()){
+    quranProgrammaticScrollUntil=Date.now()+500;
+    window.scrollTo(0,target);
+    return;
+  }
+  const duration=Math.max(320,Math.min(650,Math.abs(delta)*0.55));
+  const startAt=performance.now();
+  const step=now=>{
+    quranFollowScrollRaf=null;
+    if(!isQuranReaderOpen()||!quranIsPlaying())return;
+    const t=Math.min(1,(now-startAt)/duration);
+    const eased=t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    quranProgrammaticScrollUntil=Date.now()+500;
+    window.scrollTo(0,startY+delta*eased);
+    if(t<1)quranFollowScrollRaf=requestAnimationFrame(step);
+  };
+  quranFollowScrollRaf=requestAnimationFrame(step);
+}
+// Keep the tracked ayah inside the comfort zone: below ~52% of the
+// viewport (60% once the player bar has auto-hidden) or above ~16%
+// (under the toolbar) it eases to ~35% from the top. Inside the zone
+// nothing moves, so short ayahs don't make the page creep constantly.
+function followQuranAyahScroll(key){
+  if(!key||!quranIsPlaying()||!isQuranReaderOpen()||quranAutoReturnTimer)return;
+  if(Date.now()<quranFollowSuspendUntil)return;
+  const pos=quranAyahOffset(key);
+  if(!pos)return;
+  const vh=window.innerHeight||1;
+  const relTop=pos.top-(window.scrollY||0);
+  const playerHidden=!!quranFloatingPlayer?.classList.contains('is-auto-hidden');
+  const zoneTop=vh*0.16;
+  const zoneBottom=vh*(playerHidden?0.60:0.52);
+  if(relTop>=zoneTop&&relTop<=zoneBottom)return;
+  animateQuranScrollTo(pos.top-vh*0.35);
+}
+// Ahmed scrolling himself wins: suspend follow while he touches/scrolls
+// and for 2.5s after, then gently return to the tracked ayah.
+function suspendQuranFollowScroll(){
+  if(!quranIsPlaying()||!isQuranReaderOpen())return;
+  cancelQuranFollowScroll();
+  quranFollowSuspendUntil=Date.now()+2500;
+  if(quranFollowResumeTimer)clearTimeout(quranFollowResumeTimer);
+  quranFollowResumeTimer=setTimeout(()=>{
+    quranFollowResumeTimer=null;
+    quranFollowSuspendUntil=0;
+    if(!quranIsPlaying()||!isQuranReaderOpen())return;
+    syncQuranAyahToAudio();
+    if(quranLastTrackedVerse)followQuranAyahScroll(quranLastTrackedVerse);
+  },2500);
+}
+function cancelQuranFollowResume(){
+  if(quranFollowResumeTimer){clearTimeout(quranFollowResumeTimer);quranFollowResumeTimer=null}
+  quranFollowSuspendUntil=0;
+}
+// Manual-scroll detection: our own animated/programmatic scrolls are
+// marked, everything else while playing in the reader is Ahmed.
+window.addEventListener('scroll',()=>{
+  if(!quranIsPlaying()||!isQuranReaderOpen())return;
+  if(quranFollowScrollRaf!==null||Date.now()<quranProgrammaticScrollUntil)return;
+  suspendQuranFollowScroll();
+},{passive:true});
+window.addEventListener('wheel',()=>{
+  if(quranIsPlaying()&&isQuranReaderOpen())suspendQuranFollowScroll();
+},{passive:true});
+window.addEventListener('resize',invalidateQuranAyahOffsets,{passive:true});
+if(document.fonts?.ready)document.fonts.ready.then(invalidateQuranAyahOffsets).catch(()=>{});
+function ensureQuranPlayerPill(){
+  if(quranPlayerPill?.isConnected)return quranPlayerPill;
+  quranPlayerPill=document.createElement('button');
+  quranPlayerPill.type='button';
+  quranPlayerPill.id='quranPlayerPill';
+  quranPlayerPill.className='quran-player-pill';
+  quranPlayerPill.dir='rtl';
+  quranPlayerPill.textContent='❚❚ المشغل';
+  quranPlayerPill.setAttribute('aria-label','إظهار مشغل الصوت');
+  quranPlayerPill.hidden=true;
+  quranPlayerPill.onclick=()=>showQuranPlayerBar();
+  document.body.appendChild(quranPlayerPill);
+  return quranPlayerPill;
+}
+function scheduleQuranPlayerAutoHide(){
+  if(quranPlayerHideTimer){clearTimeout(quranPlayerHideTimer);quranPlayerHideTimer=null}
+  if(!quranIsPlaying()||!isQuranReaderOpen()||!quranFloatingPlayer||quranFloatingPlayer.hidden)return;
+  if(quranFloatingPlayer.classList.contains('is-auto-hidden'))return;
+  quranPlayerHideTimer=setTimeout(()=>{
+    quranPlayerHideTimer=null;
+    if(!quranIsPlaying()||!isQuranReaderOpen()||!quranFloatingPlayer||quranFloatingPlayer.hidden)return;
+    quranFloatingPlayer.classList.add('is-auto-hidden');
+    ensureQuranPlayerPill().hidden=false;
+  },3000);
+}
+function showQuranPlayerBar(){
+  if(quranPlayerHideTimer){clearTimeout(quranPlayerHideTimer);quranPlayerHideTimer=null}
+  if(quranPlayerPill)quranPlayerPill.hidden=true;
+  if(!quranFloatingPlayer)return;
+  quranFloatingPlayer.classList.remove('is-auto-hidden');
+  scheduleQuranPlayerAutoHide();
+}
+// Page renders (incl. follow-along flips) re-show the player in the
+// reader; that must neither un-hide an auto-hidden bar mid-reading nor
+// restart its 3s countdown on every page the recitation crosses.
+function keepQuranPlayerBarState(){
+  if(!quranFloatingPlayer||quranFloatingPlayer.hidden)return;
+  if(quranFloatingPlayer.classList.contains('is-auto-hidden')){
+    if(quranIsPlaying())ensureQuranPlayerPill().hidden=false;
+    return;
+  }
+  if(quranPlayerPill)quranPlayerPill.hidden=true;
+  if(!quranPlayerHideTimer)scheduleQuranPlayerAutoHide();
+}
+function resetQuranPlayerAutoHide(){
+  if(quranPlayerHideTimer){clearTimeout(quranPlayerHideTimer);quranPlayerHideTimer=null}
+  if(quranPlayerPill)quranPlayerPill.hidden=true;
+  quranFloatingPlayer?.classList.remove('is-auto-hidden');
+}
 const mushafVersesCache=new Map();
 function clearQuranHighlight(){
   if(quranHighlightedEl)quranHighlightedEl.classList.remove('is-audio-current');
@@ -741,9 +902,10 @@ function seekQuranVerse(delta){
   quranFloatingAudio.play().catch(()=>{});
   startQuranHighlightLoop();
 }
-// Ahmed's rules for ayah tracking («بدي يلحق تتبع كمان»): within a page
-// the mushaf text must NOT move — the highlight is visual only, never
-// scroll. But the page DOES follow the recitation: when the playing
+// Ahmed's rules for ayah tracking («بدي يلحق تتبع كمان» + «بدي التمرير
+// لتحت ينزل مع التتبع»): the view scrolls down with the recitation,
+// keeping the current ayah in a comfort zone (see followQuranAyahScroll),
+// and the page follows the recitation: when the playing
 // ayah crosses onto another page, flip to that page automatically so
 // the tracking is always in front of him. And if HE flips the page
 // while following, it visibly returns to the tracking — the flipped-to
@@ -782,9 +944,12 @@ function scheduleQuranAutoReturn(){
     if(!isQuranReaderOpen())return;
     const target=quranFollowTarget();
     if(!target)return;
+    cancelQuranFollowResume();
     if(target.page!==selectedPage){
-      renderMushafPage(target.page);
+      cancelQuranFollowScroll();
+      quranProgrammaticScrollUntil=Date.now()+300;
       window.scrollTo(0,0);
+      renderMushafPage(target.page);
       quranReaderEl?.classList.add('mushaf-auto-returned');
     }
     syncQuranAyahToAudio();
@@ -856,10 +1021,13 @@ function syncQuranAyahToAudio(){
   // pending auto-return owns the page, so don't yank it back early —
   // the return timer recomputes the latest ayah page when it fires.
   if(playing&&targetPage!==selectedPage&&!quranAutoReturnTimer){
+    cancelQuranFollowResume();
     quranLastTrackedVerse=key;quranCurrentVerse=verse;updateQuranPlayerMeta();
     updateQuranJumpChip(null);
-    renderMushafPage(targetPage);
+    cancelQuranFollowScroll();
+    quranProgrammaticScrollUntil=Date.now()+300;
     window.scrollTo(0,0);
+    renderMushafPage(targetPage);
     quranReaderEl?.classList.add('mushaf-auto-returned');
     // renderMushafPage re-runs this sync on the new page, which applies
     // the highlight there; nothing stale left to update here.
@@ -878,6 +1046,9 @@ function syncQuranAyahToAudio(){
     if(current)current.classList.add('is-audio-current');
   }
   updateQuranJumpChip(chipWanted?targetPage:null);
+  // Scroll down with the tracking («التمرير لتحت ينزل مع التتبع»):
+  // evaluated on ayah/page/state changes only, zone-gated inside.
+  if(playing)followQuranAyahScroll(key);
 }
 // Frame-accurate highlight clock: while the recitation plays inside the
 // reader, re-sync every animation frame instead of waiting for the next
@@ -923,6 +1094,9 @@ function clearQuranMediaSession(){
 function suspendQuranPlayerOutsideReader(){
   stopQuranHighlightLoop();
   cancelQuranAutoReturn();
+  cancelQuranFollowScroll();
+  cancelQuranFollowResume();
+  resetQuranPlayerAutoHide();
   quranPlayToken++;
   saveQuranPlaybackPosition();
   if(quranFloatingAudio&&!quranFloatingAudio.paused)quranFloatingAudio.pause();
@@ -946,6 +1120,7 @@ function showQuranPlayerInReader(chapter,startVerse){
     quranCurrentVerse=Number(startVerse)||0;
   }
   player.hidden=false;
+  keepQuranPlayerBarState();
   updateQuranPlayerMeta();
 }
 // Safety net for every navigation path: if #app no longer contains the
@@ -962,6 +1137,11 @@ function stopAndCloseQuranPlayer(){
   if(quranFloatingAudio){saveQuranPlaybackPosition();quranFloatingAudio.pause();quranFloatingAudio.removeAttribute('src');quranFloatingAudio.load();}
   if(quranResumeLifecycleHandler){window.removeEventListener('pagehide',quranResumeLifecycleHandler);document.removeEventListener('visibilitychange',quranResumeLifecycleHandler);quranResumeLifecycleHandler=null;}
   if(quranFloatingScrollHandler)window.removeEventListener('scroll',quranFloatingScrollHandler);
+  cancelQuranFollowScroll();
+  cancelQuranFollowResume();
+  resetQuranPlayerAutoHide();
+  quranPlayerPill?.remove();
+  quranPlayerPill=null;
   // Closing the player also disables ayah-follow tracking and clears its highlight.
   clearQuranHighlight();
   quranLastTrackedVerse='';
@@ -1018,10 +1198,10 @@ function ensureQuranFloatingPlayer(){
     if(!quranFloatingAudio.src){const ch=Number(quranFloatingPlayer.dataset.chapter||selectedSurah||1);playSurahFromIndex(ch,{startVerse:Number(quranFloatingPlayer.dataset.startVerse)||1}).catch(()=>{});return}
     if(quranFloatingAudio.paused){try{quranFloatingAudio.playbackRate=quranPlaybackRate;await quranFloatingAudio.play()}catch(error){toast('تعذّر التشغيل، تحقق من الإنترنت وحاول مرة أخرى')}}else quranFloatingAudio.pause();
   };
-  quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession();syncQuranAyahToAudio();startQuranHighlightLoop()});
-  quranFloatingAudio.addEventListener('pause',()=>{stopQuranHighlightLoop();cancelQuranAutoReturn();saveQuranPlaybackPosition();quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession();syncQuranAyahToAudio()});
+  quranFloatingAudio.addEventListener('play',()=>{if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}quranFloatingPlayer.hidden=false;cancelQuranFollowResume();showQuranPlayerBar();quranFloatingPlayer.classList.add('is-playing');quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت');setQuranMediaSession();syncQuranAyahToAudio();startQuranHighlightLoop()});
+  quranFloatingAudio.addEventListener('pause',()=>{stopQuranHighlightLoop();cancelQuranAutoReturn();cancelQuranFollowScroll();cancelQuranFollowResume();showQuranPlayerBar();saveQuranPlaybackPosition();quranFloatingPlayer.classList.remove('is-playing');playButton.textContent='▶';playButton.setAttribute('aria-label','تشغيل');setQuranMediaSession();syncQuranAyahToAudio()});
   quranFloatingAudio.addEventListener('waiting',()=>{quranFloatingPlayer.classList.add('is-loading');playButton.textContent='…'});
-  quranFloatingAudio.addEventListener('playing',()=>{startQuranHighlightLoop();quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
+  quranFloatingAudio.addEventListener('playing',()=>{scheduleQuranPlayerAutoHide();startQuranHighlightLoop();quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','إيقاف مؤقت')});
   quranFloatingAudio.addEventListener('canplay',()=>{quranFloatingPlayer.classList.remove('is-loading');if(quranFloatingAudio.paused)playButton.textContent='▶'});
   quranFloatingAudio.addEventListener('error',()=>{quranFloatingPlayer.classList.remove('is-loading');playButton.textContent='▶';if(quranFloatingAudio.src)toast('تعذّر تحميل التلاوة، تحقق من الإنترنت ثم اضغط تشغيل')});
   let _lastSaveAt=0,_lastSeekVal='',_seekActive=false;
@@ -1045,6 +1225,9 @@ function ensureQuranFloatingPlayer(){
   quranFloatingAudio.addEventListener('ended',()=>{
     stopQuranHighlightLoop();
     cancelQuranAutoReturn();
+    cancelQuranFollowScroll();
+    cancelQuranFollowResume();
+    showQuranPlayerBar();
     if(!isQuranReaderOpen()){suspendQuranPlayerOutsideReader();return}
     const finishedChapter=Number(quranFloatingPlayer?.dataset.chapter||quranAudioChapter||1);
     try{localStorage.removeItem(`hilal-quran-resume-${quranCurrentReciterId||'default'}-${finishedChapter}`)}catch(error){}
@@ -1075,6 +1258,7 @@ function ensureQuranFloatingPlayer(){
   quranFloatingPlayer.querySelector('#quranVersePrev').onclick=()=>seekQuranVerse(-1);
   quranFloatingPlayer.querySelector('#quranVerseNext').onclick=()=>seekQuranVerse(1);
   quranFloatingPlayer.querySelector('#quranRepeatAyah').onclick=event=>{quranRepeatAyah=!quranRepeatAyah;event.currentTarget.classList.toggle('is-on',quranRepeatAyah);event.currentTarget.setAttribute('aria-pressed',String(quranRepeatAyah));toast(quranRepeatAyah?'تكرار الآية مفعّل':'تكرار الآية متوقف')};
+  ['pointerdown','click','input'].forEach(type=>quranFloatingPlayer.addEventListener(type,()=>scheduleQuranPlayerAutoHide(),{passive:true}));
   const metaEl=quranFloatingPlayer.querySelector('#quranFloatingMeta');
   metaEl.onclick=()=>openQuranReciters();
   metaEl.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuranReciters()}};
@@ -1364,6 +1548,7 @@ function renderMushafPage(page){
     els.verses.querySelectorAll('.mushaf-page-ayah').forEach(el=>quranAyahEls.set(el.dataset.verseKey,el));
     quranHighlightedEl=null;
     quranLastSyncState='';
+    invalidateQuranAyahOffsets();
     showQuranPlayerInReader(selectedSurah,Number(pageAyahs.find(a=>Number(a.surahNumber)===Number(selectedSurah))?.numberInSurah)||1);
     syncQuranAyahToAudio();
     return;
@@ -1432,6 +1617,7 @@ function renderMushafPage(page){
   app.querySelectorAll('.mushaf-page-ayah').forEach(el=>quranAyahEls.set(el.dataset.verseKey,el));
   quranHighlightedEl=null;
   quranLastSyncState='';
+  invalidateQuranAyahOffsets();
   document.getElementById('quranIndexBack').onclick=()=>{renderQuran()};
   showQuranPlayerInReader(selectedSurah,Number(pageAyahs.find(a=>Number(a.surahNumber)===Number(selectedSurah))?.numberInSurah)||1);
   // Re-apply highlight/jump-chip for the page Ahmed chose; never scrolls.
@@ -1468,6 +1654,7 @@ function renderMushafPage(page){
     swipeSurface.style.touchAction='pan-y';
     let swipeStart=null;
     swipeSurface.addEventListener('touchstart',event=>{
+      suspendQuranFollowScroll();
       if(event.touches.length!==1)return;
       const touch=event.touches[0];
       swipeStart={x:touch.clientX,y:touch.clientY};
@@ -1478,11 +1665,18 @@ function renderMushafPage(page){
       const dx=touch.clientX-swipeStart.x;
       const dy=touch.clientY-swipeStart.y;
       swipeStart=null;
-      if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.2)return;
+      if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.2){suspendQuranFollowScroll();return}
       if(dx>0)turnPage(1);
       else turnPage(-1);
     },{passive:true});
-    swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true});
+    swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null;suspendQuranFollowScroll()},{passive:true});
+    // Tap empty margin/toolbar to bring the auto-hidden player bar back;
+    // ayah taps keep their play-from-here meaning, buttons keep theirs.
+    swipeSurface.addEventListener('click',event=>{
+      if(!quranFloatingPlayer?.classList.contains('is-auto-hidden'))return;
+      if(event.target.closest('.mushaf-page-ayah,button,a,input,select,textarea'))return;
+      showQuranPlayerBar();
+    });
   }
   document.getElementById('quranBookmark').onclick=()=>{
     try{localStorage.setItem('hilal-last-surah',String(selectedSurah));localStorage.setItem('hilal-last-page',String(selectedPage))}catch(e){}
@@ -1606,7 +1800,7 @@ function renderMushafPage(page){
       readerPreview.style.fontFamily=readerOptions.font==='dynamic'?'Amiri,serif':'Tanzil Hafs,serif';
     }
   };
-  fontRange.oninput=()=>{updateReaderFontPreview();try{localStorage.setItem('hilal-reader-font-size',String(readerFontSize))}catch(e){}};
+  fontRange.oninput=()=>{updateReaderFontPreview();invalidateQuranAyahOffsets();try{localStorage.setItem('hilal-reader-font-size',String(readerFontSize))}catch(e){}};
   brightnessRange.oninput=()=>{readerOptions.brightness=Number(brightnessRange.value);applyReaderOptions()};
   updateReaderFontPreview();
   brightnessRange.value=readerOptions.brightness;
